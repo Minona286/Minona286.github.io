@@ -1,410 +1,280 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Talking Tom Cat Classic (2010-2013)</title>
-    <style>
-        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body {
-            margin: 0; background: #111; display: flex; justify-content: center;
-            align-items: center; height: 100vh; font-family: 'Segoe UI', Roboto, Arial, sans-serif; overflow: hidden;
-        }
-        #game-screen {
-            position: relative; width: 360px; height: 640px; background: #000;
-            box-shadow: 0 0 30px rgba(0,0,0,0.9); overflow: hidden;
-        }
-        #tom-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-        /* Зоны взаимодействия с Томом */
-        .hitbox { position: absolute; cursor: pointer; z-index: 5; }
-        #zone-head  { top: 14%; left: 20%; width: 60%; height: 32%; }
-        #zone-belly { top: 47%; left: 28%; width: 44%; height: 28%; }
-        #zone-feet  { top: 76%; left: 30%; width: 40%; height: 16%; }
-
-        /* Кнопки интерфейса */
-        .ui-btn {
-            position: absolute; width: 52px; height: 52px; border: none; background: transparent;
-            padding: 0; cursor: pointer; z-index: 10; transition: transform 0.08s;
-        }
-        .ui-btn:active { transform: scale(0.9); }
-        .ui-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-
-        /* Верхний ряд */
-        #btn-rec   { top: 14px; left: 14px; }
-        #btn-vid   { top: 14px; left: 76px; }
-        #btn-info  { top: 14px; right: 80px; }
-        #btn-promo { top: 8px; right: 10px; width: 64px; height: 64px; }
-
-        /* Левый нижний угол */
-        #btn-cake    { bottom: 206px; left: 14px; }
-        #btn-bird    { bottom: 142px; left: 14px; }
-        #btn-trailer { bottom: 78px; left: 14px; }
-        #btn-milk    { bottom: 14px; left: 14px; }
-
-        /* Правый нижний угол */
-        #btn-scratch { bottom: 206px; right: 14px; }
-        #btn-fart    { bottom: 142px; right: 14px; }
-        #btn-cymbal  { bottom: 78px; right: 14px; }
-        #btn-repeat  { bottom: 14px; right: 14px; }
-
-        /* Баннер Child Mode */
-        #child-toast {
-            position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(20, 20, 20, 0.9); border: 2px solid #555; border-radius: 10px;
-            padding: 12px 20px; color: #fff; font-size: 18px; font-weight: bold;
-            display: none; align-items: center; gap: 12px; z-index: 30; white-space: nowrap;
-        }
-        .badge-on { background: #2196F3; padding: 4px 10px; border-radius: 4px; font-size: 14px; }
-        .badge-off { background: #555; padding: 4px 10px; border-radius: 4px; font-size: 14px; }
-
-        /* Модальные окна */
-        .modal {
-            position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column;
-            background: #1a1a1a; color: #fff;
-        }
-        .close-btn {
-            position: absolute; top: 12px; right: 12px; width: 42px; height: 42px;
-            background: transparent; border: none; cursor: pointer; z-index: 60; padding: 0;
-        }
-        .close-btn img { width: 100%; height: 100%; }
-
-        /* Экран INFO (i) */
-        #modal-info {
-            background: url('assets/ui/grid_bg_blue.png') center/cover no-repeat, #2b4c6f;
-            padding: 18px; overflow-y: auto;
-        }
-        .info-card {
-            background: rgba(0, 0, 0, 0.35); border-radius: 8px; padding: 12px;
-            margin-top: 42px; font-size: 13px; line-height: 1.45;
-        }
-        .setting-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15);
-        }
-        .setting-row small { display: block; color: #ccc; font-size: 11px; }
-        .social-bar { display: flex; justify-content: center; gap: 16px; margin-top: 16px; }
-        .social-bar img { width: 44px; height: 44px; cursor: pointer; }
-
-        /* Экран Трейлера You Get Me */
-        #modal-trailer { background: #000; justify-content: center; align-items: center; }
-        #trailer-video { width: 100%; max-height: 80%; }
-        #watch-full-btn {
-            position: absolute; bottom: 25px; left: 16px; background: #fff; color: #000;
-            border: none; border-radius: 6px; padding: 10px 14px; font-weight: bold;
-            font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.8);
-        }
-
-        /* Экран Галереи видео */
-        #modal-videos { background: #121212; padding-top: 60px; }
-        .tabs { display: flex; background: #222; border-bottom: 2px solid #2196F3; }
-        .tab { flex: 1; text-align: center; padding: 12px; font-weight: bold; font-size: 14px; color: #aaa; }
-        .tab.active { color: #fff; background: #2c2c2c; }
-        .vid-item {
-            display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid #2a2a2a; align-items: center;
-        }
-        .vid-thumb { width: 64px; height: 64px; background: #333; border-radius: 6px; object-fit: cover; }
-        .vid-meta h4 { margin: 0 0 4px; font-size: 14px; color: #fff; }
-        .vid-meta p { margin: 0; font-size: 11px; color: #888; }
-
-        /* Промо карусель */
-        #modal-promo { background: #000; justify-content: center; align-items: center; }
-        #promo-slide { width: 100%; height: 100%; object-fit: contain; }
-        .nav-arrow {
-            position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 55px;
-            background: transparent; border: none; cursor: pointer; z-index: 60;
-        }
-        .nav-arrow img { width: 100%; height: 100%; object-fit: contain; }
-        #promo-prev { left: 8px; }
-        #promo-next { right: 8px; }
-        #promo-counter {
-            position: absolute; bottom: 18px; width: 100%; text-align: center;
-            font-weight: bold; font-size: 16px; text-shadow: 1px 1px 4px #000;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Talking Tom Cat Classic</title>
+<style>
+* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidden; font-family: Arial, sans-serif; }
+#game { position: relative; width: 100%; height: 100%; max-width: 500px; margin: 0 auto; background: #1a1a1a; overflow: hidden; }
+#tom-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+#splash { position: absolute; inset: 0; background: #fff; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.4s; }
+#splash-logo { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #ffd54f 45%, #d32f2f 47%, #d32f2f 68%, #1976d2 70%); display: flex; flex-direction: column; justify-content: center; align-items: center; border: 6px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+#splash-logo span { font-weight: 900; font-size: 28px; color: #fff; text-shadow: 2px 2px 0 #000; line-height: 1.05; }
+.hitbox { position: absolute; z-index: 5; }
+#z-head { top: 12%; left: 18%; width: 64%; height: 34%; }
+#z-belly { top: 47%; left: 26%; width: 48%; height: 28%; }
+#z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
+.btn { position: absolute; width: 68px; height: 68px; border: none; background: transparent; padding: 0; z-index: 10; transition: transform 0.15s; }
+.btn:active { transform: scale(0.9); }
+.btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.flip-out { transform: scaleX(0) !important; }
+#b-rec { top: 16px; left: 16px; }
+#b-vid { top: 16px; left: 96px; }
+#b-info { top: 16px; right: 104px; }
+#b-promo { top: 10px; right: 12px; width: 82px; height: 82px; }
+#b-trl { bottom: 100px; left: 16px; }
+#b-s1 { bottom: 18px; left: 16px; }
+#b-s2 { bottom: 184px; right: 16px; }
+#b-s3 { bottom: 100px; right: 16px; }
+#b-flip { bottom: 18px; right: 16px; }
+.modal { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #121212; color: #fff; }
+.x-btn { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; background: transparent; border: none; z-index: 60; padding: 0; }
+.x-btn img { width: 100%; height: 100%; }
+#m-info { background: url('assets/ui/grid_bg_blue.png') center/cover, #2a4b6c; padding: 18px; overflow-y: auto; }
+.box { background: rgba(0,0,0,0.35); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+.socials { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
+.socials img { width: 48px; height: 48px; }
+#m-set { background: #000; padding: 55px 16px 16px; overflow-y: auto; }
+.set-hdr { background: #333; padding: 6px 10px; font-size: 13px; color: #ccc; font-weight: bold; }
+#m-trl { background: #000; justify-content: center; align-items: center; }
+#trl-vid { width: 100vh; max-width: 140%; transform: rotate(90deg); }
+#full-btn { position: absolute; bottom: 90px; left: -38px; transform: rotate(-90deg); background: #fff; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: bold; font-size: 14px; z-index: 60; }
+#m-share { background: rgba(0,0,0,0.65); justify-content: center; align-items: center; padding: 20px; }
+.share-card { width: 90%; background: linear-gradient(#6a89a7, #3a5670); border: 2px solid #fff; border-radius: 12px; padding: 16px; text-align: center; }
+.sh-btn { width: 100%; background: #eee; color: #222; border: 1px solid #999; border-radius: 8px; padding: 12px; margin: 6px 0; font-size: 17px; font-weight: bold; }
+</style>
 </head>
 <body>
+<div id="game">
+    <div id="splash"><div id="splash-logo"><span>TALKING</span><span>FRIENDS</span></div></div>
+    <canvas id="tom-canvas" width="480" height="800"></canvas>
 
-<div id="game-screen">
-    <canvas id="tom-canvas" width="360" height="640"></canvas>
+    <div id="z-head" class="hitbox"></div>
+    <div id="z-belly" class="hitbox" onclick="playAnim('stomach')"></div>
+    <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot_left':'foot_right')"></div>
 
-    <!-- Зоны нажатия -->
-    <div id="zone-head" class="hitbox"></div>
-    <div id="zone-belly" class="hitbox" onclick="playAnim('stomach')"></div>
-    <div id="zone-feet" class="hitbox" onclick="playAnim(Math.random() > 0.5 ? 'foot_left' : 'foot_right')"></div>
+    <button id="b-rec" class="btn" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
+    <button id="b-vid" class="btn ui-hide" onclick="openM('m-vid')"><img src="assets/ui/button_video_sharing.png"></button>
+    <button id="b-info" class="btn ui-hide" onclick="openM('m-info')"><img src="assets/ui/button_info.png"></button>
+    <button id="b-promo" class="btn ui-hide" onclick="openM('m-promo')"><img src="assets/ui/promo_icon.png"></button>
 
-    <!-- Кнопки интерфейса -->
-    <button id="btn-rec" class="ui-btn" onclick="toggleMic()"><img id="rec-img" src="assets/ui/button_rec0.png" alt="Rec"></button>
-    <button id="btn-vid" class="ui-btn" onclick="openModal('modal-videos')"><img src="assets/ui/button_video_sharing.png" alt="Videos"></button>
-    <button id="btn-info" class="ui-btn" onclick="openModal('modal-info')"><img src="assets/ui/button_info.png" alt="Info"></button>
-    <button id="btn-promo" class="ui-btn" onclick="openModal('modal-promo')"><img src="assets/ui/promo_icon.png" alt="Promo"></button>
+    <button id="b-trl" class="btn ui-hide" onclick="openTrl()"><img src="assets/ui/playvideo.png"></button>
+    <button id="b-s1" class="btn ui-hide slot" onclick="runSlot(1)"><img id="img-s1" src="assets/ui/button_milk.png"></button>
+    <button id="b-s2" class="btn ui-hide slot" onclick="runSlot(2)"><img id="img-s2" src="assets/ui/bird.png"></button>
+    <button id="b-s3" class="btn ui-hide slot" onclick="runSlot(3)"><img id="img-s3" src="assets/ui/cinele.png"></button>
+    <button id="b-flip" class="btn ui-hide" onclick="flipSlots()"><img src="assets/ui/btnrecycle.png"></button>
 
-    <button id="btn-cake" class="ui-btn extra-btn" onclick="playAnim('pie')"><img src="assets/ui/cake.png" alt="Pie"></button>
-    <button id="btn-bird" class="ui-btn extra-btn" onclick="playAnim('eat')"><img src="assets/ui/bird.png" alt="Bird"></button>
-    <button id="btn-trailer" class="ui-btn" onclick="openTrailer()"><img src="assets/ui/playvideo.png" alt="Trailer"></button>
-    <button id="btn-milk" class="ui-btn" onclick="playAnim('drink')"><img src="assets/ui/button_milk.png" alt="Milk"></button>
-
-    <button id="btn-scratch" class="ui-btn extra-btn" onclick="playAnim('scratch')"><img src="assets/ui/btnprint.png" alt="Scratch"></button>
-    <button id="btn-fart" class="ui-btn" onclick="playAnim('fart')"><img src="assets/ui/btngasmask.png" alt="Fart"></button>
-    <button id="btn-cymbal" class="ui-btn" onclick="playAnim('cymbal')"><img src="assets/ui/cinele.png" alt="Cymbal"></button>
-    <button id="btn-repeat" class="ui-btn" onclick="repeatLastAudio()"><img src="assets/ui/btnrecycle.png" alt="Repeat"></button>
-
-    <!-- Плашка Child Mode -->
-    <div id="child-toast">Child Mode <span id="child-badge" class="badge-off">OFF</span></div>
-
-    <!-- ОКНО INFO И НАСТРОЕК -->
-    <div id="modal-info" class="modal">
-        <button class="close-btn" onclick="closeModals()"><img src="assets/ui/button_close_normal.png" alt="Close"></button>
-        <div class="info-card">
-            <div class="setting-row">
-                <div><strong>Child Mode</strong><small>Makes the app child friendly</small></div>
-                <input type="checkbox" id="chk-child" onchange="toggleChildMode(this.checked)">
-            </div>
-            <div class="setting-row">
-                <div><strong>Violence</strong><small>Can I hit Tom?</small></div>
-                <input type="checkbox" id="chk-violence" checked>
-            </div>
-            <div class="setting-row">
-                <div><strong>Listen longer</strong><small>Listen 6 sec instead of 3 sec</small></div>
-                <input type="checkbox" id="chk-longer">
-            </div>
-            <div class="setting-row">
-                <div><strong>Extra Buttons (Pie, Bird, Scratch)</strong><small>Show unlocked actions</small></div>
-                <input type="checkbox" id="chk-extras" checked onchange="toggleExtras(this.checked)">
-            </div>
-            <h4>HOW TO PLAY:</h4>
-            <p>✔ Talk to Tom and he will repeat everything you say with a funny voice.<br>
-               ✔ Pet him to make him purr.<br>
-               ✔ Poke his head, belly or feet.<br>
-               ✔ Pour a glass of milk for him.</p>
-            <div class="social-bar">
-                <img src="assets/ui/facebookbtn.png" onclick="alert('Facebook Share (Classic 2013)')" alt="Facebook">
-                <img src="assets/ui/twitterbtn.png" onclick="alert('Twitter Share (Classic 2013)')" alt="Twitter">
-                <img src="assets/ui/mailbtn.png" onclick="alert('Email Share (Classic 2013)')" alt="Mail">
+    <div id="m-info" class="modal">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <div class="box" style="margin-top:46px">
+            <div class="row"><strong>Child Mode</strong><input type="checkbox" id="c-child" onchange="setChild(this.checked)"></div>
+            <div class="row" onclick="openM('m-set')"><strong>Settings</strong><span>&gt;</span></div>
+        </div>
+        <div class="box">
+            <strong>HOW TO PLAY:</strong>
+            <p style="font-size:14px;line-height:1.4">✔ Talk to Tom and he will repeat.<br>✔ Pet him to make him purr.<br>✔ Poke his head, belly or feet.<br>✔ Pour a glass of milk for him.</p>
+            <div class="socials">
+                <img src="assets/ui/facebookbtn.png" onclick="alert('Facebook')">
+                <img src="assets/ui/twitterbtn.png" onclick="alert('Twitter')">
+                <img src="assets/ui/mailbtn.png" onclick="alert('Email')">
             </div>
         </div>
     </div>
 
-    <div id="modal-trailer" class="modal">
-        <button class="close-btn" style="top:auto; bottom:20px; right:16px;" onclick="closeTrailer()"><img src="assets/ui/button_close_normal.png" alt="Close"></button>
-        <video id="trailer-video" src="assets/you_get_me.mp4" playsinline></video>
-        <button id="watch-full-btn" onclick="watchFullTrailer()">Watch Full Video</button>
+    <div id="m-set" class="modal">
+        <button class="x-btn" onclick="document.getElementById('m-set').style.display='none'"><img src="assets/ui/button_close_normal.png"></button>
+        <div class="set-hdr">Settings</div>
+        <div class="row"><div><strong>Violence</strong><br><small style="color:#999">Can I hit Tom?</small></div><input type="checkbox" id="c-viol" checked></div>
+        <div class="row"><div><strong>Listen longer</strong><br><small style="color:#999">Listen 6 sec instead of 3 sec</small></div><input type="checkbox" id="c-long"></div>
+        <div class="row"><div><strong>Superstar Toys</strong><br><small style="color:#999">Enable extra buttons</small></div><input type="checkbox" id="c-toys" checked></div>
     </div>
 
-    <div id="modal-videos" class="modal">
-        <button class="close-btn" onclick="closeModals()"><img src="assets/ui/button_close_normal.png" alt="Close"></button>
-        <div class="tabs"><div class="tab active">Top</div><div class="tab">New</div><div class="tab">Favorites</div></div>
-        <div class="vid-item">
-            <img class="vid-thumb" src="assets/ui/promobird.jpg" alt="Thumb">
-            <div class="vid-meta"><h4>Talking Tom I knew you were trouble</h4><p>👍 72% • 93,792 views • Natsu Dragneel</p></div>
-        </div>
-        <div class="vid-item">
-            <img class="vid-thumb" src="assets/ui/promocymbal.jpg" alt="Thumb">
-            <div class="vid-meta"><h4>Gummy bear</h4><p>👍 75% • 201,526 views • shae buchan</p></div>
-        </div>
-        <div class="vid-item">
-            <img class="vid-thumb" src="assets/ui/promofart.jpg" alt="Thumb">
-            <div class="vid-meta"><h4>Talking Tom (ОПА ДЖЫГУРДА)</h4><p>👍 76% • 10,207 views • Андрей Астахов</p></div>
-        </div>
+    <div id="m-trl" class="modal">
+        <button class="x-btn" style="top:auto;bottom:20px;right:16px" onclick="closeTrl()"><img src="assets/ui/button_close_normal.png"></button>
+        <video id="trl-vid" src="assets/you_get_me.mp4" playsinline></video>
+        <button id="full-btn" onclick="fullTrl()">Watch Full Video</button>
     </div>
 
-    <div id="modal-promo" class="modal">
-        <button class="close-btn" onclick="closeModals()"><img src="assets/ui/button_close_normal.png" alt="Close"></button>
-        <button id="promo-prev" class="nav-arrow" onclick="changeSlide(-1)"><img src="assets/ui/arrow_left.png" alt="Prev"></button>
-        <img id="promo-slide" src="assets/ui/promobird.jpg" alt="Promo Slide">
-        <button id="promo-next" class="nav-arrow" onclick="changeSlide(1)"><img src="assets/ui/arrow_right.png" alt="Next"></button>
-        <div id="promo-counter">1 / 4</div>
+    <div id="m-vid" class="modal" style="padding-top:64px">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <div style="display:flex;background:#222;border-bottom:2px solid #2196F3"><div style="flex:1;padding:12px;text-align:center;font-weight:bold">Top</div><div style="flex:1;padding:12px;text-align:center;color:#888">New</div></div>
+        <div style="padding:14px;border-bottom:1px solid #333"><h4>Talking Tom I knew you were trouble</h4><small style="color:#888">👍 72% • 93,792 views</small></div>
+        <div style="padding:14px;border-bottom:1px solid #333"><h4>Gummy bear</h4><small style="color:#888">👍 75% • 201,526 views</small></div>
+    </div>
+
+    <div id="m-promo" class="modal" style="background:#000;justify-content:center;align-items:center">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <button style="position:absolute;left:10px;background:none;border:none" onclick="slide(-1)"><img src="assets/ui/arrow_left.png" width="40"></button>
+        <img id="p-img" src="assets/ui/promobird.jpg" style="width:100%;height:100%;object-fit:contain">
+        <button style="position:absolute;right:10px;background:none;border:none" onclick="slide(1)"><img src="assets/ui/arrow_right.png" width="40"></button>
+    </div>
+
+    <div id="m-share" class="modal">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <div class="share-card">
+            <button class="sh-btn" onclick="playRec()">▶ Play</button>
+            <h3 style="margin:10px 0">Share to:</h3>
+            <button class="sh-btn" onclick="dlRec()">🖼 Gallery</button>
+            <button class="sh-btn" onclick="alert('Facebook')">📘 Facebook</button>
+            <button class="sh-btn" onclick="alert('YouTube')">📺 YouTube</button>
+            <button class="sh-btn" onclick="dlAudio()">🔔 Ringtone</button>
+        </div>
     </div>
 </div>
-
 <script>
-    // Карта кадров из index.txt (всего 527 кадров при 30 FPS)
-    const ANIMS = {
-        angry:       { start: 1,   end: 24,  sound: ['angry.wav'] },
-        blink:       { start: 25,  end: 25,  sound: [] },
-        cymbal:      { start: 26,  end: 36,  sound: ['cymbal.wav'] },
-        drink:       { start: 37,  end: 115, sound: ['pour_milk.wav', 'p_drink_milk.wav'] },
-        eat:         { start: 116, end: 153, sound: ['p_eat.wav'] },
-        fart:        { start: 154, end: 179, sound: ['fart001.wav', 'fart002.wav', 'fart003.wav'] },
-        foot_left:   { start: 180, end: 207, sound: ['p_foot3.wav'] },
-        foot_right:  { start: 208, end: 235, sound: ['p_foot4.wav'] },
-        happy_long:  { start: 236, end: 262, sound: ['purr.wav'] },
-        happy_short: { start: 263, end: 285, sound: ['purr.wav'] },
-        knockout:    { start: 286, end: 364, sound: ['fall.wav', 'p_stars2s.wav'] },
-        listen:      { start: 365, end: 365, sound: [] },
-        pie:         { start: 367, end: 387, sound: ['splat_01.wav', 'splat_05.wav'] },
-        scratch:     { start: 388, end: 441, sound: ['scratch_kratzen.wav'] },
-        sneeze:      { start: 442, end: 453, sound: ['p_sneeze.wav'] },
-        stomach:     { start: 454, end: 485, sound: ['p_belly1.wav', 'p_belly2.wav'] },
-        talk:        { start: 486, end: 501, sound: [] },
-        yawn:        { start: 502, end: 530, sound: ['p_yawn2_11a.wav', 'p_yawn3_11a.wav'] }
+const ANIMS = {
+    cymbal: { s: 26, e: 36, snd: ['cymbal.wav'] },
+    drink: { s: 37, e: 115, snd: ['pour_milk.wav', 'p_drink_milk.wav'] },
+    eat: { s: 116, e: 153, snd: ['p_eat.wav'] },
+    fart: { s: 154, e: 179, snd: ['fart001.wav', 'fart002.wav', 'fart003.wav'] },
+    foot_left: { s: 180, e: 207, snd: ['p_foot3.wav'] },
+    foot_right: { s: 208, e: 235, snd: ['p_foot4.wav'] },
+    happy_long: { s: 236, e: 262, snd: ['purr.wav'] },
+    happy_short: { s: 263, e: 285, snd: ['purr.wav'] },
+    knockout: { s: 286, e: 364, snd: ['fall.wav', 'p_stars2s.wav'] },
+    pie: { s: 367, e: 387, snd: ['splat_01.wav', 'splat_05.wav'] },
+    scratch: { s: 388, e: 441, snd: ['scratch_kratzen.wav'] },
+    stomach: { s: 454, e: 485, snd: ['p_belly1.wav', 'p_belly2.wav'] },
+    talk: { s: 486, e: 501, snd: [] }
+};
+
+setTimeout(() => {
+    const sp = document.getElementById('splash');
+    sp.style.opacity = '0';
+    setTimeout(() => sp.style.display = 'none', 400);
+}, 1400);
+
+const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
+let busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null;
+
+function drawFrame(n) {
+    const img = new Image(), p = String(Math.min(n, 527)).padStart(3, '0');
+    img.src = `assets/frames/frame_${p}.png`;
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.onerror = () => {
+        ctx.fillStyle = '#262626'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff'; ctx.font = '20px Arial'; ctx.textAlign = 'center';
+        ctx.fillText(`Кадр: frame_${p}.png`, 240, 380);
     };
+}
+drawFrame(25);
 
-    const canvas = document.getElementById('tom-canvas');
-    const ctx = canvas.getContext('2d');
-    let isBusy = false, hitCount = 0, lastAudioUrl = null;
-    let currentFrame = 25; // Базовый кадр blink
-
-    // Отрисовка кадра на Canvas
-    function drawFrame(num) {
-        const img = new Image();
-        const padded = String(Math.min(num, 527)).padStart(3, '0');
-        img.src = `assets/frames/frame_${padded}.png`;
-        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        img.onerror = () => {
-            ctx.fillStyle = '#2b2b2b';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#fff';
-            ctx.font = '16px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`Кадр: frame_${padded}.png`, 180, 300);
-            ctx.fillText('(Загрузи кадры из animation.vp8)', 180, 325);
-        };
+function playAnim(name, loop = false) {
+    if (busy && !loop) return;
+    const a = ANIMS[name]; if (!a) return;
+    if ((document.getElementById('c-child').checked || !document.getElementById('c-viol').checked) && ['stomach','foot_left','foot_right','knockout'].includes(name)) {
+        playAnim('happy_short'); return;
     }
-    drawFrame(currentFrame);
-
-    // Воспроизведение анимации и звука
-    function playAnim(name, loop = false) {
-        if (isBusy && !loop) return;
-        const anim = ANIMS[name];
-        if (!anim) return;
-
-        // Проверка Child Mode и Violence
-        const childMode = document.getElementById('chk-child').checked;
-        const violence = document.getElementById('chk-violence').checked;
-        if ((childMode || !violence) && ['stomach', 'foot_left', 'foot_right', 'knockout', 'angry'].includes(name)) {
-            playAnim('happy_short');
-            return;
+    busy = true;
+    if (a.snd.length) new Audio('assets/sounds/' + a.snd[Math.floor(Math.random()*a.snd.length)]).play().catch(()=>{});
+    let f = a.s;
+    const t = setInterval(() => {
+        drawFrame(f++);
+        if (f > a.e) {
+            if (loop && busy) f = a.s;
+            else { clearInterval(t); busy = false; drawFrame(25); }
         }
+    }, 1000 / 30);
+}
 
-        isBusy = true;
-        if (anim.sound.length > 0) {
-            const sndFile = anim.sound[Math.floor(Math.random() * anim.sound.length)];
-            new Audio('assets/sounds/' + sndFile).play().catch(() => {});
-        }
-
-        let frame = anim.start;
-        const timer = setInterval(() => {
-            drawFrame(frame);
-            frame++;
-            if (frame > anim.end) {
-                if (loop && isBusy) {
-                    frame = anim.start;
-                } else {
-                    clearInterval(timer);
-                    isBusy = false;
-                    drawFrame(25); // Возврат в blink
-                }
-            }
-        }, 1000 / 30); // 30 FPS
-    }
-
-    // Поглаживание vs Удар по голове (мышь + тач для телефона)
-    const headZone = document.getElementById('zone-head');
-    let isDragging = false;
-    headZone.addEventListener('pointerdown', () => isDragging = false);
-    headZone.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') isDragging = true; });
-    headZone.addEventListener('pointerup', () => {
-        if (isDragging) {
-            playAnim('happy_long');
-            hitCount = 0;
-        } else {
-            new Audio(`assets/sounds/slap${Math.ceil(Math.random()*6)}.wav`).play().catch(()=>{});
-            hitCount++;
-            if (hitCount >= 3) { playAnim('knockout'); hitCount = 0; }
-            else { playAnim('angry'); }
-        }
+// 3D переворот слотов кнопок
+const PAGES = [
+    [ { img: 'button_milk.png', act: 'drink' }, { img: 'bird.png', act: 'eat' }, { img: 'cinele.png', act: 'cymbal' } ],
+    [ { img: 'btnprint.png', act: 'scratch' }, { img: 'btngasmask.png', act: 'fart' }, { img: 'cake.png', act: 'pie' } ]
+];
+function flipSlots() {
+    if (!document.getElementById('c-toys').checked) return;
+    page = page === 0 ? 1 : 0;
+    [1,2,3].forEach(i => {
+        const b = document.getElementById('b-s'+i);
+        b.classList.add('flip-out');
+        setTimeout(() => {
+            document.getElementById('img-s'+i).src = 'assets/ui/' + PAGES[page][i-1].img;
+            b.classList.remove('flip-out');
+        }, 150);
     });
+}
+function runSlot(i) { playAnim(PAGES[page][i-1].act); }
 
-    // Микрофон и повторение голоса
-    async function toggleMic() {
-        if (isBusy) return;
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const recorder = new MediaRecorder(stream);
-            const chunks = [];
-            document.getElementById('rec-img').src = 'assets/ui/button_rec_stop.png';
-            drawFrame(365); // Кадр listen (лапа у уха)
+// Удар по голове (без неиспользуемого angry) и поглаживание
+const zh = document.getElementById('z-head');
+let drag = false;
+zh.addEventListener('touchstart', () => drag = false);
+zh.addEventListener('touchmove', () => drag = true);
+zh.addEventListener('touchend', () => {
+    if (drag) { playAnim('happy_long'); hits = 0; }
+    else {
+        new Audio(`assets/sounds/slap${Math.ceil(Math.random()*6)}.wav`).play().catch(()=>{});
+        hits++;
+        if (hits >= 3) { playAnim('knockout'); hits = 0; }
+        else playAnim('stomach');
+    }
+});
 
-            recorder.ondataavailable = e => chunks.push(e.data);
-            recorder.onstop = () => {
-                document.getElementById('rec-img').src = 'assets/ui/button_rec0.png';
-                const blob = new Blob(chunks, { type: 'audio/wav' });
-                lastAudioUrl = URL.createObjectURL(blob);
-                repeatLastAudio();
+// Авто-прослушка голоса после касания экрана
+let micStarted = false;
+document.body.addEventListener('touchstart', () => { if (!micStarted) { micStarted = true; startAutoListen(); } }, { once: true });
+async function startAutoListen() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setInterval(() => {
+            if (busy || document.querySelector('.modal[style*="flex"]')) return;
+            const rec = new MediaRecorder(stream), ch = [];
+            rec.ondataavailable = e => ch.push(e.data);
+            rec.onstop = () => {
+                if (busy) return;
+                lastAudioUrl = URL.createObjectURL(new Blob(ch, { type: 'audio/wav' }));
+                const au = new Audio(lastAudioUrl);
+                au.preservesPitch = false; au.playbackRate = 1.42;
+                playAnim('talk', true); au.play().catch(()=>{});
+                au.onended = () => { busy = false; drawFrame(25); };
             };
+            rec.start();
+            setTimeout(() => rec.stop(), document.getElementById('c-long').checked ? 5500 : 2800);
+        }, 7000);
+    } catch(e) {}
+}
 
-            const duration = document.getElementById('chk-longer').checked ? 6000 : 3000;
-            recorder.start();
-            setTimeout(() => {
-                recorder.stop();
-                stream.getTracks().forEach(t => t.stop());
-            }, duration);
-        } catch (e) {
-            alert('Разреши доступ к микрофону в браузере, чтобы Том повторял за тобой!');
-        }
-    }
+// Запись видео игры (красная камера)
+let vidRec = null, vidChunks = [];
+function toggleRec() {
+    if (!vidRec) {
+        const stream = canvas.captureStream(30);
+        vidRec = new MediaRecorder(stream); vidChunks = [];
+        vidRec.ondataavailable = e => vidChunks.push(e.data);
+        vidRec.onstop = () => {
+            recBlobUrl = URL.createObjectURL(new Blob(vidChunks, { type: 'video/webm' }));
+            document.querySelectorAll('.ui-hide').forEach(el => el.style.display = 'block');
+            document.getElementById('rec-img').src = 'assets/ui/button_rec0.png';
+            openM('m-share');
+        };
+        document.querySelectorAll('.ui-hide').forEach(el => el.style.display = 'none');
+        document.getElementById('rec-img').src = 'assets/ui/button_rec_stop.png';
+        vidRec.start();
+    } else { vidRec.stop(); vidRec = null; }
+}
+function playRec() { if (recBlobUrl) window.open(recBlobUrl, '_blank'); }
+function dlRec() { if (recBlobUrl) { const a = document.createElement('a'); a.href = recBlobUrl; a.download = 'talking_tom.webm'; a.click(); } }
+function dlAudio() { if (lastAudioUrl) { const a = document.createElement('a'); a.href = lastAudioUrl; a.download = 'tom_ringtone.wav'; a.click(); } }
 
-    function repeatLastAudio() {
-        if (!lastAudioUrl || isBusy) return;
-        const audio = new Audio(lastAudioUrl);
-        audio.preservesPitch = false;
-        audio.playbackRate = 1.42; // Писклявый голос Тома
-        playAnim('talk', true);
-        audio.play();
-        audio.onended = () => { isBusy = false; drawFrame(25); };
-    }
+function setChild(on) { document.getElementById('b-s3').style.display = on ? 'none' : 'block'; }
+function openM(id) { document.getElementById(id).style.display = 'flex'; }
+function closeM() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
 
-    // Управление Child Mode и дополнительными кнопками
-    function toggleChildMode(enabled) {
-        document.getElementById('btn-fart').style.display = enabled ? 'none' : 'block';
-        document.getElementById('btn-cymbal').style.display = enabled ? 'none' : 'block';
-        const toast = document.getElementById('child-toast');
-        const badge = document.getElementById('child-badge');
-        badge.innerText = enabled ? 'ON' : 'OFF';
-        badge.className = enabled ? 'badge-on' : 'badge-off';
-        toast.style.display = 'flex';
-        setTimeout(() => toast.style.display = 'none', 2000);
-    }
+let trlT;
+function openTrl() {
+    openM('m-trl'); const v = document.getElementById('trl-vid');
+    document.getElementById('full-btn').style.display = 'block'; v.currentTime = 0; v.play();
+    trlT = setTimeout(() => v.pause(), 15000);
+}
+function fullTrl() { clearTimeout(trlT); document.getElementById('full-btn').style.display = 'none'; document.getElementById('trl-vid').play(); }
+function closeTrl() { clearTimeout(trlT); document.getElementById('trl-vid').pause(); closeM(); }
 
-    function toggleExtras(show) {
-        document.querySelectorAll('.extra-btn').forEach(b => b.style.display = show ? 'block' : 'none');
-    }
-
-    // Модальные окна и Трейлер
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-
-    let trailerTimer;
-    function openTrailer() {
-        openModal('modal-trailer');
-        const vid = document.getElementById('trailer-video');
-        document.getElementById('watch-full-btn').style.display = 'block';
-        vid.currentTime = 0;
-        vid.play();
-        trailerTimer = setTimeout(() => vid.pause(), 15000);
-    }
-    function watchFullTrailer() {
-        clearTimeout(trailerTimer);
-        document.getElementById('watch-full-btn').style.display = 'none';
-        document.getElementById('trailer-video').play();
-    }
-    function closeTrailer() {
-        clearTimeout(trailerTimer);
-        const vid = document.getElementById('trailer-video');
-        vid.pause();
-        closeModals();
-    }
-
-    // Промо карусель
-    const slides = ['promobird.jpg', 'promocymbal.jpg', 'promofart.jpg', 'promopie.jpg'];
-    let slideIdx = 0;
-    function changeSlide(dir) {
-        slideIdx = (slideIdx + dir + slides.length) % slides.length;
-        document.getElementById('promo-slide').src = 'assets/ui/' + slides[slideIdx];
-        document.getElementById('promo-counter').innerText = `${slideIdx + 1} / ${slides.length}`;
-    }
+const SL = ['promobird.jpg','promocymbal.jpg','promofart.jpg','promopie.jpg']; let si = 0;
+function slide(d) { si = (si + d + SL.length) % SL.length; document.getElementById('p-img').src = 'assets/ui/' + SL[si]; }
 </script>
-
 </body>
 </html>
