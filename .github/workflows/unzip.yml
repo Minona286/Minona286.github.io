@@ -1,0 +1,19 @@
+name: Unzip Tom
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o tom.zip
+          rm tom.zip
+          git config user.name "Minona286"
+          git config user.email "minona286@https://github.com"
+          git add .
+          git commit -m "Unzip Tom"
+          git push
+          
