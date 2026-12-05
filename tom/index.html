@@ -6,7 +6,7 @@
 <title>Talking Tom Cat Classic</title>
 <style>
 * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidden; font-family: Arial, sans-serif; }
+body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidden; font-family: Arial, sans-serif; }
 #game { position: relative; width: 100%; height: 100%; max-width: 500px; margin: 0 auto; background: #1a1a1a; overflow: hidden; }
 #tom-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 #splash { position: absolute; inset: 0; background: #fff; z-index: 100; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s; }
@@ -16,19 +16,19 @@ body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidde
 #z-head { top: 14%; left: 18%; width: 64%; height: 32%; }
 #z-belly { top: 47%; left: 26%; width: 48%; height: 28%; }
 #z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
-.btn { position: absolute; width: 68px; height: 68px; border: none; background: transparent; padding: 0; z-index: 10; transition: transform 0.15s; }
+.btn { position: absolute; width: 64px; height: 64px; border: none; background: transparent; padding: 0; z-index: 10; transition: transform 0.15s; }
 .btn:active { transform: scale(0.9); }
 .btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .flip-out { transform: scaleX(0) !important; }
-#b-rec { top: 14px; left: 10px; width: 72px; height: 72px; }
-#b-vid { top: 22px; left: 92px; width: 56px; height: 56px; }
-#b-info { top: 22px; right: 102px; width: 56px; height: 56px; }
-#b-promo { top: 8px; right: 8px; width: 84px; height: 84px; }
-#b-trl { bottom: 100px; left: 14px; }
-#b-s1 { bottom: 16px; left: 14px; }
-#b-s2 { bottom: 184px; right: 14px; }
-#b-s3 { bottom: 100px; right: 14px; }
-#b-flip { bottom: 16px; right: 14px; }
+#b-rec { top: 14px; left: 10px; width: 64px; height: 64px; }
+#b-vid { top: 22px; left: 78px; width: 48px; height: 48px; }
+#b-info { top: 22px; right: 92px; width: 48px; height: 48px; }
+#b-promo { top: 8px; right: 8px; width: 80px; height: 80px; }
+#b-trl { bottom: 98px; left: 12px; }
+#b-s1 { bottom: 24px; left: 12px; }
+#b-s2 { bottom: 172px; right: 12px; }
+#b-s3 { bottom: 98px; right: 12px; }
+#b-flip { bottom: 24px; right: 12px; }
 #toast { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); background: rgba(20,20,20,0.92); border: 2px solid #666; border-radius: 10px; padding: 12px 20px; color: #fff; font-size: 18px; font-weight: bold; display: none; align-items: center; gap: 10px; z-index: 45; white-space: nowrap; }
 .modal { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #121212; color: #fff; }
 .x-btn { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; background: transparent; border: none; z-index: 99 !important; padding: 0; }
@@ -43,7 +43,7 @@ body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidde
 .set-hdr { background: #2b2b2b; padding: 8px 12px; font-size: 14px; color: #ddd; font-weight: bold; border-radius: 4px; margin-bottom: 6px; }
 #m-trl { background: #000; justify-content: center; align-items: center; z-index: 80; }
 #trl-vid { width: 82vw; max-width: 400px; transform: rotate(90deg); pointer-events: none; }
-#full-btn { position: fixed; bottom: 130px; left: -34px; transform: rotate(-90deg); background: #fff; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: bold; font-size: 14px; z-index: 120; box-shadow: 0 2px 10px #000; }
+#full-btn { position: fixed; bottom: 130px; left: -34px; transform: rotate(90deg); background: #fff; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: bold; font-size: 14px; z-index: 120; box-shadow: 0 2px 10px #000; }
 #trl-x { position: fixed; top: auto !important; bottom: 24px; right: 20px; width: 48px; height: 48px; background: transparent; border: none; z-index: 125 !important; padding: 0; }
 #trl-x img { width: 100%; height: 100%; }
 #m-share, #m-adult { background: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 20px; z-index: 90; }
@@ -54,11 +54,11 @@ body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidde
 <body>
 <div id="game">
     <div id="splash"><div id="splash-logo"><span>TALKING</span><span>FRIENDS</span></div></div>
-    <canvas id="tom-canvas" width="480" height="800"></canvas>
+    <canvas id="tom-canvas" width="640" height="960"></canvas>
 
     <div id="z-head" class="hitbox"></div>
     <div id="z-belly" class="hitbox" onclick="playAnim('stomach')"></div>
-    <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot_left':'foot_right')"></div>
+    <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot-left':'foot-right')"></div>
 
     <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
     <button id="b-vid" class="btn ui-hide" onclick="openM('m-vid')"><img src="assets/ui/button_video_sharing.png"></button>
@@ -141,65 +141,79 @@ body { margin: 0; background: #000; width: 100vw; height: 100vh; overflow: hidde
     </div>
 </div>
 <script>
-const ANIMS = {
-    cymbal: { s: 26, e: 36, snd: ['cymbal.wav'] },
-    drink: { s: 37, e: 115, snd: ['pour_milk.wav', 'p_drink_milk.wav'] },
-    eat: { s: 116, e: 153, snd: ['p_eat.wav'] },
-    fart: { s: 154, e: 179, snd: ['fart001.wav', 'fart002.wav', 'fart003.wav'] },
-    foot_left: { s: 180, e: 207, snd: ['p_foot3.wav'] },
-    foot_right: { s: 208, e: 235, snd: ['p_foot4.wav'] },
-    happy_long: { s: 236, e: 262, snd: ['purr.wav'] },
-    happy_short: { s: 263, e: 285, snd: ['purr.wav'] },
-    knockout: { s: 286, e: 364, snd: ['fall.wav', 'p_stars2s.wav'] },
-    pie: { s: 367, e: 387, snd: ['splat_01.wav', 'splat_05.wav'] },
-    scratch: { s: 388, e: 441, snd: ['scratch_kratzen.wav'] },
-    stomach: { s: 454, e: 485, snd: ['p_belly1.wav', 'p_belly2.wav'] },
-    talk: { s: 486, e: 501, snd: [] }
+const SOUNDS = {
+    cymbal: ['cymbal.wav'],
+    drink: ['pour_milk.wav', 'p_drink_milk.wav'],
+    eat: ['p_eat.wav'],
+    fart: ['fart001.wav', 'fart002.wav', 'fart003.wav'],
+    'foot-left': ['p_foot3.wav'],
+    'foot-right': ['p_foot4.wav'],
+    happy: ['purr.wav'],
+    'happy-simple': ['purr.wav'],
+    knockout: ['fall.wav', 'p_stars2s.wav'],
+    pie: ['splat_01.wav', 'splat_05.wav'],
+    scratch: ['scratch_kratzen.wav'],
+    sneeze: ['p_sneeze.wav'],
+    stomach: ['p_belly1.wav', 'p_belly2.wav'],
+    talk: [],
+    yawn: ['p_yawn2_11a.wav', 'p_yawn3_11a.wav']
 };
 
 setTimeout(() => {
     const sp = document.getElementById('splash');
     sp.style.opacity = '0';
     setTimeout(() => sp.style.display = 'none', 400);
-}, 1400);
+}, 1200);
 
 const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
-let busy = false, hits = 0, page = 0, noFrames = false, lastAudioUrl = null, recBlobUrl = null;
+let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null;
 
-function drawFrame(n) {
-    const p = String(Math.min(n, 527)).padStart(3, '0');
-    if (noFrames) {
-        ctx.fillStyle = '#262626'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#fff'; ctx.font = '20px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(`Frame: frame_${p}.png`, 240, 380);
-        return;
-    }
+function drawSrc(src) {
+    if (!src) return;
     const img = new Image();
-    img.src = `assets/frames/frame_${p}.png`;
+    img.src = src;
     img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    img.onerror = () => { noFrames = true; drawFrame(n); };
 }
-drawFrame(25);
+
+function showIdle() {
+    if (FMAP.blink && FMAP.blink.length) drawSrc(FMAP.blink[0]);
+}
+
+fetch('assets/frames_map.json')
+    .then(r => r.json())
+    .then(data => {
+        FMAP = data;
+        showIdle();
+    })
+    .catch(() => {
+        ctx.fillStyle = '#262626'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff'; ctx.font = '22px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('Loading frames_map.json...', 320, 480);
+    });
 
 function playAnim(name, loop = false) {
     if (busy && !loop) return;
-    const a = ANIMS[name]; if (!a) return;
-    if ((document.getElementById('c-child').checked || !document.getElementById('c-viol').checked) && ['stomach','foot_left','foot_right','knockout'].includes(name)) {
-        playAnim('happy_short'); return;
+    const list = FMAP[name];
+    if (!list || !list.length) return;
+
+    if ((document.getElementById('c-child').checked || !document.getElementById('c-viol').checked) && ['stomach','foot-left','foot-right','knockout'].includes(name)) {
+        playAnim('happy-simple'); return;
     }
+
     busy = true;
-    if (a.snd.length) new Audio('assets/sounds/' + a.snd[Math.floor(Math.random()*a.snd.length)]).play().catch(()=>{});
-    let f = a.s;
+    const snds = SOUNDS[name] || [];
+    if (snds.length) new Audio('assets/sounds/' + snds[Math.floor(Math.random()*snds.length)]).play().catch(()=>{});
+
+    let i = 0;
     const t = setInterval(() => {
-        drawFrame(f++);
-        if (f > a.e) {
-            if (loop && busy) f = a.s;
-            else { clearInterval(t); busy = false; drawFrame(25); }
+        drawSrc(list[i++]);
+        if (i >= list.length) {
+            if (loop && busy) i = 0;
+            else { clearInterval(t); busy = false; showIdle(); }
         }
-    }, 1000 / 30);
+    }, 1000 / 24);
 }
 
-// 3D переворот слотов кнопок
 const PAGES = [
     [ { img: 'button_milk.png', act: 'drink' }, { img: 'bird.png', act: 'eat' }, { img: 'cinele.png', act: 'cymbal' } ],
     [ { img: 'btnprint.png', act: 'scratch' }, { img: 'btngasmask.png', act: 'fart' }, { img: 'cake.png', act: 'pie' } ]
@@ -217,13 +231,12 @@ function flipSlots() {
 }
 function runSlot(i) { playAnim(PAGES[page][i-1].act); }
 
-// Удар по голове и поглаживание
 const zh = document.getElementById('z-head');
 let drag = false;
 zh.addEventListener('touchstart', () => drag = false);
 zh.addEventListener('touchmove', () => drag = true);
 zh.addEventListener('touchend', () => {
-    if (drag) { playAnim('happy_long'); hits = 0; }
+    if (drag) { playAnim('happy'); hits = 0; }
     else {
         new Audio(`assets/sounds/slap${Math.ceil(Math.random()*6)}.wav`).play().catch(()=>{});
         hits++;
@@ -232,7 +245,6 @@ zh.addEventListener('touchend', () => {
     }
 });
 
-// Управление видимыми кнопками (Child Mode и User recorded videos)
 function updateTopBtns(showToast) {
     const child = document.getElementById('c-child').checked;
     const uvid = document.getElementById('c-uvid').checked;
@@ -252,7 +264,6 @@ function adultCheck(fn) {
 }
 function openPromo() { adultCheck(() => openM('m-promo')); }
 
-// Опциональная авто-прослушка микрофона (выключена по умолчанию)
 let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
     if (!on) {
@@ -272,7 +283,7 @@ async function toggleAutoMic(on) {
                 const au = new Audio(lastAudioUrl);
                 au.preservesPitch = false; au.playbackRate = 1.42;
                 playAnim('talk', true); au.play().catch(()=>{});
-                au.onended = () => { busy = false; drawFrame(25); };
+                au.onended = () => { busy = false; showIdle(); };
             };
             rec.start();
             setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, document.getElementById('c-long').checked ? 5500 : 2800);
@@ -280,11 +291,10 @@ async function toggleAutoMic(on) {
     } catch(e) { document.getElementById('c-mic').checked = false; }
 }
 
-// Запись видео (красная камера)
 let vidRec = null, vidChunks = [];
 function toggleRec() {
     if (!vidRec) {
-        const stream = canvas.captureStream(30);
+        const stream = canvas.captureStream(24);
         vidRec = new MediaRecorder(stream); vidChunks = [];
         vidRec.ondataavailable = e => vidChunks.push(e.data);
         vidRec.onstop = () => {
