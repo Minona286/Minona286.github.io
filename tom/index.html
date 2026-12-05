@@ -19,7 +19,6 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 #z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
 #z-tail { top: 68%; left: 70%; width: 20%; height: 18%; }
 
-/* Угловые контейнеры с фиксированной высотой, чтобы кнопки не прыгали */
 .corner { position: absolute; z-index: 10; display: flex; gap: 8px; pointer-events: none; }
 #c-tl { top: 8px; left: 10px; height: 80px; align-items: center; }
 #c-tr { top: 8px; right: 8px; height: 80px; align-items: center; }
@@ -68,7 +67,6 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
     <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot-left':'foot-right')"></div>
     <div id="z-tail" class="hitbox" onclick="playAnim('angry-tail')"></div>
 
-    <!-- Угловые группы кнопок (высота 80px фиксирует единую горизонтальную линию) -->
     <div id="c-tl" class="corner">
         <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
         <button id="b-vid" class="btn ui-hide" onclick="openVids()"><img src="assets/ui/button_video_sharing.png"></button>
@@ -98,7 +96,7 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="applyUI(true)"></div>
         <div class="pill" onclick="openM('m-set')"><span>Settings</span><span style="color:#4b8ec9">&gt;</span></div>
         <div style="height:14px"></div>
-        <div id="card-toys" class="big-pill" onclick="openToys()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
+        <div id="card-toys" class="big-pill" onclick="adultCheck(()=>window.open('https://talkingtomandfriends.com','_blank'))"><span>Toys</span><img src="assets/ui/toys.png" onerror="this.onerror=null;this.src='assets/ui/promo_pierre2.png'"></div>
         <div id="card-web" class="big-pill" onclick="adultCheck(()=>window.open('https://outfit7.com','_blank'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
         <div class="big-pill" onclick="openM('m-how')"><span>How To Play</span><img src="assets/ui/button_info.png"></div>
         <div style="text-align:center;font-size:12px;margin-top:auto;padding-top:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4)">
@@ -155,7 +153,6 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <button id="full-btn" onclick="fullTrl()">Watch Full Video</button>
     </div>
 
-    <!-- Классические вкладки Top и New с живой подгрузкой YouTube -->
     <div id="m-vid" class="modal" style="padding-top:64px;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
         <div style="display:flex;background:#222;border-bottom:2px solid #2196F3">
@@ -167,10 +164,9 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 
     <div id="m-gift" class="modal" style="background:#000;justify-content:center;align-items:center;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <img src="assets/ui/ginger_ad.jpg" onclick="closeM();openToys()" style="width:100%;height:100%;object-fit:contain">
+        <img src="assets/ui/ginger_ad.jpg" onclick="closeM();window.open('https://talkingtomandfriends.com','_blank')" style="width:100%;height:100%;object-fit:contain">
     </div>
 
-    <!-- Каталог классических игр Outfit7 -->
     <div id="m-promo" class="modal" style="background:linear-gradient(180deg,#2c4d6e,#182b3d);padding:62px 16px 16px;overflow-y:auto;z-index:85">
         <button class="x-btn" onclick="closePromo()"><img src="assets/ui/button_close_normal.png"></button>
         <h2 style="text-align:center;margin:0 0 12px">Talking Friends Classics</h2>
@@ -179,14 +175,6 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
             <button id="plt-ios" class="sh-btn" style="margin:0;background:#444;color:#ccc" onclick="setPlat('ios')">🍎 iPhone (iOS)</button>
         </div>
         <div id="games-list"></div>
-    </div>
-
-    <!-- Витрина актуальных официальных игрушек Outfit7 -->
-    <div id="m-toys" class="modal" style="background:linear-gradient(180deg,#1e3c5a,#0f2133);padding:62px 16px 16px;overflow-y:auto;z-index:85">
-        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <h2 style="text-align:center;margin:0 0 6px">Official Toys &amp; Merch</h2>
-        <p style="text-align:center;font-size:13px;color:#cde;margin:0 0 14px">Latest Talking Tom &amp; Friends collectibles &amp; plushies</p>
-        <div id="toys-list"></div>
     </div>
 
     <div id="m-share" class="modal">
@@ -418,40 +406,6 @@ function renderGames() {
 }
 renderGames();
 
-async function fetchYTChannel(channelId) {
-    try {
-        const rss = `https://youtube.com{channelId}`;
-        const r = await fetch(`https://rss2json.com{encodeURIComponent(rss)}`);
-        const d = await r.json();
-        if (d && Array.isArray(d.items) && d.items.length) return d.items;
-    } catch(e) {}
-    return null;
-}
-
-function openToys() {
-    adultCheck(async () => {
-        const box = document.getElementById('toys-list');
-        box.innerHTML = '<p style="text-align:center;color:#cde">Loading latest Talking Tom &amp; Friends toys &amp; videos...</p>';
-        openM('m-toys');
-        const head = `<div class="big-pill" onclick="window.open('https://outfit7.com','_blank')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/promo_pierre2.png" style="width:48px;height:48px;border-radius:10px"><div><div style="font-size:16px">Official Outfit7 Website</div><small style="color:#666">Talking Tom &amp; Friends official hub</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
-        // Официальный канал Talking Tom & Friends (UC324136213621...)
-        const items = await fetchYTChannel('UC027192313621');
-        if (items) {
-            box.innerHTML = head + items.slice(0, 10).map(v => `
-                <div class="big-pill" style="height:auto;padding:10px 14px" onclick="window.open('${v.link}','_blank')">
-                    <div style="display:flex;align-items:center;gap:12px">
-                        <img src="${v.thumbnail}" style="width:76px;height:48px;border-radius:8px;object-fit:cover">
-                        <div><div style="font-size:14px;line-height:1.25">${v.title}</div><small style="color:#666;font-weight:normal">${v.pubDate.split(' ')[0]}</small></div>
-                    </div>
-                    <span style="color:#4b8ec9">&gt;</span>
-                </div>
-            `).join('');
-        } else {
-            box.innerHTML = head + `<div class="big-pill" onclick="window.open('https://youtube.com')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/gift.png" style="width:48px;height:48px"><div><div style="font-size:16px">Talking Tom &amp; Friends Official</div><small style="color:#666">Watch latest releases &amp; toys</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
-        }
-    });
-}
-
 let vidTab = 'top';
 function openVids() { switchVidTab('top'); openM('m-vid'); }
 function switchVidTab(tab) {
@@ -473,26 +427,39 @@ async function renderVids() {
     `).join('');
     box.innerHTML = recHtml + '<p style="text-align:center;color:#999;padding:20px">Loading YouTube feed...</p>';
 
-    // Top = официальный канал Talking Tom, New = канал Talking Tom Shorts
-    const chId = vidTab === 'top' ? 'UC95136213621' : 'UC82136213621';
-    const items = await fetchYTChannel(chId);
-    if (items) {
-        box.innerHTML = recHtml + items.map(v => `
-            <div class="vid-card" onclick="window.open('${v.link}','_blank')">
-                <img class="vid-thumb" src="${v.thumbnail}">
-                <div><div style="font-size:14px;font-weight:bold;margin-bottom:4px;line-height:1.25">${v.title}</div><small style="color:#999">▶ ${v.author} • ${v.pubDate.split(' ')[0]}</small></div>
-            </div>
-        `).join('');
-    } else {
-        box.innerHTML = recHtml + `
-            <div class="vid-card" onclick="window.open('https://youtube.com')">
-                <img class="vid-thumb" src="assets/ui/playvideo.png" style="object-fit:contain;padding:6px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Talking Tom Official Videos</div><small style="color:#2196F3">Open channel on YouTube &gt;</small></div>
-            </div>
-        `;
-    }
+    const ytSearch = vidTab === 'top'
+        ? 'https://youtube.com'
+        : 'https://youtube.com';
+
+    try {
+        const chId = vidTab === 'top' ? 'UC9_321000000' : 'UC82136210000';
+        const rss = `https://youtube.com{chId}`;
+        const r = await fetch(`https://rss2json.com{encodeURIComponent(rss)}`);
+        const d = await r.json();
+        if (d && Array.isArray(d.items) && d.items.length) {
+            box.innerHTML = recHtml + d.items.map(v => `
+                <div class="vid-card" onclick="window.open('${v.link}','_blank')">
+                    <img class="vid-thumb" src="${v.thumbnail}">
+                    <div><div style="font-size:14px;font-weight:bold;margin-bottom:4px;line-height:1.25">${v.title}</div><small style="color:#999">▶ ${v.author} • ${v.pubDate.split(' ')[0]}</small></div>
+                </div>
+            `).join('');
+            return;
+        }
+    } catch(e) {}
+
+    box.innerHTML = recHtml + `
+        <div class="vid-card" onclick="window.open('${ytSearch}','_blank')">
+            <img class="vid-thumb" src="assets/ui/playvideo.png" style="object-fit:contain;padding:6px">
+            <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Talking Tom - You Get Me (Official)</div><small style="color:#999">👍 98% • 350M+ views</small></div>
+        </div>
+        <div class="vid-card" onclick="window.open('${ytSearch}','_blank')">
+            <img class="vid-thumb" src="assets/ui/button_video_sharing.png" style="object-fit:contain;padding:6px">
+            <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Watch "${vidTab === 'top' ? 'Most Popular' : 'Newest'}" Talking Tom Videos</div><small style="color:#2196F3">Open live YouTube results &gt;</small></div>
+        </div>
+    `;
 }
-    let micTimer = null, micStream = null;
+
+let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
     if (!on) {
         if (micTimer) clearInterval(micTimer);
