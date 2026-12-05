@@ -1,0 +1,35 @@
+name: Cut
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y p7zip-full python3
+          rm -rf tom/assets/frames && mkdir -p tom/assets/frames
+          7z x AnimationsTom.7z -otom/assets/frames/
+          rm -f AnimationsTom.7z
+          python3 - << 'EOF'
+          import os, json
+          base = "tom/assets/frames"
+          if os.path.exists(os.path.join(base, "AnimationsTom")):
+              base = os.path.join(base, "AnimationsTom")
+          m = {}
+          for folder in sorted(os.listdir(base)):
+              p = os.path.join(base, folder)
+              if os.path.isdir(p):
+                  files = sorted([f for f in os.listdir(p) if f.lower().endswith(('.jpg', '.png'))])
+                  rel = os.path.relpath(p, "tom")
+                  m[folder] = [f"{rel}/{f}" for f in files]
+          with open("tom/assets/frames_map.json", "w") as out:
+              json.dump(m, out)
+          EOF
+          git config user.name "Minona286"
+          git config user.email "minona286@users.noreply.github.com"
+          git add .
+          git commit -m "Extract clean HD frames and map"
+          git push
