@@ -19,10 +19,10 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 #z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
 #z-tail { top: 68%; left: 70%; width: 20%; height: 18%; }
 
-/* Угловые контейнеры для прилипания кнопок */
+/* Угловые контейнеры с фиксированной высотой, чтобы кнопки не прыгали */
 .corner { position: absolute; z-index: 10; display: flex; gap: 8px; pointer-events: none; }
-#c-tl { top: 12px; left: 10px; align-items: center; }
-#c-tr { top: 8px; right: 8px; align-items: center; }
+#c-tl { top: 8px; left: 10px; height: 80px; align-items: center; }
+#c-tr { top: 8px; right: 8px; height: 80px; align-items: center; }
 #c-bl { bottom: 22px; left: 12px; flex-direction: column; align-items: center; justify-content: flex-end; }
 #c-br { bottom: 22px; right: 12px; flex-direction: column; align-items: center; justify-content: flex-end; }
 
@@ -68,7 +68,7 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
     <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot-left':'foot-right')"></div>
     <div id="z-tail" class="hitbox" onclick="playAnim('angry-tail')"></div>
 
-    <!-- Угловые группы кнопок (авто-прилипание к углам) -->
+    <!-- Угловые группы кнопок (высота 80px фиксирует единую горизонтальную линию) -->
     <div id="c-tl" class="corner">
         <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
         <button id="b-vid" class="btn ui-hide" onclick="openVids()"><img src="assets/ui/button_video_sharing.png"></button>
@@ -155,12 +155,12 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <button id="full-btn" onclick="fullTrl()">Watch Full Video</button>
     </div>
 
-    <!-- Вкладка кастомных и официальных видео -->
+    <!-- Классические вкладки Top и New с живой подгрузкой YouTube -->
     <div id="m-vid" class="modal" style="padding-top:64px;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
         <div style="display:flex;background:#222;border-bottom:2px solid #2196F3">
-            <div id="tab-top" style="flex:1;padding:12px;text-align:center;font-weight:bold;border-bottom:3px solid #2196F3" onclick="switchVidTab('top')">Top / Official</div>
-            <div id="tab-new" style="flex:1;padding:12px;text-align:center;color:#888" onclick="switchVidTab('new')">My &amp; Fan Videos</div>
+            <div id="tab-top" style="flex:1;padding:12px;text-align:center;font-weight:bold;border-bottom:3px solid #2196F3" onclick="switchVidTab('top')">Top</div>
+            <div id="tab-new" style="flex:1;padding:12px;text-align:center;color:#888" onclick="switchVidTab('new')">New</div>
         </div>
         <div id="vid-list" style="overflow-y:auto;flex:1"></div>
     </div>
@@ -181,7 +181,7 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <div id="games-list"></div>
     </div>
 
-    <!-- Витрина актуальных игрушек Talking Tom & Friends -->
+    <!-- Витрина актуальных официальных игрушек Outfit7 -->
     <div id="m-toys" class="modal" style="background:linear-gradient(180deg,#1e3c5a,#0f2133);padding:62px 16px 16px;overflow-y:auto;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
         <h2 style="text-align:center;margin:0 0 6px">Official Toys &amp; Merch</h2>
@@ -331,7 +331,6 @@ zh.addEventListener('touchend', () => {
     }
 });
 
-// Единое управление кнопками и их автоматическим прилипанием к углам
 function applyUI(showToast) {
     const child = document.getElementById('c-child').checked;
     const uvid = document.getElementById('c-uvid').checked;
@@ -368,7 +367,6 @@ function adultCheck(fn) {
 
 function openGift() { adultCheck(() => openM('m-gift')); }
 
-// Ротация и фиксированная иконка рекламы
 let PROMO_ICONS = ['promo_pierre1.png', 'promo_pierre2.png', 'promo_ben.png'];
 const testLarry = new Image();
 testLarry.src = 'assets/ui/promo_larry.png';
@@ -390,7 +388,6 @@ function closePromo() {
     }
 }
 
-// Каталог классических игр Outfit7 (Android / iPhone)
 let curPlat = 'and';
 const GAMES = [
     { name: 'Talking Tom Cat (Classic)', icon: 'icon_tom.png', fb: 'promo_pierre2.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
@@ -421,35 +418,41 @@ function renderGames() {
 }
 renderGames();
 
-// Актуальные официальные игрушки Outfit7 (Talking Tom & Friends)
-const TOYS = [
-    { title: 'Official Talking Tom & Friends Store', desc: 'Latest plushies, figures & official merch on Outfit7', img: 'promo_pierre2.png', url: 'https://outfit7.com' },
-    { title: 'Interactive Talking Tom Plush Toy', desc: 'Official voice-repeating plush & latest editions', img: 'button_milk.png', url: 'https://google.com' },
-    { title: 'Talking Tom & Friends Collectible Figures', desc: 'Tom, Angela, Ben, Hank & Ginger figure sets', img: 'bird.png', url: 'https://google.com' },
-    { title: 'Talking Ginger & Friends Plushies', desc: 'Latest official character plush toys', img: 'gift.png', url: 'https://google.com' }
-];
+async function fetchLiveYT(query, sort) {
+    const mirs = ['https://puffyan.us', 'https://nadeko.net', 'https://nerdvpn.de'];
+    for (const m of mirs) {
+        try {
+            const r = await fetch(`${m}/api/v1/search?q=${encodeURIComponent(query)}&type=video&sort_by=${sort}`);
+            const d = await r.json();
+            if (Array.isArray(d) && d.length) return d.slice(0, 12);
+        } catch(e) {}
+    }
+    return null;
+}
+
 function openToys() {
-    adultCheck(() => {
-        document.getElementById('toys-list').innerHTML = TOYS.map(t => `
-            <div class="big-pill" style="height:auto;padding:12px 14px" onclick="window.open('${t.url}','_blank')">
-                <div style="display:flex;align-items:center;gap:12px">
-                    <img src="assets/ui/${t.img}" style="width:52px;height:52px;border-radius:10px">
-                    <div><div style="font-size:15px">${t.title}</div><small style="color:#666;font-weight:normal;display:block;margin-top:2px">${t.desc}</small></div>
-                </div>
-                <span style="color:#4b8ec9">&gt;</span>
-            </div>
-        `).join('');
+    adultCheck(async () => {
+        const box = document.getElementById('toys-list');
+        box.innerHTML = '<p style="text-align:center;color:#cde">Loading latest Talking Tom &amp; Friends toys...</p>';
         openM('m-toys');
+        const live = await fetchLiveYT('Talking Tom and Friends official plush toy new', 'date');
+        const head = `<div class="big-pill" onclick="window.open('https://outfit7.com','_blank')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/promo_pierre2.png" style="width:48px;height:48px;border-radius:10px"><div><div style="font-size:16px">Official Outfit7 Website</div><small style="color:#666">Browse latest Talking Tom &amp; Friends products</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
+        if (live) {
+            box.innerHTML = head + live.map(v => `
+                <div class="big-pill" style="height:auto;padding:10px 14px" onclick="window.open('https://youtube.com{v.videoId}','_blank')">
+                    <div style="display:flex;align-items:center;gap:12px">
+                        <img src="https://ytimg.com{v.videoId}/mqdefault.jpg" style="width:76px;height:48px;border-radius:8px;object-fit:cover">
+                        <div><div style="font-size:14px;line-height:1.25">${v.title}</div><small style="color:#666;font-weight:normal">${v.author || 'Official / Review'}</small></div>
+                    </div>
+                    <span style="color:#4b8ec9">&gt;</span>
+                </div>
+            `).join('');
+        } else {
+            box.innerHTML = head + `<div class="big-pill" onclick="window.open('https://youtube.com')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/gift.png" style="width:48px;height:48px"><div><div style="font-size:16px">Search Latest Official Toys</div><small style="color:#666">Open live YouTube feed</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
+        }
     });
 }
 
-// Вкладка официальных и фанатских/записанных видео
-const OFFICIAL_VIDS = [
-    { title: 'Talking Tom - You Get Me (Official Music Video)', meta: 'Official • 350M+ views', thumb: 'playvideo.png', url: 'https://youtube.com' },
-    { title: 'Talking Tom Shorts - Full Compilation', meta: 'Official • Outfit7', thumb: 'promo_pierre2.png', url: 'https://youtube.com' },
-    { title: 'Talking Tom & Friends - Official Channel', meta: 'Latest Episodes & Clips', thumb: 'button_video_sharing.png', url: 'https://youtube.com' },
-    { title: 'Talking Tom Classic Gameplay & Funny Moments', meta: 'Fan & Gameplay Videos', thumb: 'cinele.png', url: 'https://youtube.com' }
-];
 let vidTab = 'top';
 function openVids() { switchVidTab('top'); openM('m-vid'); }
 function switchVidTab(tab) {
@@ -460,26 +463,38 @@ function switchVidTab(tab) {
     document.getElementById('tab-new').style.color = tab === 'new' ? '#fff' : '#888';
     renderVids();
 }
-function renderVids() {
+
+async function renderVids() {
     const box = document.getElementById('vid-list');
-    if (vidTab === 'top') {
-        box.innerHTML = OFFICIAL_VIDS.map(v => `
-            <div class="vid-card" onclick="window.open('${v.url}','_blank')">
-                <img class="vid-thumb" src="assets/ui/${v.thumb}" style="object-fit:contain;padding:6px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">${v.title}</div><small style="color:#999">▶ ${v.meta}</small></div>
+    const recHtml = (vidTab === 'new' ? myVideos : []).map((v, idx) => `
+        <div class="vid-card" onclick="window.open('${v.url}','_blank')">
+            <img class="vid-thumb" src="assets/ui/button_rec0.png" style="object-fit:contain;padding:8px">
+            <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">My Recording #${idx + 1}</div><small style="color:#4caf50">● Recorded in app</small></div>
+        </div>
+    `).join('');
+    box.innerHTML = recHtml + '<p style="text-align:center;color:#999;padding:20px">Loading YouTube videos...</p>';
+
+    const sort = vidTab === 'top' ? 'view_count' : 'date';
+    const live = await fetchLiveYT('Talking Tom Cat game video', sort);
+    if (live) {
+        box.innerHTML = recHtml + live.map(v => `
+            <div class="vid-card" onclick="window.open('https://youtube.com{v.videoId}','_blank')">
+                <img class="vid-thumb" src="https://ytimg.com{v.videoId}/mqdefault.jpg">
+                <div><div style="font-size:14px;font-weight:bold;margin-bottom:4px;line-height:1.25">${v.title}</div><small style="color:#999">${v.author || 'YouTube'} • ${v.publishedText || ''}</small></div>
             </div>
         `).join('');
     } else {
-        const recHtml = myVideos.map((v, idx) => `
-            <div class="vid-card" onclick="window.open('${v.url}','_blank')">
-                <img class="vid-thumb" src="assets/ui/button_rec0.png" style="object-fit:contain;padding:8px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">My Recording #${idx + 1}</div><small style="color:#4caf50">● Recorded in this session (Tap to watch)</small></div>
-            </div>
-        `).join('');
+        const ytUrl = vidTab === 'top'
+            ? 'https://youtube.com'
+            : 'https://youtube.com';
         box.innerHTML = recHtml + `
             <div class="vid-card" onclick="window.open('https://youtube.com')">
-                <img class="vid-thumb" src="assets/ui/btngasmask.png" style="object-fit:contain;padding:6px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Watch Classic Player Videos on YouTube</div><small style="color:#999">▶ Community &amp; Fan Clips</small></div>
+                <img class="vid-thumb" src="assets/ui/playvideo.png" style="object-fit:contain;padding:6px">
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Talking Tom - You Get Me (Official)</div><small style="color:#999">👍 98% • 350M+ views</small></div>
+            </div>
+            <div class="vid-card" onclick="window.open('${ytUrl}','_blank')">
+                <img class="vid-thumb" src="assets/ui/button_video_sharing.png" style="object-fit:contain;padding:6px">
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Open Live "${vidTab === 'top' ? 'Top' : 'New'}" Videos on YouTube</div><small style="color:#2196F3">Tap to load latest videos &gt;</small></div>
             </div>
         `;
     }
