@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
 <title>Talking Tom Cat Classic</title>
 <style>
 * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidden; font-family: Arial, sans-serif; }
-#game { position: relative; width: 100%; height: 100%; max-width: 500px; margin: 0 auto; background: #1a1a1a; overflow: hidden; }
+body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidden; font-family: Arial, sans-serif; }
+#game { position: relative; width: 100%; height: 100%; max-width: 500px; margin: 0 auto; background: #fff; overflow: hidden; }
 #tom-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-#splash { position: absolute; inset: 0; background: #fff url('assets/ui/splash.png') center/contain no-repeat; z-index: 100; transition: opacity 0.4s; }
+#splash { position: fixed; inset: 0; background: #fff url('assets/ui/splash.png') center/contain no-repeat; z-index: 999; transition: opacity 0.4s; }
 .hitbox { position: absolute; z-index: 5; }
 #z-head { top: 14%; left: 18%; width: 64%; height: 32%; }
 #z-belly { top: 47%; left: 26%; width: 48%; height: 28%; }
@@ -64,9 +67,9 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
     <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
     <button id="b-vid" class="btn ui-hide" onclick="openM('m-vid')"><img src="assets/ui/button_video_sharing.png"></button>
     <button id="b-info" class="btn ui-hide" onclick="openM('m-info')"><img src="assets/ui/button_info.png"></button>
-    <button id="b-promo" class="btn ui-hide" onclick="openPromo()"><img src="assets/ui/promo_icon.png"></button>
+    <button id="b-promo" class="btn ui-hide" onclick="openPromo()"><img id="promo-btn-img" src="assets/ui/promo_pierre1.png"></button>
 
-    <button id="b-gift" class="btn ui-hide" onclick="openPromo()"><img src="assets/ui/gift.png"></button>
+    <button id="b-gift" class="btn ui-hide" onclick="openGift()"><img src="assets/ui/gift.png"></button>
     <button id="b-trl" class="btn ui-hide" onclick="openTrl()"><img src="assets/ui/playvideo.png"></button>
     <button id="b-s1" class="btn ui-hide slot" onclick="runSlot(1)"><img id="img-s1" src="assets/ui/button_milk.png"></button>
     <button id="b-s2" class="btn ui-hide slot" onclick="runSlot(2)"><img id="img-s2" src="assets/ui/bird.png"></button>
@@ -80,7 +83,7 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
         <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="updateTopBtns(true)"></div>
         <div class="pill" onclick="openM('m-set')"><span>Settings</span><span style="color:#4b8ec9">&gt;</span></div>
         <div style="height:14px"></div>
-        <div class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_icon.png"></div>
+        <div class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
         <div class="big-pill" onclick="adultCheck(()=>window.open('https://github.io'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
         <div class="big-pill" onclick="openM('m-how')"><span>How To Play</span><img src="assets/ui/button_info.png"></div>
         <div style="text-align:center;font-size:12px;margin-top:auto;padding-top:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4)">
@@ -127,8 +130,13 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
         <div style="padding:14px;border-bottom:1px solid #333"><h4>Gummy bear</h4><small style="color:#888">👍 75% • 201,526 views</small></div>
     </div>
 
+    <div id="m-gift" class="modal" style="background:#fff;z-index:85">
+        <button class="x-btn" onclick="closeGift()"><img src="assets/ui/button_close_normal.png"></button>
+        <iframe id="gift-frame" src="about:blank" style="width:100%;height:100%;border:none"></iframe>
+    </div>
+
     <div id="m-promo" class="modal" style="background:#000;justify-content:center;align-items:center">
-        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <button class="x-btn" onclick="closePromo()"><img src="assets/ui/button_close_normal.png"></button>
         <button style="position:absolute;left:10px;background:none;border:none" onclick="slide(-1)"><img src="assets/ui/arrow_left.png" width="40"></button>
         <img id="p-img" src="assets/ui/promobird.jpg" style="width:100%;height:100%;object-fit:contain">
         <button style="position:absolute;right:10px;background:none;border:none" onclick="slide(1)"><img src="assets/ui/arrow_right.png" width="40"></button>
@@ -153,8 +161,8 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
             <button class="sh-btn" onclick="document.getElementById('m-adult').style.display='none'">OK</button>
         </div>
     </div>
-</div>
-<script>
+            </div>
+            <script>
 const SOUNDS = {
     'angry-tail': ['p_noo.wav'],
     cymbal: ['cymbal.wav'],
@@ -173,6 +181,8 @@ const SOUNDS = {
     talk: [],
     yawn: ['p_yawn2_11a.wav', 'p_yawn3_11a.wav']
 };
+
+const GIFT_URL = "https://outfit7.com";
 
 const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
 let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null, lastAct = Date.now();
@@ -280,7 +290,36 @@ function adultCheck(fn) {
     if (document.getElementById('c-child').checked) openM('m-adult');
     else fn();
 }
+
+// Подарок (Ginger Superstar внутри iframe)
+function openGift() {
+    adultCheck(() => {
+        document.getElementById('gift-frame').src = GIFT_URL;
+        openM('m-gift');
+    });
+}
+function closeGift() {
+    document.getElementById('gift-frame').src = 'about:blank';
+    closeM();
+}
+
+// Ротация 4 иконок рекламы при закрытии
+let PROMO_ICONS = ['promo_pierre1.png', 'promo_pierre2.png', 'promo_ben.png'];
+const testLarry = new Image();
+testLarry.src = 'assets/ui/promo_larry.png';
+testLarry.onload = () => { PROMO_ICONS.push('promo_larry.png'); };
+
+let curPromoIdx = 0;
 function openPromo() { adultCheck(() => openM('m-promo')); }
+function closePromo() {
+    closeM();
+    if (Math.random() < 0.65 && PROMO_ICONS.length > 1) {
+        let nextIdx;
+        do { nextIdx = Math.floor(Math.random() * PROMO_ICONS.length); } while (nextIdx === curPromoIdx);
+        curPromoIdx = nextIdx;
+        document.getElementById('promo-btn-img').src = 'assets/ui/' + PROMO_ICONS[curPromoIdx];
+    }
+}
 
 let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
