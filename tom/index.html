@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+1<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -390,12 +390,12 @@ function openGame(i) {
     let url = '';
     if (curPlat === 'and') {
         url = g.tag === 'Store'
-            ? 'https://google.com' + '/store/apps/details?id=' + g.pkg
-            : 'https://apkpure.com' + '/search?q=' + encodeURIComponent(g.pkg);
+            ? 'https://' + 'play.' + 'google.com' + g.pkg
+            : 'https://' + 'apkpure.com' + encodeURIComponent(g.pkg);
     } else {
         url = g.tag === 'Store'
-            ? 'https://apple.com' + '/app/' + g.iosId
-            : 'https://archive.org' + '/search?query=' + encodeURIComponent(g.q + ' ipa');
+            ? 'https://' + 'apps.' + 'apple.com' + g.iosId
+            : 'https://' + 'archive.org/search?query=' + encodeURIComponent(g.q + ' ipa');
     }
     window.open(url, '_blank');
 }
