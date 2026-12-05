@@ -9,12 +9,69 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p tom/assets/frames
-          ffmpeg -i animation.vp8 -q:v 3 tom/assets/frames/frame_%03d.png
-          rm animation.vp8
+          sudo apt-get update && sudo apt-get install -y ffmpeg python3
+          rm -rf tom/assets/frames && mkdir -p tom/assets/frames
+          python3 - << 'EOF'
+          import subprocess, os, glob
+
+          subprocess.run(["ffmpeg", "-y", "-i", "animation.vp8", "-c:v", "copy", "raw.ivf"], check=True)
+          with open("raw.ivf", "rb") as f:
+              data = f.read()
+
+          header = data[:32]
+          pos = 32
+          packets = []
+          while pos < len(data):
+              sz = int.from_bytes(data[pos:pos+4], "little")
+              pkt = data[pos:pos+12+sz]
+              is_key = (pkt[12] & 1) == 0
+              packets.append((is_key, pkt))
+              pos += 12 + sz
+
+          # Берем самый первый настоящий ключевой кадр (I-frame)
+          base_key = next(p for k, p in packets if k)
+          # Кадр blink (индекс 24) декодируется поверх base_key
+          blink_seq = base_key + packets[24][1]
+
+          anims = [
+              (0, 24, False),   # angry
+              (24, 25, False),  # blink
+              (25, 36, True),   # cymbal
+              (36, 115, True),  # drink
+              (115, 153, True), # eat
+              (153, 179, True), # fart
+              (179, 207, True), # foot_left
+              (207, 235, True), # foot_right
+              (235, 262, True), # happy_long
+              (262, 285, True), # happy_short
+              (285, 364, True), # knockout
+              (364, 365, True), # listen
+              (365, 366, True), # padding
+              (366, 387, True), # pie
+              (387, 441, True), # scratch
+              (441, 453, True), # sneeze
+              (453, 485, True), # stomach
+              (485, 501, True), # talk
+              (501, 530, True), # yawn
+          ]
+
+          frame_num = 1
+          for s, e, use_blink in anims:
+              raw_chunk = b"".join(p for _, p in packets[s:e])
+              chunk = (blink_seq + raw_chunk) if use_blink else (base_key + raw_chunk if s > 0 else raw_chunk)
+              skip = 2 if use_blink else (1 if s > 0 else 0)
+              with open("part.ivf", "wb") as out:
+                  out.write(header + chunk)
+              subprocess.run(["ffmpeg", "-y", "-i", "part.ivf", "tmp_%03d.png"], check=True)
+              imgs = sorted(glob.glob("tmp_*.png"))[skip:]
+              for img in imgs:
+                  os.rename(img, f"tom/assets/frames/frame_{frame_num:03d}.png")
+                  frame_num += 1
+          EOF
+          rm -f animation.vp8 raw.ivf part.ivf
           git config user.name "Minona286"
           git config user.email "minona286@users.noreply.github.com"
           git add .
-          git commit -m "Extract 527 frames"
+          git commit -m "Extract clean VP8 frames"
           git push
           
