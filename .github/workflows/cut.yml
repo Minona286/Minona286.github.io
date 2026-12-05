@@ -1,0 +1,20 @@
+name: Cut Tom Frames
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tom/assets/frames
+          ffmpeg -i animation.vp8 -q:v 3 tom/assets/frames/frame_%03d.png
+          rm animation.vp8
+          git config user.name "Minona286"
+          git config user.email "minona286@users.noreply.github.com"
+          git add .
+          git commit -m "Extract 527 frames"
+          git push
+          
