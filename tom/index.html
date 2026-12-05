@@ -9,13 +9,12 @@
 body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidden; font-family: Arial, sans-serif; }
 #game { position: relative; width: 100%; height: 100%; max-width: 500px; margin: 0 auto; background: #1a1a1a; overflow: hidden; }
 #tom-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-#splash { position: absolute; inset: 0; background: #fff; z-index: 100; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s; }
-#splash-logo { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #ffd54f 45%, #d32f2f 47%, #d32f2f 68%, #1976d2 70%); display: flex; flex-direction: column; justify-content: center; align-items: center; border: 6px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-#splash-logo span { font-weight: 900; font-size: 28px; color: #fff; text-shadow: 2px 2px 0 #000; line-height: 1.05; }
+#splash { position: absolute; inset: 0; background: #fff url('assets/ui/splash.png') center/contain no-repeat; z-index: 100; transition: opacity 0.4s; }
 .hitbox { position: absolute; z-index: 5; }
 #z-head { top: 14%; left: 18%; width: 64%; height: 32%; }
 #z-belly { top: 47%; left: 26%; width: 48%; height: 28%; }
 #z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
+#z-tail { top: 68%; left: 70%; width: 20%; height: 18%; }
 .btn { position: absolute; width: 64px; height: 64px; border: none; background: transparent; padding: 0; z-index: 10; transition: transform 0.15s; }
 .btn:active { transform: scale(0.9); }
 .btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -24,6 +23,7 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
 #b-vid { top: 22px; left: 78px; width: 48px; height: 48px; }
 #b-info { top: 22px; right: 92px; width: 48px; height: 48px; }
 #b-promo { top: 8px; right: 8px; width: 80px; height: 80px; }
+#b-gift { bottom: 172px; left: 12px; }
 #b-trl { bottom: 98px; left: 12px; }
 #b-s1 { bottom: 24px; left: 12px; }
 #b-s2 { bottom: 172px; right: 12px; }
@@ -33,12 +33,12 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
 .modal { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #121212; color: #fff; }
 .x-btn { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; background: transparent; border: none; z-index: 99 !important; padding: 0; }
 .x-btn img { width: 100%; height: 100%; }
-#m-info { background: #2c4d6e; background-image: url('assets/ui/grid_bg_blue.png'); background-size: 100% 100%; padding: 18px; overflow-y: auto; }
-.box { background: rgba(0,0,0,0.35); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+#m-info, #m-how { background: linear-gradient(180deg, #569ad6 0%, #7eb8e6 50%, #4b8ec9 100%); padding: 64px 18px 18px; overflow-y: auto; }
+.pill { background: #fff; color: #333; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
+.big-pill { background: #fff; color: #333; border-radius: 16px; height: 68px; padding: 0 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.22); overflow: hidden; }
+.big-pill img { height: 58px; width: auto; object-fit: contain; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.15); gap: 12px; }
 .row input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; }
-.socials { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
-.socials img { width: 48px; height: 48px; }
 #m-set { background: #000; padding: 66px 16px 16px; overflow-y: auto; }
 .set-hdr { background: #2b2b2b; padding: 8px 12px; font-size: 14px; color: #ddd; font-weight: bold; border-radius: 4px; margin-bottom: 6px; }
 #m-trl { background: #000; justify-content: center; align-items: center; z-index: 80; }
@@ -53,18 +53,20 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
 </head>
 <body>
 <div id="game">
-    <div id="splash"><div id="splash-logo"><span>TALKING</span><span>FRIENDS</span></div></div>
+    <div id="splash"></div>
     <canvas id="tom-canvas" width="640" height="960"></canvas>
 
     <div id="z-head" class="hitbox"></div>
     <div id="z-belly" class="hitbox" onclick="playAnim('stomach')"></div>
     <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot-left':'foot-right')"></div>
+    <div id="z-tail" class="hitbox" onclick="playAnim('angry-tail')"></div>
 
     <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
     <button id="b-vid" class="btn ui-hide" onclick="openM('m-vid')"><img src="assets/ui/button_video_sharing.png"></button>
     <button id="b-info" class="btn ui-hide" onclick="openM('m-info')"><img src="assets/ui/button_info.png"></button>
     <button id="b-promo" class="btn ui-hide" onclick="openPromo()"><img src="assets/ui/promo_icon.png"></button>
 
+    <button id="b-gift" class="btn ui-hide" onclick="openPromo()"><img src="assets/ui/gift.png"></button>
     <button id="b-trl" class="btn ui-hide" onclick="openTrl()"><img src="assets/ui/playvideo.png"></button>
     <button id="b-s1" class="btn ui-hide slot" onclick="runSlot(1)"><img id="img-s1" src="assets/ui/button_milk.png"></button>
     <button id="b-s2" class="btn ui-hide slot" onclick="runSlot(2)"><img id="img-s2" src="assets/ui/bird.png"></button>
@@ -75,18 +77,30 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
 
     <div id="m-info" class="modal">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <div class="box" style="margin-top:48px">
-            <div class="row"><strong>Child Mode</strong><input type="checkbox" id="c-child" onchange="updateTopBtns(true)"></div>
-            <div class="row" onclick="openM('m-set')"><strong>Settings</strong><span>&gt;</span></div>
+        <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="updateTopBtns(true)"></div>
+        <div class="pill" onclick="openM('m-set')"><span>Settings</span><span style="color:#4b8ec9">&gt;</span></div>
+        <div style="height:14px"></div>
+        <div class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_icon.png"></div>
+        <div class="big-pill" onclick="adultCheck(()=>window.open('https://github.io'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
+        <div class="big-pill" onclick="openM('m-how')"><span>How To Play</span><img src="assets/ui/button_info.png"></div>
+        <div style="text-align:center;font-size:12px;margin-top:auto;padding-top:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4)">
+            © 2010–2014 Outfit7 Limited &amp; others<br>
+            <span style="color:#ffe082;text-decoration:underline">Privacy Policy • EULA • Contact</span>
         </div>
-        <div class="box">
-            <strong>HOW TO PLAY:</strong>
-            <p style="font-size:14px;line-height:1.4">✔ Talk to Tom and he will repeat.<br>✔ Pet him to make him purr.<br>✔ Poke his head, belly or feet.<br>✔ Pour a glass of milk for him.</p>
-            <div class="socials">
-                <img src="assets/ui/facebookbtn.png" onclick="adultCheck(()=>alert('Facebook'))">
-                <img src="assets/ui/twitterbtn.png" onclick="adultCheck(()=>alert('Twitter'))">
-                <img src="assets/ui/mailbtn.png" onclick="adultCheck(()=>alert('Email'))">
-            </div>
+    </div>
+
+    <div id="m-how" class="modal">
+        <button class="x-btn" onclick="document.getElementById('m-how').style.display='none'"><img src="assets/ui/button_close_normal.png"></button>
+        <h2 style="text-align:center;margin-top:0;text-shadow:0 2px 4px rgba(0,0,0,0.3)">How To Play</h2>
+        <div style="font-size:15px;line-height:1.55;text-shadow:0 1px 2px rgba(0,0,0,0.35)">
+            <p>✔ Talk to Tom and he will repeat everything you say with a funny voice.</p>
+            <p>✔ Pet him to make him purr.</p>
+            <p>✔ Poke his head, belly or feet.</p>
+            <p>✔ Grab his tail.</p>
+            <p>✔ Pour a glass of milk for him.</p>
+            <p>✔ Make Tom scratch the screen.</p>
+            <p>✔ Make Tom play the cymbals, fart, throw a cake at the screen or try to eat Larry.</p>
+            <p>✔ Record and share videos on YouTube, Facebook or send them by email or MMS.</p>
         </div>
     </div>
 
@@ -142,6 +156,7 @@ body { margin: 0; background: #000; width: 100vw; height: 100dvh; overflow: hidd
 </div>
 <script>
 const SOUNDS = {
+    'angry-tail': ['p_noo.wav'],
     cymbal: ['cymbal.wav'],
     drink: ['pour_milk.wav', 'p_drink_milk.wav'],
     eat: ['p_eat.wav'],
@@ -159,14 +174,8 @@ const SOUNDS = {
     yawn: ['p_yawn2_11a.wav', 'p_yawn3_11a.wav']
 };
 
-setTimeout(() => {
-    const sp = document.getElementById('splash');
-    sp.style.opacity = '0';
-    setTimeout(() => sp.style.display = 'none', 400);
-}, 1200);
-
 const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
-let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null;
+let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null, lastAct = Date.now();
 
 function drawSrc(src) {
     if (!src) return;
@@ -184,19 +193,21 @@ fetch('assets/frames_map.json')
     .then(data => {
         FMAP = data;
         showIdle();
+        setTimeout(() => {
+            const sp = document.getElementById('splash');
+            sp.style.opacity = '0';
+            setTimeout(() => { sp.style.display = 'none'; playAnim('yawn'); }, 400);
+        }, 1200);
     })
-    .catch(() => {
-        ctx.fillStyle = '#262626'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#fff'; ctx.font = '22px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('Loading frames_map.json...', 320, 480);
-    });
+    .catch(() => { document.getElementById('splash').style.display = 'none'; });
 
 function playAnim(name, loop = false) {
+    lastAct = Date.now();
     if (busy && !loop) return;
     const list = FMAP[name];
     if (!list || !list.length) return;
 
-    if ((document.getElementById('c-child').checked || !document.getElementById('c-viol').checked) && ['stomach','foot-left','foot-right','knockout'].includes(name)) {
+    if ((document.getElementById('c-child').checked || !document.getElementById('c-viol').checked) && ['stomach','foot-left','foot-right','knockout','angry-tail'].includes(name)) {
         playAnim('happy-simple'); return;
     }
 
@@ -211,14 +222,21 @@ function playAnim(name, loop = false) {
             if (loop && busy) i = 0;
             else { clearInterval(t); busy = false; showIdle(); }
         }
-    }, 1000 / 24);
+    }, 1000 / 15);
 }
+
+setInterval(() => {
+    if (!busy && !document.querySelector('.modal[style*="flex"]') && Date.now() - lastAct > 9000) {
+        playAnim(Math.random() > 0.3 ? 'blink' : 'sneeze');
+    }
+}, 5000);
 
 const PAGES = [
     [ { img: 'button_milk.png', act: 'drink' }, { img: 'bird.png', act: 'eat' }, { img: 'cinele.png', act: 'cymbal' } ],
     [ { img: 'btnprint.png', act: 'scratch' }, { img: 'btngasmask.png', act: 'fart' }, { img: 'cake.png', act: 'pie' } ]
 ];
 function flipSlots() {
+    lastAct = Date.now();
     page = page === 0 ? 1 : 0;
     [1,2,3].forEach(i => {
         const b = document.getElementById('b-s'+i);
@@ -294,7 +312,7 @@ async function toggleAutoMic(on) {
 let vidRec = null, vidChunks = [];
 function toggleRec() {
     if (!vidRec) {
-        const stream = canvas.captureStream(24);
+        const stream = canvas.captureStream(15);
         vidRec = new MediaRecorder(stream); vidChunks = [];
         vidRec.ondataavailable = e => vidChunks.push(e.data);
         vidRec.onstop = () => {
