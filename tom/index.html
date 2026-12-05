@@ -378,13 +378,38 @@ function closePromo() {
 
 let curPlat = 'and';
 const GAMES = [
-    { name: 'Talking Tom Cat (Classic)', icon: 'icon_tom.png', fb: 'promo_pierre2.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Ben the Dog', icon: 'icon_ben.png', fb: 'promo_ben.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
-    { name: 'Talking Pierre the Parrot', icon: 'icon_pierre.png', fb: 'promo_pierre1.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Larry the Bird', icon: 'icon_larry.png', fb: 'bird.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Ginger', icon: 'icon_ginger.png', fb: 'gift.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
-    { name: 'Talking Gina the Giraffe', icon: 'icon_gina.png', fb: 'promo_icon.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' }
+    { name: 'Talking Tom Cat (Classic)', icon: 'icon_tom.png', fb: 'promo_pierre2.png', tag: 'Archive', pkg: 'com.outfit7.talkingtom', q: 'Talking Tom Cat' },
+    { name: 'Talking Ben the Dog', icon: 'icon_ben.png', fb: 'promo_ben.png', tag: 'Store', pkg: 'com.outfit7.talkingben', iosId: 'id424319546' },
+    { name: 'Talking Pierre the Parrot', icon: 'icon_pierre.png', fb: 'promo_pierre1.png', tag: 'Archive', pkg: 'com.outfit7.talkingpierrefree', q: 'Talking Pierre' },
+    { name: 'Talking Larry the Bird', icon: 'icon_larry.png', fb: 'bird.png', tag: 'Archive', pkg: 'com.outfit7.talkinglarryfree', q: 'Talking Larry' },
+    { name: 'Talking Ginger', icon: 'icon_ginger.png', fb: 'gift.png', tag: 'Store', pkg: 'com.outfit7.talkinggingerfree', iosId: 'id540434007' },
+    { name: 'Talking Gina the Giraffe', icon: 'icon_gina.png', fb: 'promo_icon.png', tag: 'Archive', pkg: 'com.outfit7.talkingginafree', q: 'Talking Gina' }
 ];
+function openGame(i) {
+    const g = GAMES[i];
+    let url = '';
+    if (curPlat === 'and') {
+        url = g.tag === 'Store'
+            ? 'https://google.com' + g.pkg
+            : 'https://apkpure.com' + encodeURIComponent(g.pkg);
+    } else {
+        url = g.tag === 'Store'
+            ? 'https://apple.com' + g.iosId
+            : 'https://archive.org' + encodeURIComponent(g.q + ' ipa');
+    }
+    window.open(url, '_blank');
+}
+function renderGames() {
+    document.getElementById('games-list').innerHTML = GAMES.map((g, i) => `
+        <div class="big-pill" onclick="openGame(${i})">
+            <div style="display:flex;align-items:center;gap:12px">
+                <img src="assets/ui/${g.icon}" onerror="this.onerror=null;this.src='assets/ui/${g.fb}'" style="width:48px;height:48px;border-radius:10px">
+                <div><div style="font-size:16px">${g.name}</div><small style="color:#666">${g.tag === 'Store' ? (curPlat==='and'?'Google Play':'App Store') : (curPlat==='and'?'APKPure (Deleted)':'IPA Archive (Deleted)')}</small></div>
+            </div>
+            <span style="color:#4b8ec9">&gt;</span>
+        </div>
+    `).join('');
+}
 function setPlat(p) {
     curPlat = p;
     document.getElementById('plt-and').style.background = p === 'and' ? '#4caf50' : '#444';
