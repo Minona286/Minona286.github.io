@@ -39,11 +39,12 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 #m-info, #m-how { background: linear-gradient(180deg, #569ad6 0%, #7eb8e6 50%, #4b8ec9 100%); padding: 64px 18px 18px; overflow-y: auto; }
 .pill { background: #fff; color: #333; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
 .big-pill { background: #fff; color: #333; border-radius: 16px; height: 68px; padding: 0 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.22); overflow: hidden; }
-.big-pill img { height: 58px; width: auto; object-fit: contain; }
+.big-pill img { height: 54px; width: auto; object-fit: contain; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.15); gap: 12px; }
 .row input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; }
-#m-set { background: #000; padding: 66px 16px 16px; overflow-y: auto; }
-.set-hdr { background: #2b2b2b; padding: 8px 12px; font-size: 14px; color: #ddd; font-weight: bold; border-radius: 4px; margin-bottom: 6px; }
+.row select { background: #222; color: #fff; border: 1px solid #555; border-radius: 6px; padding: 6px 8px; font-size: 14px; }
+#m-set { background: #000; padding: 66px 16px 24px; overflow-y: auto; }
+.set-hdr { background: #2b2b2b; padding: 8px 12px; font-size: 14px; color: #ddd; font-weight: bold; border-radius: 4px; margin: 12px 0 6px; }
 #m-trl { background: #000; justify-content: center; align-items: center; z-index: 80; }
 #trl-vid { width: 82vw; max-width: 400px; transform: rotate(90deg); pointer-events: none; }
 #full-btn { position: fixed; bottom: 130px; left: -34px; transform: rotate(90deg); background: #fff; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: bold; font-size: 14px; z-index: 120; box-shadow: 0 2px 10px #000; }
@@ -80,11 +81,11 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 
     <div id="m-info" class="modal">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="updateTopBtns(true)"></div>
+        <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="applyUI(true)"></div>
         <div class="pill" onclick="openM('m-set')"><span>Settings</span><span style="color:#4b8ec9">&gt;</span></div>
         <div style="height:14px"></div>
-        <div class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
-        <div class="big-pill" onclick="adultCheck(()=>window.open('https://github.io'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
+        <div id="card-toys" class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
+        <div id="card-web" class="big-pill" onclick="adultCheck(()=>window.open('https://github.io'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
         <div class="big-pill" onclick="openM('m-how')"><span>How To Play</span><img src="assets/ui/button_info.png"></div>
         <div style="text-align:center;font-size:12px;margin-top:auto;padding-top:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4)">
             © 2010–2014 Outfit7 Limited &amp; others<br>
@@ -109,12 +110,29 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 
     <div id="m-set" class="modal">
         <button class="x-btn" onclick="document.getElementById('m-set').style.display='none'"><img src="assets/ui/button_close_normal.png"></button>
-        <div class="set-hdr">Settings</div>
+        <div class="set-hdr">General</div>
         <div class="row"><div><strong>Violence</strong><br><small style="color:#999">Can I hit Tom?</small></div><input type="checkbox" id="c-viol" checked></div>
         <div class="row"><div><strong>Listen longer</strong><br><small style="color:#999">Listen 6 sec instead of 3 sec</small></div><input type="checkbox" id="c-long"></div>
-        <div class="row"><div><strong>User recorded videos</strong><br><small style="color:#999">Can I see videos from other users in the app?</small></div><input type="checkbox" id="c-uvid" checked onchange="updateTopBtns(false)"></div>
+        <div class="row"><div><strong>User recorded videos</strong><br><small style="color:#999">Can I see videos from other users in the app?</small></div><input type="checkbox" id="c-uvid" checked onchange="applyUI(false)"></div>
         <div class="row"><div><strong>Superstar Toys</strong><br><small style="color:#999">Unlock special toys</small></div><input type="checkbox" id="c-toys" checked></div>
         <div class="row"><div><strong>Auto-listen (Mic)</strong><br><small style="color:#ff5252;font-weight:bold">WARNING: very laggy!!!</small></div><input type="checkbox" id="c-mic" onchange="toggleAutoMic(this.checked)"></div>
+
+        <div class="set-hdr">Interface &amp; Customization</div>
+        <div class="row"><div><strong>Promo button</strong><br><small style="color:#999">Show promo icon in top right corner</small></div><input type="checkbox" id="c-bpromo" checked onchange="applyUI(false)"></div>
+        <div class="row"><div><strong>Other games button</strong><br><small style="color:#999">Show Toys button in info menu</small></div><input type="checkbox" id="c-btoys" checked onchange="applyUI(false)"></div>
+        <div class="row"><div><strong>Page flip button</strong><br><small style="color:#999">Show recycle arrows for extra actions</small></div><input type="checkbox" id="c-bflip" checked onchange="applyUI(false)"></div>
+        <div class="row"><div><strong>Fixed promo icon</strong><br><small style="color:#999">Lock specific character icon</small></div>
+            <select id="s-picon" onchange="setFixedIcon(this.value)">
+                <option value="random">Random</option>
+                <option value="promo_pierre1.png">Pierre 1</option>
+                <option value="promo_pierre2.png">Pierre 2</option>
+                <option value="promo_ben.png">Ben</option>
+                <option value="promo_larry.png">Larry</option>
+            </select>
+        </div>
+        <div class="row"><div><strong>Hide ads</strong><br><small style="color:#999">Hide promo, gift and Toys buttons</small></div><input type="checkbox" id="c-noads" onchange="applyUI(false)"></div>
+        <div class="row"><div><strong>Hide restored features</strong><br><small style="color:#999">Hide gift, video clip, promo, user videos &amp; extra menu cards</small></div><input type="checkbox" id="c-norest" onchange="applyUI(false)"></div>
+        <div class="row"><div><strong>Skip splash screen</strong><br><small style="color:#999">Hide startup logo on launch</small></div><input type="checkbox" id="c-nosplash" onchange="localStorage.setItem('tom_nosplash', this.checked ? '1' : '0')"></div>
     </div>
 
     <div id="m-trl" class="modal">
@@ -130,16 +148,19 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <div style="padding:14px;border-bottom:1px solid #333"><h4>Gummy bear</h4><small style="color:#888">👍 75% • 201,526 views</small></div>
     </div>
 
-    <div id="m-gift" class="modal" style="background:#fff;z-index:85">
-        <button class="x-btn" onclick="closeGift()"><img src="assets/ui/button_close_normal.png"></button>
-        <iframe id="gift-frame" src="about:blank" style="width:100%;height:100%;border:none"></iframe>
+    <div id="m-gift" class="modal" style="background:#000;justify-content:center;align-items:center;z-index:85">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <img src="assets/ui/ginger_ad.jpg" onclick="closeM();openPromo()" style="width:100%;height:100%;object-fit:contain">
     </div>
 
-    <div id="m-promo" class="modal" style="background:#000;justify-content:center;align-items:center">
+    <div id="m-promo" class="modal" style="background:linear-gradient(180deg,#2c4d6e,#182b3d);padding:62px 16px 16px;overflow-y:auto;z-index:85">
         <button class="x-btn" onclick="closePromo()"><img src="assets/ui/button_close_normal.png"></button>
-        <button style="position:absolute;left:10px;background:none;border:none" onclick="slide(-1)"><img src="assets/ui/arrow_left.png" width="40"></button>
-        <img id="p-img" src="assets/ui/promobird.jpg" style="width:100%;height:100%;object-fit:contain">
-        <button style="position:absolute;right:10px;background:none;border:none" onclick="slide(1)"><img src="assets/ui/arrow_right.png" width="40"></button>
+        <h2 style="text-align:center;margin:0 0 12px">Talking Friends Classics</h2>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+            <button id="plt-and" class="sh-btn" style="margin:0;background:#4caf50;color:#fff" onclick="setPlat('and')">🤖 Android</button>
+            <button id="plt-ios" class="sh-btn" style="margin:0;background:#444;color:#ccc" onclick="setPlat('ios')">🍎 iPhone (iOS)</button>
+        </div>
+        <div id="games-list"></div>
     </div>
 
     <div id="m-share" class="modal">
@@ -161,8 +182,8 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
             <button class="sh-btn" onclick="document.getElementById('m-adult').style.display='none'">OK</button>
         </div>
     </div>
-            </div>
-            <script>
+    </div>
+    <script>
 const SOUNDS = {
     'angry-tail': ['p_noo.wav'],
     cymbal: ['cymbal.wav'],
@@ -182,10 +203,14 @@ const SOUNDS = {
     yawn: ['p_yawn2_11a.wav', 'p_yawn3_11a.wav']
 };
 
-const GIFT_URL = "https://outfit7.com/promo-nc/v9/index.html?news=shop%2Fgingersuperstar-s-nobutton&adIds=4929&appId=com.outfit7.gingersbirthdayfree&platform=android";
-
 const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
 let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null, lastAct = Date.now();
+
+const skipSplash = localStorage.getItem('tom_nosplash') === '1';
+if (skipSplash) {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('c-nosplash').checked = true;
+}
 
 function drawSrc(src) {
     if (!src) return;
@@ -203,11 +228,15 @@ fetch('assets/frames_map.json')
     .then(data => {
         FMAP = data;
         showIdle();
-        setTimeout(() => {
-            const sp = document.getElementById('splash');
-            sp.style.opacity = '0';
-            setTimeout(() => { sp.style.display = 'none'; playAnim('yawn'); }, 400);
-        }, 1200);
+        if (skipSplash) {
+            playAnim('yawn');
+        } else {
+            setTimeout(() => {
+                const sp = document.getElementById('splash');
+                sp.style.opacity = '0';
+                setTimeout(() => { sp.style.display = 'none'; playAnim('yawn'); }, 400);
+            }, 1200);
+        }
     })
     .catch(() => { document.getElementById('splash').style.display = 'none'; });
 
@@ -245,9 +274,8 @@ const PAGES = [
     [ { img: 'button_milk.png', act: 'drink' }, { img: 'bird.png', act: 'eat' }, { img: 'cinele.png', act: 'cymbal' } ],
     [ { img: 'btnprint.png', act: 'scratch' }, { img: 'btngasmask.png', act: 'fart' }, { img: 'cake.png', act: 'pie' } ]
 ];
-function flipSlots() {
-    lastAct = Date.now();
-    page = page === 0 ? 1 : 0;
+function setPage(p) {
+    page = p;
     [1,2,3].forEach(i => {
         const b = document.getElementById('b-s'+i);
         b.classList.add('flip-out');
@@ -256,6 +284,10 @@ function flipSlots() {
             b.classList.remove('flip-out');
         }, 150);
     });
+}
+function flipSlots() {
+    lastAct = Date.now();
+    setPage(page === 0 ? 1 : 0);
 }
 function runSlot(i) { playAnim(PAGES[page][i-1].act); }
 
@@ -273,11 +305,27 @@ zh.addEventListener('touchend', () => {
     }
 });
 
-function updateTopBtns(showToast) {
+// Единое управление всеми переключателями интерфейса
+function applyUI(showToast) {
     const child = document.getElementById('c-child').checked;
     const uvid = document.getElementById('c-uvid').checked;
+    const bpromo = document.getElementById('c-bpromo').checked;
+    const btoys = document.getElementById('c-btoys').checked;
+    const bflip = document.getElementById('c-bflip').checked;
+    const noads = document.getElementById('c-noads').checked;
+    const norest = document.getElementById('c-norest').checked;
+
     document.getElementById('b-rec').style.display = child ? 'none' : 'block';
-    document.getElementById('b-vid').style.display = (child || !uvid) ? 'none' : 'block';
+    document.getElementById('b-vid').style.display = (child || !uvid || norest) ? 'none' : 'block';
+    document.getElementById('b-promo').style.display = (!bpromo || noads || norest) ? 'none' : 'block';
+    document.getElementById('b-gift').style.display = (noads || norest) ? 'none' : 'block';
+    document.getElementById('b-trl').style.display = norest ? 'none' : 'block';
+    document.getElementById('card-toys').style.display = (!btoys || noads || norest) ? 'none' : 'flex';
+    document.getElementById('card-web').style.display = norest ? 'none' : 'flex';
+    document.getElementById('b-flip').style.display = bflip ? 'block' : 'none';
+
+    if (!bflip && page !== 0) setPage(0);
+
     if (showToast) {
         const t = document.getElementById('toast'), b = document.getElementById('t-badge');
         b.innerText = child ? 'ON' : 'OFF';
@@ -286,40 +334,68 @@ function updateTopBtns(showToast) {
         setTimeout(() => t.style.display = 'none', 1800);
     }
 }
+
 function adultCheck(fn) {
     if (document.getElementById('c-child').checked) openM('m-adult');
     else fn();
 }
 
-// Подарок (Ginger Superstar внутри iframe)
-function openGift() {
-    adultCheck(() => {
-        document.getElementById('gift-frame').src = GIFT_URL;
-        openM('m-gift');
-    });
-}
-function closeGift() {
-    document.getElementById('gift-frame').src = 'about:blank';
-    closeM();
-}
+function openGift() { adultCheck(() => openM('m-gift')); }
 
-// Ротация 4 иконок рекламы при закрытии
+// Ротация и фиксированная иконка рекламы
 let PROMO_ICONS = ['promo_pierre1.png', 'promo_pierre2.png', 'promo_ben.png'];
 const testLarry = new Image();
 testLarry.src = 'assets/ui/promo_larry.png';
 testLarry.onload = () => { PROMO_ICONS.push('promo_larry.png'); };
 
 let curPromoIdx = 0;
+function setFixedIcon(val) {
+    if (val !== 'random') {
+        document.getElementById('promo-btn-img').src = 'assets/ui/' + val;
+    }
+}
 function openPromo() { adultCheck(() => openM('m-promo')); }
 function closePromo() {
     closeM();
-    if (Math.random() < 0.65 && PROMO_ICONS.length > 1) {
+    const fixed = document.getElementById('s-picon').value;
+    if (fixed === 'random' && Math.random() < 0.65 && PROMO_ICONS.length > 1) {
         let nextIdx;
         do { nextIdx = Math.floor(Math.random() * PROMO_ICONS.length); } while (nextIdx === curPromoIdx);
         curPromoIdx = nextIdx;
         document.getElementById('promo-btn-img').src = 'assets/ui/' + PROMO_ICONS[curPromoIdx];
     }
 }
+
+// Каталог старых игр Outfit7 (Android / iPhone)
+let curPlat = 'and';
+const GAMES = [
+    { name: 'Talking Tom Cat (Classic)', icon: 'promo_pierre2.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Ben the Dog', icon: 'promo_ben.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
+    { name: 'Talking Pierre the Parrot', icon: 'promo_pierre1.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Larry the Bird', icon: 'bird.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Ginger', icon: 'gift.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
+    { name: 'Talking Gina the Giraffe', icon: 'promo_icon.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' }
+];
+function setPlat(p) {
+    curPlat = p;
+    document.getElementById('plt-and').style.background = p === 'and' ? '#4caf50' : '#444';
+    document.getElementById('plt-and').style.color = p === 'and' ? '#fff' : '#ccc';
+    document.getElementById('plt-ios').style.background = p === 'ios' ? '#2196F3' : '#444';
+    document.getElementById('plt-ios').style.color = p === 'ios' ? '#fff' : '#ccc';
+    renderGames();
+}
+function renderGames() {
+    document.getElementById('games-list').innerHTML = GAMES.map(g => `
+        <div class="big-pill" onclick="window.open('${g[curPlat]}','_blank')">
+            <div style="display:flex;align-items:center;gap:12px">
+                <img src="assets/ui/${g.icon}" style="width:48px;height:48px;border-radius:10px">
+                <div><div style="font-size:16px">${g.name}</div><small style="color:#666">${g.tag === 'Store' ? (curPlat==='and'?'Google Play':'App Store') : (curPlat==='and'?'APKPure (Deleted)':'IPA Archive (Deleted)')}</small></div>
+            </div>
+            <span style="color:#4b8ec9">&gt;</span>
+        </div>
+    `).join('');
+}
+renderGames();
 
 let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
@@ -357,7 +433,7 @@ function toggleRec() {
         vidRec.onstop = () => {
             recBlobUrl = URL.createObjectURL(new Blob(vidChunks, { type: 'video/webm' }));
             document.querySelectorAll('.ui-hide').forEach(el => el.style.display = 'block');
-            updateTopBtns(false);
+            applyUI(false);
             document.getElementById('rec-img').src = 'assets/ui/button_rec0.png';
             openM('m-share');
         };
@@ -382,9 +458,6 @@ function openTrl() {
 }
 function fullTrl() { clearTimeout(trlT); document.getElementById('full-btn').style.display = 'none'; document.getElementById('trl-vid').play(); }
 function closeTrl() { clearTimeout(trlT); document.getElementById('trl-vid').pause(); closeM(); }
-
-const SL = ['promobird.jpg','promocymbal.jpg','promofart.jpg','promopie.jpg']; let si = 0;
-function slide(d) { si = (si + d + SL.length) % SL.length; document.getElementById('p-img').src = 'assets/ui/' + SL[si]; }
 </script>
 </body>
 </html>
