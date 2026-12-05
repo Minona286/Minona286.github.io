@@ -18,20 +18,21 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 #z-belly { top: 47%; left: 26%; width: 48%; height: 28%; }
 #z-feet { top: 76%; left: 28%; width: 44%; height: 18%; }
 #z-tail { top: 68%; left: 70%; width: 20%; height: 18%; }
-.btn { position: absolute; width: 64px; height: 64px; border: none; background: transparent; padding: 0; z-index: 10; transition: transform 0.15s; }
+
+/* Угловые контейнеры для прилипания кнопок */
+.corner { position: absolute; z-index: 10; display: flex; gap: 8px; pointer-events: none; }
+#c-tl { top: 12px; left: 10px; align-items: center; }
+#c-tr { top: 8px; right: 8px; align-items: center; }
+#c-bl { bottom: 22px; left: 12px; flex-direction: column; align-items: center; justify-content: flex-end; }
+#c-br { bottom: 22px; right: 12px; flex-direction: column; align-items: center; justify-content: flex-end; }
+
+.btn { position: relative; width: 64px; height: 64px; border: none; background: transparent; padding: 0; pointer-events: auto; transition: transform 0.15s; flex-shrink: 0; }
 .btn:active { transform: scale(0.9); }
 .btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .flip-out { transform: scaleX(0) !important; }
-#b-rec { top: 14px; left: 10px; width: 64px; height: 64px; }
-#b-vid { top: 22px; left: 78px; width: 48px; height: 48px; }
-#b-info { top: 22px; right: 92px; width: 48px; height: 48px; }
-#b-promo { top: 8px; right: 8px; width: 80px; height: 80px; }
-#b-gift { bottom: 172px; left: 12px; }
-#b-trl { bottom: 98px; left: 12px; }
-#b-s1 { bottom: 24px; left: 12px; }
-#b-s2 { bottom: 172px; right: 12px; }
-#b-s3 { bottom: 98px; right: 12px; }
-#b-flip { bottom: 24px; right: 12px; }
+#b-vid, #b-info { width: 48px; height: 48px; }
+#b-promo { width: 80px; height: 80px; }
+
 #toast { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); background: rgba(20,20,20,0.92); border: 2px solid #666; border-radius: 10px; padding: 12px 20px; color: #fff; font-size: 18px; font-weight: bold; display: none; align-items: center; gap: 10px; z-index: 45; white-space: nowrap; }
 .modal { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #121212; color: #fff; }
 .x-btn { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; background: transparent; border: none; z-index: 99 !important; padding: 0; }
@@ -50,6 +51,8 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
 #full-btn { position: fixed; bottom: 130px; left: -34px; transform: rotate(90deg); background: #fff; color: #000; border: none; border-radius: 6px; padding: 10px 16px; font-weight: bold; font-size: 14px; z-index: 120; box-shadow: 0 2px 10px #000; }
 #trl-x { position: fixed; top: auto !important; bottom: 24px; right: 20px; width: 48px; height: 48px; background: transparent; border: none; z-index: 125 !important; padding: 0; }
 #trl-x img { width: 100%; height: 100%; }
+.vid-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #333; background: #181818; }
+.vid-thumb { width: 96px; height: 60px; border-radius: 8px; object-fit: cover; background: #333; flex-shrink: 0; }
 #m-share, #m-adult { background: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 20px; z-index: 90; }
 .card { width: 90%; background: linear-gradient(#6a89a7, #3a5670); border: 2px solid #fff; border-radius: 12px; padding: 18px; text-align: center; }
 .sh-btn { width: 100%; background: #eee; color: #222; border: 1px solid #999; border-radius: 8px; padding: 12px; margin: 6px 0; font-size: 17px; font-weight: bold; }
@@ -65,17 +68,28 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
     <div id="z-feet" class="hitbox" onclick="playAnim(Math.random()>0.5?'foot-left':'foot-right')"></div>
     <div id="z-tail" class="hitbox" onclick="playAnim('angry-tail')"></div>
 
-    <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
-    <button id="b-vid" class="btn ui-hide" onclick="openM('m-vid')"><img src="assets/ui/button_video_sharing.png"></button>
-    <button id="b-info" class="btn ui-hide" onclick="openM('m-info')"><img src="assets/ui/button_info.png"></button>
-    <button id="b-promo" class="btn ui-hide" onclick="openPromo()"><img id="promo-btn-img" src="assets/ui/promo_pierre1.png"></button>
+    <!-- Угловые группы кнопок (авто-прилипание к углам) -->
+    <div id="c-tl" class="corner">
+        <button id="b-rec" class="btn ui-hide" onclick="toggleRec()"><img id="rec-img" src="assets/ui/button_rec0.png"></button>
+        <button id="b-vid" class="btn ui-hide" onclick="openVids()"><img src="assets/ui/button_video_sharing.png"></button>
+    </div>
 
-    <button id="b-gift" class="btn ui-hide" onclick="openGift()"><img src="assets/ui/gift.png"></button>
-    <button id="b-trl" class="btn ui-hide" onclick="openTrl()"><img src="assets/ui/playvideo.png"></button>
-    <button id="b-s1" class="btn ui-hide slot" onclick="runSlot(1)"><img id="img-s1" src="assets/ui/button_milk.png"></button>
-    <button id="b-s2" class="btn ui-hide slot" onclick="runSlot(2)"><img id="img-s2" src="assets/ui/bird.png"></button>
-    <button id="b-s3" class="btn ui-hide slot" onclick="runSlot(3)"><img id="img-s3" src="assets/ui/cinele.png"></button>
-    <button id="b-flip" class="btn ui-hide" onclick="flipSlots()"><img src="assets/ui/btnrecycle.png"></button>
+    <div id="c-tr" class="corner">
+        <button id="b-info" class="btn ui-hide" onclick="openM('m-info')"><img src="assets/ui/button_info.png"></button>
+        <button id="b-promo" class="btn ui-hide" onclick="openPromo()"><img id="promo-btn-img" src="assets/ui/promo_pierre1.png"></button>
+    </div>
+
+    <div id="c-bl" class="corner">
+        <button id="b-gift" class="btn ui-hide" onclick="openGift()"><img src="assets/ui/gift.png"></button>
+        <button id="b-trl" class="btn ui-hide" onclick="openTrl()"><img src="assets/ui/playvideo.png"></button>
+        <button id="b-s1" class="btn ui-hide slot" onclick="runSlot(1)"><img id="img-s1" src="assets/ui/button_milk.png"></button>
+    </div>
+
+    <div id="c-br" class="corner">
+        <button id="b-s2" class="btn ui-hide slot" onclick="runSlot(2)"><img id="img-s2" src="assets/ui/bird.png"></button>
+        <button id="b-s3" class="btn ui-hide slot" onclick="runSlot(3)"><img id="img-s3" src="assets/ui/cinele.png"></button>
+        <button id="b-flip" class="btn ui-hide" onclick="flipSlots()"><img src="assets/ui/btnrecycle.png"></button>
+    </div>
 
     <div id="toast">Child Mode <span id="t-badge" style="background:#555;padding:3px 9px;border-radius:4px;font-size:14px">OFF</span></div>
 
@@ -84,11 +98,11 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <div class="pill"><span>Child Mode</span><input type="checkbox" id="c-child" style="width:24px;height:24px" onchange="applyUI(true)"></div>
         <div class="pill" onclick="openM('m-set')"><span>Settings</span><span style="color:#4b8ec9">&gt;</span></div>
         <div style="height:14px"></div>
-        <div id="card-toys" class="big-pill" onclick="openPromo()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
-        <div id="card-web" class="big-pill" onclick="adultCheck(()=>window.open('https://github.io'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
+        <div id="card-toys" class="big-pill" onclick="openToys()"><span>Toys</span><img src="assets/ui/promo_pierre2.png"></div>
+        <div id="card-web" class="big-pill" onclick="adultCheck(()=>window.open('https://outfit7.com','_blank'))"><span>My Website</span><img src="assets/ui/bird.png"></div>
         <div class="big-pill" onclick="openM('m-how')"><span>How To Play</span><img src="assets/ui/button_info.png"></div>
         <div style="text-align:center;font-size:12px;margin-top:auto;padding-top:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4)">
-            © 2010–2014 Outfit7 Limited &amp; others<br>
+            © 2010–2026 Outfit7 Limited &amp; others<br>
             <span style="color:#ffe082;text-decoration:underline">Privacy Policy • EULA • Contact</span>
         </div>
     </div>
@@ -141,18 +155,22 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
         <button id="full-btn" onclick="fullTrl()">Watch Full Video</button>
     </div>
 
-    <div id="m-vid" class="modal" style="padding-top:64px">
+    <!-- Вкладка кастомных и официальных видео -->
+    <div id="m-vid" class="modal" style="padding-top:64px;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <div style="display:flex;background:#222;border-bottom:2px solid #2196F3"><div style="flex:1;padding:12px;text-align:center;font-weight:bold">Top</div><div style="flex:1;padding:12px;text-align:center;color:#888">New</div></div>
-        <div style="padding:14px;border-bottom:1px solid #333"><h4>Talking Tom I knew you were trouble</h4><small style="color:#888">👍 72% • 93,792 views</small></div>
-        <div style="padding:14px;border-bottom:1px solid #333"><h4>Gummy bear</h4><small style="color:#888">👍 75% • 201,526 views</small></div>
+        <div style="display:flex;background:#222;border-bottom:2px solid #2196F3">
+            <div id="tab-top" style="flex:1;padding:12px;text-align:center;font-weight:bold;border-bottom:3px solid #2196F3" onclick="switchVidTab('top')">Top / Official</div>
+            <div id="tab-new" style="flex:1;padding:12px;text-align:center;color:#888" onclick="switchVidTab('new')">My &amp; Fan Videos</div>
+        </div>
+        <div id="vid-list" style="overflow-y:auto;flex:1"></div>
     </div>
 
     <div id="m-gift" class="modal" style="background:#000;justify-content:center;align-items:center;z-index:85">
         <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
-        <img src="assets/ui/ginger_ad.jpg" onclick="closeM();openPromo()" style="width:100%;height:100%;object-fit:contain">
+        <img src="assets/ui/ginger_ad.jpg" onclick="closeM();openToys()" style="width:100%;height:100%;object-fit:contain">
     </div>
 
+    <!-- Каталог классических игр Outfit7 -->
     <div id="m-promo" class="modal" style="background:linear-gradient(180deg,#2c4d6e,#182b3d);padding:62px 16px 16px;overflow-y:auto;z-index:85">
         <button class="x-btn" onclick="closePromo()"><img src="assets/ui/button_close_normal.png"></button>
         <h2 style="text-align:center;margin:0 0 12px">Talking Friends Classics</h2>
@@ -161,6 +179,14 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
             <button id="plt-ios" class="sh-btn" style="margin:0;background:#444;color:#ccc" onclick="setPlat('ios')">🍎 iPhone (iOS)</button>
         </div>
         <div id="games-list"></div>
+    </div>
+
+    <!-- Витрина актуальных игрушек Talking Tom & Friends -->
+    <div id="m-toys" class="modal" style="background:linear-gradient(180deg,#1e3c5a,#0f2133);padding:62px 16px 16px;overflow-y:auto;z-index:85">
+        <button class="x-btn" onclick="closeM()"><img src="assets/ui/button_close_normal.png"></button>
+        <h2 style="text-align:center;margin:0 0 6px">Official Toys &amp; Merch</h2>
+        <p style="text-align:center;font-size:13px;color:#cde;margin:0 0 14px">Latest Talking Tom &amp; Friends collectibles &amp; plushies</p>
+        <div id="toys-list"></div>
     </div>
 
     <div id="m-share" class="modal">
@@ -182,8 +208,8 @@ body { margin: 0; background: #fff; width: 100vw; height: 100dvh; overflow: hidd
             <button class="sh-btn" onclick="document.getElementById('m-adult').style.display='none'">OK</button>
         </div>
     </div>
-    </div>
-    <script>
+</div>
+<script>
 const SOUNDS = {
     'angry-tail': ['p_noo.wav'],
     cymbal: ['cymbal.wav'],
@@ -204,7 +230,7 @@ const SOUNDS = {
 };
 
 const canvas = document.getElementById('tom-canvas'), ctx = canvas.getContext('2d');
-let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null, lastAct = Date.now();
+let FMAP = {}, busy = false, hits = 0, page = 0, lastAudioUrl = null, recBlobUrl = null, lastAct = Date.now(), myVideos = [];
 
 const skipSplash = localStorage.getItem('tom_nosplash') === '1';
 if (skipSplash) {
@@ -305,7 +331,7 @@ zh.addEventListener('touchend', () => {
     }
 });
 
-// Единое управление всеми переключателями интерфейса
+// Единое управление кнопками и их автоматическим прилипанием к углам
 function applyUI(showToast) {
     const child = document.getElementById('c-child').checked;
     const uvid = document.getElementById('c-uvid').checked;
@@ -350,9 +376,7 @@ testLarry.onload = () => { PROMO_ICONS.push('promo_larry.png'); };
 
 let curPromoIdx = 0;
 function setFixedIcon(val) {
-    if (val !== 'random') {
-        document.getElementById('promo-btn-img').src = 'assets/ui/' + val;
-    }
+    if (val !== 'random') document.getElementById('promo-btn-img').src = 'assets/ui/' + val;
 }
 function openPromo() { adultCheck(() => openM('m-promo')); }
 function closePromo() {
@@ -366,15 +390,15 @@ function closePromo() {
     }
 }
 
-// Каталог старых игр Outfit7 (Android / iPhone)
+// Каталог классических игр Outfit7 (Android / iPhone)
 let curPlat = 'and';
 const GAMES = [
-    { name: 'Talking Tom Cat (Classic)', icon: 'promo_pierre2.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Ben the Dog', icon: 'promo_ben.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
-    { name: 'Talking Pierre the Parrot', icon: 'promo_pierre1.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Larry the Bird', icon: 'bird.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
-    { name: 'Talking Ginger', icon: 'gift.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
-    { name: 'Talking Gina the Giraffe', icon: 'promo_icon.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' }
+    { name: 'Talking Tom Cat (Classic)', icon: 'icon_tom.png', fb: 'promo_pierre2.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Ben the Dog', icon: 'icon_ben.png', fb: 'promo_ben.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
+    { name: 'Talking Pierre the Parrot', icon: 'icon_pierre.png', fb: 'promo_pierre1.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Larry the Bird', icon: 'icon_larry.png', fb: 'bird.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' },
+    { name: 'Talking Ginger', icon: 'icon_ginger.png', fb: 'gift.png', tag: 'Store', and: 'https://google.com', ios: 'https://apple.com' },
+    { name: 'Talking Gina the Giraffe', icon: 'icon_gina.png', fb: 'promo_icon.png', tag: 'Archive', and: 'https://apkpure.com', ios: 'https://archive.org' }
 ];
 function setPlat(p) {
     curPlat = p;
@@ -388,7 +412,7 @@ function renderGames() {
     document.getElementById('games-list').innerHTML = GAMES.map(g => `
         <div class="big-pill" onclick="window.open('${g[curPlat]}','_blank')">
             <div style="display:flex;align-items:center;gap:12px">
-                <img src="assets/ui/${g.icon}" style="width:48px;height:48px;border-radius:10px">
+                <img src="assets/ui/${g.icon}" onerror="this.onerror=null;this.src='assets/ui/${g.fb}'" style="width:48px;height:48px;border-radius:10px">
                 <div><div style="font-size:16px">${g.name}</div><small style="color:#666">${g.tag === 'Store' ? (curPlat==='and'?'Google Play':'App Store') : (curPlat==='and'?'APKPure (Deleted)':'IPA Archive (Deleted)')}</small></div>
             </div>
             <span style="color:#4b8ec9">&gt;</span>
@@ -396,6 +420,70 @@ function renderGames() {
     `).join('');
 }
 renderGames();
+
+// Актуальные официальные игрушки Outfit7 (Talking Tom & Friends)
+const TOYS = [
+    { title: 'Official Talking Tom & Friends Store', desc: 'Latest plushies, figures & official merch on Outfit7', img: 'promo_pierre2.png', url: 'https://outfit7.com' },
+    { title: 'Interactive Talking Tom Plush Toy', desc: 'Official voice-repeating plush & latest editions', img: 'button_milk.png', url: 'https://google.com' },
+    { title: 'Talking Tom & Friends Collectible Figures', desc: 'Tom, Angela, Ben, Hank & Ginger figure sets', img: 'bird.png', url: 'https://google.com' },
+    { title: 'Talking Ginger & Friends Plushies', desc: 'Latest official character plush toys', img: 'gift.png', url: 'https://google.com' }
+];
+function openToys() {
+    adultCheck(() => {
+        document.getElementById('toys-list').innerHTML = TOYS.map(t => `
+            <div class="big-pill" style="height:auto;padding:12px 14px" onclick="window.open('${t.url}','_blank')">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <img src="assets/ui/${t.img}" style="width:52px;height:52px;border-radius:10px">
+                    <div><div style="font-size:15px">${t.title}</div><small style="color:#666;font-weight:normal;display:block;margin-top:2px">${t.desc}</small></div>
+                </div>
+                <span style="color:#4b8ec9">&gt;</span>
+            </div>
+        `).join('');
+        openM('m-toys');
+    });
+}
+
+// Вкладка официальных и фанатских/записанных видео
+const OFFICIAL_VIDS = [
+    { title: 'Talking Tom - You Get Me (Official Music Video)', meta: 'Official • 350M+ views', thumb: 'playvideo.png', url: 'https://youtube.com' },
+    { title: 'Talking Tom Shorts - Full Compilation', meta: 'Official • Outfit7', thumb: 'promo_pierre2.png', url: 'https://youtube.com' },
+    { title: 'Talking Tom & Friends - Official Channel', meta: 'Latest Episodes & Clips', thumb: 'button_video_sharing.png', url: 'https://youtube.com' },
+    { title: 'Talking Tom Classic Gameplay & Funny Moments', meta: 'Fan & Gameplay Videos', thumb: 'cinele.png', url: 'https://youtube.com' }
+];
+let vidTab = 'top';
+function openVids() { switchVidTab('top'); openM('m-vid'); }
+function switchVidTab(tab) {
+    vidTab = tab;
+    document.getElementById('tab-top').style.borderBottom = tab === 'top' ? '3px solid #2196F3' : 'none';
+    document.getElementById('tab-top').style.color = tab === 'top' ? '#fff' : '#888';
+    document.getElementById('tab-new').style.borderBottom = tab === 'new' ? '3px solid #2196F3' : 'none';
+    document.getElementById('tab-new').style.color = tab === 'new' ? '#fff' : '#888';
+    renderVids();
+}
+function renderVids() {
+    const box = document.getElementById('vid-list');
+    if (vidTab === 'top') {
+        box.innerHTML = OFFICIAL_VIDS.map(v => `
+            <div class="vid-card" onclick="window.open('${v.url}','_blank')">
+                <img class="vid-thumb" src="assets/ui/${v.thumb}" style="object-fit:contain;padding:6px">
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">${v.title}</div><small style="color:#999">▶ ${v.meta}</small></div>
+            </div>
+        `).join('');
+    } else {
+        const recHtml = myVideos.map((v, idx) => `
+            <div class="vid-card" onclick="window.open('${v.url}','_blank')">
+                <img class="vid-thumb" src="assets/ui/button_rec0.png" style="object-fit:contain;padding:8px">
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">My Recording #${idx + 1}</div><small style="color:#4caf50">● Recorded in this session (Tap to watch)</small></div>
+            </div>
+        `).join('');
+        box.innerHTML = recHtml + `
+            <div class="vid-card" onclick="window.open('https://youtube.com')">
+                <img class="vid-thumb" src="assets/ui/btngasmask.png" style="object-fit:contain;padding:6px">
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Watch Classic Player Videos on YouTube</div><small style="color:#999">▶ Community &amp; Fan Clips</small></div>
+            </div>
+        `;
+    }
+}
 
 let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
@@ -432,6 +520,7 @@ function toggleRec() {
         vidRec.ondataavailable = e => vidChunks.push(e.data);
         vidRec.onstop = () => {
             recBlobUrl = URL.createObjectURL(new Blob(vidChunks, { type: 'video/webm' }));
+            myVideos.unshift({ url: recBlobUrl });
             document.querySelectorAll('.ui-hide').forEach(el => el.style.display = 'block');
             applyUI(false);
             document.getElementById('rec-img').src = 'assets/ui/button_rec0.png';
