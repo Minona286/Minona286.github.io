@@ -390,12 +390,12 @@ function openGame(i) {
     let url = '';
     if (curPlat === 'and') {
         url = g.tag === 'Store'
-            ? 'https://google.com' + g.pkg
-            : 'https://apkpure.com' + encodeURIComponent(g.pkg);
+            ? 'https://google.com' + '/store/apps/details?id=' + g.pkg
+            : 'https://apkpure.com' + '/search?q=' + encodeURIComponent(g.pkg);
     } else {
         url = g.tag === 'Store'
-            ? 'https://apple.com' + g.iosId
-            : 'https://archive.org' + encodeURIComponent(g.q + ' ipa');
+            ? 'https://apple.com' + '/app/' + g.iosId
+            : 'https://archive.org' + '/search?query=' + encodeURIComponent(g.q + ' ipa');
     }
     window.open(url, '_blank');
 }
