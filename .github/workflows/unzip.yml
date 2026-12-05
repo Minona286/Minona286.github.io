@@ -1,4 +1,4 @@
-name: Unzip Tom
+name: Cut Tom Frames
 on:
   workflow_dispatch:
 jobs:
@@ -9,11 +9,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o tom.zip
-          rm tom.zip
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          mkdir -p tom/assets/frames
+          SRC=$(find . -name "animation.vp8" | head -n 1)
+          ffmpeg -i "$SRC" tom/assets/frames/frame_%03d.png || ffmpeg -f ivf -i "$SRC" tom/assets/frames/frame_%03d.png || ffmpeg -f webm -i "$SRC" tom/assets/frames/frame_%03d.png
+          rm -f "$SRC"
           git config user.name "Minona286"
-          git config user.email "minona286@https://github.com"
+          git config user.email "minona286@users.noreply.github.com"
           git add .
-          git commit -m "Unzip Tom"
+          git commit -m "Extract 527 frames"
           git push
           
