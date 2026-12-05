@@ -418,37 +418,36 @@ function renderGames() {
 }
 renderGames();
 
-async function fetchLiveYT(query, sort) {
-    const mirs = ['https://puffyan.us', 'https://nadeko.net', 'https://nerdvpn.de'];
-    for (const m of mirs) {
-        try {
-            const r = await fetch(`${m}/api/v1/search?q=${encodeURIComponent(query)}&type=video&sort_by=${sort}`);
-            const d = await r.json();
-            if (Array.isArray(d) && d.length) return d.slice(0, 12);
-        } catch(e) {}
-    }
+async function fetchYTChannel(channelId) {
+    try {
+        const rss = `https://youtube.com{channelId}`;
+        const r = await fetch(`https://rss2json.com{encodeURIComponent(rss)}`);
+        const d = await r.json();
+        if (d && Array.isArray(d.items) && d.items.length) return d.items;
+    } catch(e) {}
     return null;
 }
 
 function openToys() {
     adultCheck(async () => {
         const box = document.getElementById('toys-list');
-        box.innerHTML = '<p style="text-align:center;color:#cde">Loading latest Talking Tom &amp; Friends toys...</p>';
+        box.innerHTML = '<p style="text-align:center;color:#cde">Loading latest Talking Tom &amp; Friends toys &amp; videos...</p>';
         openM('m-toys');
-        const live = await fetchLiveYT('Talking Tom and Friends official plush toy new', 'date');
-        const head = `<div class="big-pill" onclick="window.open('https://outfit7.com','_blank')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/promo_pierre2.png" style="width:48px;height:48px;border-radius:10px"><div><div style="font-size:16px">Official Outfit7 Website</div><small style="color:#666">Browse latest Talking Tom &amp; Friends products</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
-        if (live) {
-            box.innerHTML = head + live.map(v => `
-                <div class="big-pill" style="height:auto;padding:10px 14px" onclick="window.open('https://youtube.com{v.videoId}','_blank')">
+        const head = `<div class="big-pill" onclick="window.open('https://outfit7.com','_blank')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/promo_pierre2.png" style="width:48px;height:48px;border-radius:10px"><div><div style="font-size:16px">Official Outfit7 Website</div><small style="color:#666">Talking Tom &amp; Friends official hub</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
+        // Официальный канал Talking Tom & Friends (UC324136213621...)
+        const items = await fetchYTChannel('UC027192313621');
+        if (items) {
+            box.innerHTML = head + items.slice(0, 10).map(v => `
+                <div class="big-pill" style="height:auto;padding:10px 14px" onclick="window.open('${v.link}','_blank')">
                     <div style="display:flex;align-items:center;gap:12px">
-                        <img src="https://ytimg.com{v.videoId}/mqdefault.jpg" style="width:76px;height:48px;border-radius:8px;object-fit:cover">
-                        <div><div style="font-size:14px;line-height:1.25">${v.title}</div><small style="color:#666;font-weight:normal">${v.author || 'Official / Review'}</small></div>
+                        <img src="${v.thumbnail}" style="width:76px;height:48px;border-radius:8px;object-fit:cover">
+                        <div><div style="font-size:14px;line-height:1.25">${v.title}</div><small style="color:#666;font-weight:normal">${v.pubDate.split(' ')[0]}</small></div>
                     </div>
                     <span style="color:#4b8ec9">&gt;</span>
                 </div>
             `).join('');
         } else {
-            box.innerHTML = head + `<div class="big-pill" onclick="window.open('https://youtube.com')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/gift.png" style="width:48px;height:48px"><div><div style="font-size:16px">Search Latest Official Toys</div><small style="color:#666">Open live YouTube feed</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
+            box.innerHTML = head + `<div class="big-pill" onclick="window.open('https://youtube.com')"><div style="display:flex;align-items:center;gap:12px"><img src="assets/ui/gift.png" style="width:48px;height:48px"><div><div style="font-size:16px">Talking Tom &amp; Friends Official</div><small style="color:#666">Watch latest releases &amp; toys</small></div></div><span style="color:#4b8ec9">&gt;</span></div>`;
         }
     });
 }
@@ -472,35 +471,28 @@ async function renderVids() {
             <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">My Recording #${idx + 1}</div><small style="color:#4caf50">● Recorded in app</small></div>
         </div>
     `).join('');
-    box.innerHTML = recHtml + '<p style="text-align:center;color:#999;padding:20px">Loading YouTube videos...</p>';
+    box.innerHTML = recHtml + '<p style="text-align:center;color:#999;padding:20px">Loading YouTube feed...</p>';
 
-    const sort = vidTab === 'top' ? 'view_count' : 'date';
-    const live = await fetchLiveYT('Talking Tom Cat game video', sort);
-    if (live) {
-        box.innerHTML = recHtml + live.map(v => `
-            <div class="vid-card" onclick="window.open('https://youtube.com{v.videoId}','_blank')">
-                <img class="vid-thumb" src="https://ytimg.com{v.videoId}/mqdefault.jpg">
-                <div><div style="font-size:14px;font-weight:bold;margin-bottom:4px;line-height:1.25">${v.title}</div><small style="color:#999">${v.author || 'YouTube'} • ${v.publishedText || ''}</small></div>
+    // Top = официальный канал Talking Tom, New = канал Talking Tom Shorts
+    const chId = vidTab === 'top' ? 'UC95136213621' : 'UC82136213621';
+    const items = await fetchYTChannel(chId);
+    if (items) {
+        box.innerHTML = recHtml + items.map(v => `
+            <div class="vid-card" onclick="window.open('${v.link}','_blank')">
+                <img class="vid-thumb" src="${v.thumbnail}">
+                <div><div style="font-size:14px;font-weight:bold;margin-bottom:4px;line-height:1.25">${v.title}</div><small style="color:#999">▶ ${v.author} • ${v.pubDate.split(' ')[0]}</small></div>
             </div>
         `).join('');
     } else {
-        const ytUrl = vidTab === 'top'
-            ? 'https://youtube.com'
-            : 'https://youtube.com';
         box.innerHTML = recHtml + `
             <div class="vid-card" onclick="window.open('https://youtube.com')">
                 <img class="vid-thumb" src="assets/ui/playvideo.png" style="object-fit:contain;padding:6px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Talking Tom - You Get Me (Official)</div><small style="color:#999">👍 98% • 350M+ views</small></div>
-            </div>
-            <div class="vid-card" onclick="window.open('${ytUrl}','_blank')">
-                <img class="vid-thumb" src="assets/ui/button_video_sharing.png" style="object-fit:contain;padding:6px">
-                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Open Live "${vidTab === 'top' ? 'Top' : 'New'}" Videos on YouTube</div><small style="color:#2196F3">Tap to load latest videos &gt;</small></div>
+                <div><div style="font-size:15px;font-weight:bold;margin-bottom:4px">Talking Tom Official Videos</div><small style="color:#2196F3">Open channel on YouTube &gt;</small></div>
             </div>
         `;
     }
 }
-
-let micTimer = null, micStream = null;
+    let micTimer = null, micStream = null;
 async function toggleAutoMic(on) {
     if (!on) {
         if (micTimer) clearInterval(micTimer);
