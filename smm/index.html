@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Mario Maker</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+        #toolbar {
+            background: #16213e;
+            padding: 10px 20px;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 2px solid #0f3460;
+        }
+        button {
+            background: #0f3460;
+            color: white;
+            border: 2px solid #533483;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #533483; }
+        button.active {
+            background: #e94560;
+            border-color: #ff9a9e;
+        }
+        #playBtn { background: #2ecc71; border-color: #27ae60; color: #000; }
+        #playBtn.playing { background: #f1c40f; border-color: #f39c12; }
+        canvas {
+            background: #5c94fc;
+            margin-top: 15px;
+            border: 4px solid #fff;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            cursor: crosshair;
+        }
+        #info { margin-top: 10px; font-size: 14px; color: #ccc; }
+    </style>
+</head>
+<body>
+
+<div id="toolbar">
+    <button id="playBtn" onclick="toggleMode()">▶ ИГРАТЬ</button>
+    <span>|</span>
+    <button class="tool active" onclick="selectTool(1, this)">🟫 Земля</button>
+    <button class="tool" onclick="selectTool(2, this)">🧱 Кирпич</button>
+    <button class="tool" onclick="selectTool(3, this)">🟨 Монетка [?]</button>
+    <button class="tool" onclick="selectTool(4, this)">🍄 Гриб [?]</button>
+    <button class="tool" onclick="selectTool(5, this)">👾 Враг</button>
+    <button class="tool" onclick="selectTool(6, this)">🔺 Шипы</button>
+    <button class="tool" onclick="selectTool(7, this)">🚩 Финиш</button>
+    <button class="tool" onclick="selectTool(8, this)">🧑 Старт</button>
+    <button class="tool" onclick="selectTool(0, this)">🧹 Ластик</button>
+    <span>|</span>
+    <button onclick="exportLevel()">💾 Код уровня</button>
+    <button onclick="importLevel()">📂 Загрузить</button>
+    <button onclick="clearLevel()">🗑 Очистить</button>
+</div>
+
+<canvas id="game" width="800" height="480"></canvas>
+<div id="info">Управление в игре: <b>A / D</b> или <b>Стрелки</b> — бег, <b>W / Пробел</b> — прыжок. В редакторе: <b>ЛКМ</b> — ставить, <b>ПКМ</b> — удалить, <b>Стрелки</b> — двигать камеру.</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 32;
+const ROWS = 15;
+const COLS = 100; // Длина уровня в блоках
+
+let isPlaying = false;
+let currentTool = 1;
+let cameraX = 0;
+let isMouseDown = false;
+let mouseButton = 0;
+
+// Сетка уровня: 0-пусто, 1-земля, 2-кирпич, 3-вопрос(монета), 4-вопрос(гриб), 5-враг, 6-шипы, 7-финиш, 8-старт, 9-пустой блок
+let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+let startPos = { x: 2 * TILE, y: 11 * TILE };
+
+// Загрузка текстур (спрайтов), если они есть в папке sprites/
+const sprites = {};
+const spriteNames = ['ground', 'brick', 'question', 'empty_block', 'enemy', 'spike', 'flag', 'player'];
+spriteNames.forEach(name => {
+    const img = new Image();
+    img.src = `sprites/${name}.png`;
+    img.onload = () => { sprites[name] = img; };
+});
+
+// Создаем стартовый пол по умолчанию
+function initDefaultLevel() {
+    for (let c = 0; c < 30; c++) {
+        grid[13][c] = 1;
+        grid[14][c] = 1;
+    }
+    grid[10][8] = 3;
+    grid[10][9] = 4;
+    grid[10][10] = 2;
+    grid[12][14] = 5;
+    grid[12][25] = 7;
+    grid[12][2] = 8;
+}
+initDefaultLevel();
+
+// Игровые сущности
+let player = {};
+let enemies = [];
+let items = [];
+let score = 0;
+let keys = {};
+
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+// Управление мышью в редакторе
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => {
+    isMouseDown = true;
+    mouseButton = e.button;
+    handleEditorClick(e);
+});
+window.addEventListener('mouseup', () => isMouseDown = false);
+canvas.addEventListener('mousemove', e => {
+    if (isMouseDown && !isPlaying) handleEditorClick(e);
+});
+
+function handleEditorClick(e) {
+    if (isPlaying) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left + cameraX;
+    const y = e.clientY - rect.top;
+    const c = Math.floor(x / TILE);
+    const r = Math.floor(y / TILE);
+
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+        if (mouseButton === 2 || currentTool === 0) {
+            grid[r][c] = 0;
+        } else {
+            if (currentTool === 8) {
+                // Убираем старый старт
+                for(let rr=0; rr<ROWS; rr++)
+                    for(let cc=0; cc<COLS; cc++)
+                        if(grid[rr][cc] === 8) grid[rr][cc] = 0;
+                startPos = { x: c * TILE, y: r * TILE };
+            }
+            grid[r][c] = currentTool;
+        }
+    }
+}
+
+function selectTool(toolId, btn) {
+    currentTool = toolId;
+    document.querySelectorAll('.tool').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function toggleMode() {
+    isPlaying = !isPlaying;
+    const btn = document.getElementById('playBtn');
+    if (isPlaying) {
+        btn.textContent = '⏹ СТОП (Редактор)';
+        btn.classList.add('playing');
+        startGame();
+    } else {
+        btn.textContent = '▶ ИГРАТЬ';
+        btn.classList.remove('playing');
+        cameraX = 0;
+    }
+}
+
+function startGame() {
+    score = 0;
+    enemies = [];
+    items = [];
+    // Сохраняем копию сетки для игры (чтобы сломанные кирпичи восстанавливались после стопа)
+    window.playGrid = grid.map(row => [...row]);
+
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            if (window.playGrid[r][c] === 8) {
+                startPos = { x: c * TILE, y: r * TILE };
+                window.playGrid[r][c] = 0;
+            } else if (window.playGrid[r][c] === 5) {
+                enemies.push({ x: c * TILE, y: r * TILE, w: 28, h: 28, vx: -1.5, vy: 0, alive: true });
+                window.playGrid[r][c] = 0;
+            }
+        }
+    }
+
+    player = {
+        x: startPos.x, y: startPos.y,
+        w: 24, h: 30,
+        vx: 0, vy: 0,
+        grounded: false,
+        big: false,
+        invuln: 0
+    };
+}
+
+function isSolid(tile) {
+    return tile === 1 || tile === 2 || tile === 3 || tile === 4 || tile === 9;
+}
+
+function checkTileCollision(ent) {
+    // Горизонталь
+    ent.x += ent.vx;
+    let left = Math.floor(ent.x / TILE);
+    let right = Math.floor((ent.x + ent.w - 0.1) / TILE);
+    let top = Math.floor(ent.y / TILE);
+    let bottom = Math.floor((ent.y + ent.h - 0.1) / TILE);
+
+    for (let r = top; r <= bottom; r++) {
+        for (let c = left; c <= right; c++) {
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                let t = window.playGrid[r][c];
+                if (ent === player && t === 6) { killPlayer(); return; }
+                if (ent === player && t === 7) { alert('Уровень пройден! Очки: ' + score); toggleMode(); return; }
+                if (isSolid(t)) {
+                    if (ent.vx > 0) ent.x = c * TILE - ent.w;
+                    if (ent.vx < 0) ent.x = (c + 1) * TILE;
+                    if (ent !== player) ent.vx *= -1; // Враги разворачиваются
+                    else ent.vx = 0;
+                }
+            }
+        }
+    }
+
+    // Вертикаль
+    ent.y += ent.vy;
+    ent.grounded = false;
+    left = Math.floor(ent.x / TILE);
+    right = Math.floor((ent.x + ent.w - 0.1) / TILE);
+    top = Math.floor(ent.y / TILE);
+    bottom = Math.floor((ent.y + ent.h - 0.1) / TILE);
+
+    for (let r = top; r <= bottom; r++) {
+        for (let c = left; c <= right; c++) {
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                let t = window.playGrid[r][c];
+                if (ent === player && t === 6) { killPlayer(); return; }
+                if (ent === player && t === 7) { alert('Уровень пройден! Очки: ' + score); toggleMode(); return; }
+                if (isSolid(t)) {
+                    if (ent.vy > 0) {
+                        ent.y = r * TILE - ent.h;
+                        ent.vy = 0;
+                        ent.grounded = true;
+                    } else if (ent.vy < 0) {
+                        ent.y = (r + 1) * TILE;
+                        ent.vy = 0;
+                        if (ent === player) hitBlock(r, c, t);
+                    }
+                }
+            }
+        }
+    }
+}
+
+function hitBlock(r, c, t) {
+    if (t === 2 && player.big) {
+        window.playGrid[r][c] = 0; // Большой Марио ломает кирпич
+        score += 50;
+    } else if (t === 3) {
+        window.playGrid[r][c] = 9;
+        score += 100;
+    } else if (t === 4) {
+        window.playGrid[r][c] = 9;
+        items.push({ x: c * TILE, y: (r - 1) * TILE, w: 26, h: 26, vx: 1.5, vy: 0 });
+    }
+}
+
+function killPlayer() {
+    if (player.invuln > 0) return;
+    if (player.big) {
+        player.big = false;
+        player.h = 30;
+        player.invuln = 60;
+    } else {
+        startGame(); // Рестарт
+    }
+}
+
+function update() {
+    if (!isPlaying) {
+        // Движение камеры в редакторе
+        if (keys['ArrowRight'] || keys['KeyD']) cameraX = Math.min(cameraX + 10, COLS * TILE - canvas.width);
+        if (keys['ArrowLeft'] || keys['KeyA']) cameraX = Math.max(cameraX - 10, 0);
+        return;
+    }
+
+    if (player.invuln > 0) player.invuln--;
+
+    // Физика игрока
+    if (keys['ArrowLeft'] || keys['KeyA']) player.vx = Math.max(player.vx - 0.5, -4.5);
+    else if (keys['ArrowRight'] || keys['KeyD']) player.vx = Math.min(player.vx + 0.5, 4.5);
+    else player.vx *= 0.8;
+
+    if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && player.grounded) {
+        player.vy = -11.5;
+        player.grounded = false;
+    }
+
+    player.vy += 0.55; // Гравитация
+    checkTileCollision(player);
+
+    if (player.y > canvas.height) startGame(); // Упал в яму
+
+    // Камера следит за игроком
+    cameraX = Math.max(0, Math.min(player.x - canvas.width / 3, COLS * TILE - canvas.width));
+
+    // Враги
+    enemies.forEach(en => {
+        if (!en.alive) return;
+        en.vy += 0.55;
+        checkTileCollision(en);
+
+        // Столкновение игрока с врагом
+        if (rectIntersect(player, en)) {
+            if (player.vy > 0 && player.y + player.h - player.vy <= en.y + 10) {
+                en.alive = false;
+                player.vy = -8; // Отскок от врага
+                score += 200;
+            } else {
+                killPlayer();
+            }
+        }
+    });
+
+    // Грибы
+    items.forEach((it, idx) => {
+        it.vy += 0.55;
+        checkTileCollision(it);
+        if (rectIntersect(player, it)) {
+            items.splice(idx, 1);
+            if (!player.big) {
+                player.big = true;
+                player.y -= 16;
+                player.h = 46;
+            }
+            score += 500;
+        }
+    });
+}
+
+function rectIntersect(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function drawTile(type, x, y) {
+    if (type === 1) {
+        if (sprites.ground) return ctx.drawImage(sprites.ground, x, y, TILE, TILE);
+        ctx.fillStyle = '#c84c0c'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = '#00a800'; ctx.fillRect(x, y, TILE, 6);
+    } else if (type === 2) {
+        if (sprites.brick) return ctx.drawImage(sprites.brick, x, y, TILE, TILE);
+        ctx.fillStyle = '#b83800'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#000'; ctx.strokeRect(x, y, TILE, TILE);
+    } else if (type === 3 || type === 4) {
+        if (sprites.question) return ctx.drawImage(sprites.question, x, y, TILE, TILE);
+        ctx.fillStyle = '#fca044'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = '#000'; ctx.font = 'bold 20px monospace'; ctx.fillText('?', x + 10, y + 23);
+    } else if (type === 9) {
+        if (sprites.empty_block) return ctx.drawImage(sprites.empty_block, x, y, TILE, TILE);
+        ctx.fillStyle = '#7c7c7c'; ctx.fillRect(x, y, TILE, TILE);
+    } else if (type === 5 && !isPlaying) {
+        if (sprites.enemy) return ctx.drawImage(sprites.enemy, x, y, TILE, TILE);
+        ctx.fillStyle = '#881400'; ctx.fillRect(x + 4, y + 4, 24, 24);
+    } else if (type === 6) {
+        if (sprites.spike) return ctx.drawImage(sprites.spike, x, y, TILE, TILE);
+        ctx.fillStyle = '#ddd';
+        ctx.beginPath(); ctx.moveTo(x, y + TILE); ctx.lineTo(x + TILE/2, y + 4); ctx.lineTo(x + TILE, y + TILE); ctx.fill();
+    } else if (type === 7) {
+        if (sprites.flag) return ctx.drawImage(sprites.flag, x, y, TILE, TILE);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x + 14, y, 4, TILE);
+        ctx.fillStyle = '#2ecc71'; ctx.fillRect(x + 18, y + 2, 14, 12);
+    } else if (type === 8 && !isPlaying) {
+        ctx.fillStyle = 'rgba(233, 69, 96, 0.7)'; ctx.fillRect(x + 4, y + 2, 24, 30);
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(-cameraX, 0);
+
+    // Сетка в режиме редактора
+    if (!isPlaying) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
+            }
+        }
+    }
+
+    const activeGrid = isPlaying ? window.playGrid : grid;
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            if (activeGrid[r][c] !== 0) drawTile(activeGrid[r][c], c * TILE, r * TILE);
+        }
+    }
+
+    if (isPlaying) {
+        // Отрисовка врагов
+        enemies.forEach(en => {
+            if (!en.alive) return;
+            if (sprites.enemy) ctx.drawImage(sprites.enemy, en.x, en.y, en.w, en.h);
+            else { ctx.fillStyle = '#881400'; ctx.fillRect(en.x, en.y, en.w, en.h); }
+        });
+
+        // Отрисовка грибов
+        items.forEach(it => {
+            ctx.fillStyle = '#e74c3c'; ctx.fillRect(it.x, it.y, it.w, it.h);
+            ctx.fillStyle = '#fff'; ctx.fillRect(it.x + 6, it.y + 4, 6, 6);
+        });
+
+        // Отрисовка игрока
+        if (player.invuln % 4 < 2) {
+            if (sprites.player) ctx.drawImage(sprites.player, player.x, player.y, player.w, player.h);
+            else {
+                ctx.fillStyle = '#e94560';
+                ctx.fillRect(player.x, player.y, player.w, player.h);
+            }
+        }
+    }
+
+    ctx.restore();
+
+    if (isPlaying) {
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('Очки: ' + score, 15, 28);
+    }
+}
+
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+loop();
+
+// Экспорт и импорт уровней
+function exportLevel() {
+    const code = btoa(JSON.stringify(grid));
+    prompt('Скопируйте этот код уровня, чтобы сохранить или отправить другу:', code);
+}
+
+function importLevel() {
+    const code = prompt('Вставьте код уровня:');
+    if (!code) return;
+    try {
+        const parsed = JSON.parse(atob(code));
+        if (Array.isArray(parsed) && parsed.length === ROWS) {
+            grid = parsed;
+            if (isPlaying) toggleMode();
+        } else alert('Неверный формат кода!');
+    } catch (e) {
+        alert('Ошибка чтения кода уровня!');
+    }
+}
+
+function clearLevel() {
+    if (confirm('Точно очистить весь уровень?')) {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        if (isPlaying) toggleMode();
+    }
+}
+</script>
+</body>
+</html>
