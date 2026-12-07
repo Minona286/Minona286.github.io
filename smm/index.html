@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Web Mario Maker</title>
+    <title>Super Web Maker</title>
     <style>
         * {
             box-sizing: border-box;
@@ -12,7 +12,7 @@
         }
         body {
             margin: 0;
-            background: #1a1a2e;
+            background: #000;
             color: white;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
@@ -23,151 +23,679 @@
             overflow: hidden;
         }
 
-        /* --- ГЛАВНОЕ МЕНЮ --- */
-        #main-menu {
-            position: fixed;
-            inset: 0;
-            background: #feca57;
-            /* Фирменный паттерн в клетку в стиле Mario Maker */
-            background-image: 
-                linear-gradient(45deg, #ff9f43 25%, transparent 25%), 
-                linear-gradient(-45deg, #ff9f43 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #ff9f43 75%), 
-                linear-gradient(-45deg, transparent 75%, #ff9f43 75%);
-            background-size: 60px 60px;
-            background-position: 0 0, 0 30px, 30px -30px, -30px 0px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 20px;
-            animation: bgScroll 20s linear infinite;
-        }
-
-        @keyframes bgScroll {
-            from { background-position: 0 0, 0 30px, 30px -30px, -30px 0px; }
-            to { background-position: 60px 60px, 60px 90px, 90px 30px, 30px 60px; }
-        }
-
-        .menu-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 6px solid #2f3542;
-            border-radius: 24px;
-            padding: 35px 40px;
-            text-align: center;
-            box-shadow: 0 12px 0 #2f3542, 0 20px 30px rgba(0,0,0,0.4);
-            max-width: 480px;
+        /* Контейнер экрана 16:9 в духе Wii U */
+        #screen-wrapper {
+            position: relative;
             width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 10;
+            max-height: 100vh;
+            background: #000;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            border: 2px solid #222;
         }
 
-        .game-title {
-            font-size: 38px;
-            font-weight: 900;
-            color: #ff4757;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin: 0 0 8px 0;
-            text-shadow: 3px 3px 0 #2f3542;
-        }
-
-        .game-subtitle {
-            color: #57606f;
-            font-weight: bold;
-            margin-bottom: 30px;
-            font-size: 15px;
-        }
-
-        .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .menu-btn {
-            font-size: 20px;
-            font-weight: 900;
-            padding: 16px 24px;
-            border-radius: 16px;
-            border: 4px solid #2f3542;
-            cursor: pointer;
-            transition: transform 0.1s, box-shadow 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            text-transform: uppercase;
-        }
-
-        .menu-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #2f3542 !important;
-        }
-
-        .btn-make {
-            background: #ffdd59;
-            color: #2f3542;
-            box-shadow: 0 6px 0 #2f3542;
-        }
-        .btn-make:hover { background: #ffd32a; }
-
-        .btn-play {
-            background: #2ed573;
-            color: #fff;
-            text-shadow: 2px 2px 0 #2f3542;
-            box-shadow: 0 6px 0 #2f3542;
-        }
-        .btn-play:hover { background: #26af61; }
-
-        .btn-load {
-            background: #1e90ff;
-            color: #fff;
-            text-shadow: 2px 2px 0 #2f3542;
-            box-shadow: 0 6px 0 #2f3542;
-            font-size: 16px;
-            padding: 12px 20px;
-        }
-        .btn-load:hover { background: #187bcd; }
-
-        /* --- ИГРОВОЙ ЭКРАН И РЕДАКТОР --- */
-        #workspace {
+        .screen {
+            position: absolute;
+            inset: 0;
             display: none;
             flex-direction: column;
-            align-items: center;
-            width: 100%;
-            height: 100vh;
+        }
+        .screen.active {
+            display: flex;
         }
 
-        #toolbar {
-            background: #16213e;
-            padding: 8px 12px;
+        /* ==========================================
+           1. ГЛАВНЫЙ ЭКРАН И ПОДМЕНЮ PLAY (Фото 3, 4, 5)
+           ========================================== */
+        #title-screen {
+            background: #000;
+            justify-content: space-between;
+        }
+
+        /* Верхний HUD как в SMB1 Castle */
+        .retro-hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 28px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: clamp(16px, 2.5vw, 24px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            z-index: 10;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .castle-ceiling {
+            height: 24px;
+            background-color: #7c7c7c;
+            background-image: 
+                linear-gradient(90deg, #000 2px, transparent 2px),
+                linear-gradient(180deg, #bcbcbc 2px, #000 2px);
+            background-size: 32px 12px;
+            border-bottom: 2px solid #000;
+        }
+
+        /* Декорации замка на фоне */
+        .castle-scenery {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Лестница из серых кирпичей слева */
+        .brick-hill {
+            position: absolute;
+            bottom: 44px;
+            left: 0;
+            width: 34%;
+            height: 52%;
+            background-color: #888;
+            background-image:
+                linear-gradient(90deg, #111 2px, transparent 2px),
+                linear-gradient(180deg, #ccc 2px, transparent 2px, transparent 10px, #111 10px);
+            background-size: 28px 14px;
+            clip-path: polygon(0 0, 62% 0, 62% 15%, 75% 15%, 75% 32%, 88% 32%, 88% 55%, 100% 55%, 100% 100%, 0 100%);
+        }
+
+        /* Пол из кирпичей и лава */
+        .castle-floor {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background-color: #888;
+            background-image:
+                linear-gradient(90deg, #111 2px, transparent 2px),
+                linear-gradient(180deg, #ccc 2px, transparent 2px, transparent 12px, #111 12px);
+            background-size: 28px 14px;
+            z-index: 2;
+        }
+        .castle-lava {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 16px;
+            background: repeating-radial-gradient(circle at 12px 0, #e84118 0, #e84118 10px, #c23616 11px, #fbc531 14px);
+            z-index: 3;
+        }
+
+        /* Зеленая труба справа */
+        .warp-pipe {
+            position: absolute;
+            bottom: 44px;
+            right: 14%;
+            width: 64px;
+            height: 76px;
+            background: linear-gradient(90deg, #009432 0%, #a3cb38 25%, #009432 55%, #006266 100%);
+            border: 3px solid #000;
+            z-index: 2;
+        }
+        .warp-pipe::before {
+            content: '';
+            position: absolute;
+            top: -22px;
+            left: -7px;
+            width: 72px;
+            height: 22px;
+            background: linear-gradient(90deg, #009432 0%, #a3cb38 25%, #009432 55%, #006266 100%);
+            border: 3px solid #000;
+        }
+
+        /* Деревянный указатель и персонаж на ступеньке */
+        .wood-sign {
+            position: absolute;
+            bottom: 56%;
+            left: 7%;
+            width: 14px;
+            height: 68px;
+            background: #cd6133;
+            border: 2px solid #000;
+        }
+        .wood-sign::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: -18px;
+            width: 54px;
+            height: 28px;
+            background: #e58e26;
+            border: 2px solid #000;
+            clip-path: polygon(0 20%, 70% 20%, 70% 0, 100% 50%, 70% 100%, 70% 80%, 0 80%);
+        }
+        .mini-hero {
+            position: absolute;
+            bottom: 56%;
+            left: 16%;
+            width: 24px;
+            height: 30px;
+            background: #e84118;
+            border: 2px solid #000;
+            border-radius: 4px 4px 0 0;
+        }
+        .mini-hero::before { /* Кепка */
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -2px;
+            width: 26px;
+            height: 8px;
+            background: #c23616;
+            border: 2px solid #000;
+        }
+
+        /* Центральная зона с логотипом и кнопками */
+        .title-content {
+            position: relative;
+            z-index: 5;
+            margin-left: 24%;
+            margin-top: 2%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .logo-super {
+            font-size: clamp(20px, 3.2vw, 32px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fff;
+            margin-bottom: -6px;
+        }
+        .logo-main {
+            font-size: clamp(32px, 5.5vw, 56px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 4px 4px 0 #222;
+            margin-bottom: 24px;
+        }
+
+        /* Кинохлопушки Make и Play (Фото 4 и 5) */
+        .clapper-row {
+            display: flex;
+            gap: 28px;
+            margin-left: 8%;
+        }
+
+        .clapper-btn {
+            width: clamp(115px, 16vw, 150px);
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            transition: transform 0.1s;
+        }
+        .clapper-btn:active {
+            transform: scale(0.95);
+        }
+
+        .clapper-top {
+            height: 18px;
+            background: repeating-linear-gradient(
+                -55deg,
+                #ffffff,
+                #ffffff 12px,
+                #1e272e 12px,
+                #1e272e 24px
+            );
+            border: 2px solid #000;
+            border-radius: 4px 4px 0 0;
+            transform-origin: bottom left;
+            transition: transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        /* Анимация открытия хлопушки при наведении (как на Фото 4!) */
+        .clapper-btn:hover .clapper-top {
+            transform: rotate(-16deg) translateY(-3px);
+        }
+
+        .clapper-body {
+            height: clamp(75px, 11vw, 98px);
+            background: #1e2235;
+            border: 3px solid #3c4266;
+            border-top: 2px solid #000;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: clamp(20px, 2.8vw, 28px);
+            font-weight: 800;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.6);
+        }
+        .clapper-btn:hover .clapper-body {
+            background: #272c47;
+            border-color: #ffdd59;
+        }
+
+        /* Подменю после нажатия Play (Фото 3) */
+        .play-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            margin-left: 6%;
+            width: clamp(260px, 42vw, 380px);
+        }
+        .play-submenu.active {
+            display: flex;
+        }
+
+        .yellow-banner-btn {
+            background: linear-gradient(180deg, #fff275 0%, #ffd32a 100%);
+            border: 4px solid #fff;
+            outline: 3px solid #000;
+            border-radius: 12px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #000;
+            transition: transform 0.1s;
+        }
+        .yellow-banner-btn:hover {
+            transform: scale(1.03);
+            background: #fff68f;
+        }
+        .yellow-banner-btn:active {
+            transform: translateY(4px);
+        }
+        .banner-icon {
+            width: 44px;
+            height: 44px;
+            background: #1e272e;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .banner-text {
+            color: #2f3542;
+            font-size: clamp(18px, 2.4vw, 23px);
+            font-weight: 800;
+        }
+
+        /* Желтая кнопка Назад в левом нижнем углу (Фото 3) */
+        .corner-back-btn {
+            position: absolute;
+            bottom: 22px;
+            left: 20px;
+            z-index: 20;
+            width: 54px;
+            height: 54px;
+            background: #ffd32a;
+            border: 4px solid #fff;
+            outline: 3px solid #000;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: 900;
+            color: #2f3542;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #000;
+        }
+        .corner-back-btn:hover { background: #ffeaa7; }
+
+        /* ==========================================
+           2. ЭКРАН COURSE WORLD (Фото 2)
+           ========================================== */
+        #course-world-screen {
+            background: radial-gradient(circle at 50% 35%, #2c2459 0%, #161133 70%, #0b081d 100%);
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+        }
+
+        .cw-top-bar {
             width: 100%;
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 5;
+        }
+        .cw-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ff4757;
+            border: 4px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .cw-menu-icon {
+            width: 46px;
+            height: 46px;
+            background: #ffd32a;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            color: #2f3542;
+            font-weight: 900;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .cw-header {
+            text-align: center;
+            z-index: 5;
+            margin-top: -10px;
+        }
+        .cw-subtitle {
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: #a4b0be;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        .cw-title {
+            display: flex;
             gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .cw-letter {
+            background: #111;
+            border: 2px solid #ffd32a;
+            color: #ffd32a;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: clamp(20px, 3.5vw, 34px);
+            padding: 4px 8px;
+            border-radius: 6px;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        /* Космическая сцена с НЛО и замком */
+        .cw-stage {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .cw-planet {
+            position: absolute;
+            bottom: -140px;
+            width: 130%;
+            height: 210px;
+            background: #3c3473;
+            border-radius: 50% 50% 0 0;
+            border-top: 4px solid #574b90;
+        }
+        .ufo-beam {
+            position: absolute;
+            top: 10px;
+            left: 18%;
+            width: 90px;
+            height: 180px;
+            background: linear-gradient(180deg, rgba(255, 234, 167, 0.5) 0%, rgba(255, 234, 167, 0.05) 100%);
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+        }
+        .ufo-ship {
+            position: absolute;
+            top: 0;
+            left: calc(18% + 22px);
+            font-size: 32px;
+            animation: floatUfo 3s ease-in-out infinite;
+        }
+        @keyframes floatUfo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .cw-castle {
+            position: relative;
+            z-index: 3;
+            margin-bottom: 48px;
+            text-align: center;
+        }
+        .cw-castle-body {
+            width: 90px;
+            height: 75px;
+            background: #b83800;
+            border: 3px solid #000;
+            margin: 0 auto;
+            position: relative;
+        }
+        .cw-castle-body::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 30px;
+            width: 24px;
+            height: 36px;
+            background: #000;
+            border-radius: 12px 12px 0 0;
+        }
+        .cw-100-group {
+            position: absolute;
+            bottom: 45px;
+            left: 17%;
+            z-index: 4;
+            font-weight: 900;
+            font-size: 22px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* Три фирменные кнопки Course World (Фото 2) */
+        .cw-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            z-index: 10;
+        }
+        .cw-card-btn {
+            padding: 16px 10px;
+            border-radius: 14px;
+            border: 4px solid #fff;
+            outline: 3px solid #000;
+            color: #fff;
+            font-weight: 900;
+            font-size: clamp(13px, 1.8vw, 18px);
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #000;
+            transition: transform 0.1s;
+            text-shadow: 1px 2px 0 rgba(0,0,0,0.6);
+        }
+        .cw-card-btn:hover { transform: translateY(-3px); }
+        .cw-card-btn:active { transform: translateY(3px); }
+
+        .cw-btn-red { background: linear-gradient(180deg, #b33939 0%, #841c1c 100%); }
+        .cw-btn-green { background: linear-gradient(180deg, #218c74 0%, #105e4d 100%); }
+        .cw-btn-purple { background: linear-gradient(180deg, #706fd3 0%, #474787 100%); }
+
+        /* ==========================================
+           3. СПИСОК УРОВНЕЙ / COURSE BOT (Фото 1)
+           ========================================== */
+        #courses-list-screen {
+            background: #ffd32a;
+            border: 10px solid #f7b731;
+            padding: 12px 18px;
+        }
+
+        .list-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2f3542;
+            font-weight: 900;
+            font-size: 16px;
+        }
+        .uploads-counter {
+            background: #2f3542;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .close-x-btn {
+            background: #ff4757;
+            color: #fff;
+            border: 3px solid #fff;
+            border-radius: 8px;
+            width: 38px;
+            height: 38px;
+            font-weight: 900;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        /* Вкладки (Фото 1) */
+        .tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 0;
+            padding-left: 10px;
+        }
+        .tab-item {
+            background: #d1ccc0;
+            color: #57606f;
+            padding: 8px 16px;
+            border-radius: 10px 10px 0 0;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            border: 2px solid #aaa69d;
+            border-bottom: none;
+        }
+        .tab-item.active {
+            background: #84817a;
+            color: #fff;
+            border-color: #84817a;
+        }
+
+        /* Серая подложка списка */
+        .courses-container {
+            flex: 1;
+            background: #84817a;
+            border-radius: 12px;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Карточка уровня в желтом стиле (Фото 1) */
+        .course-card {
+            background: linear-gradient(90deg, #f6e58d 0%, #fffa65 100%);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            color: #2f3542;
+        }
+        .course-info {
+            flex: 1;
+        }
+        .course-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .game-style-tag {
+            background: #2ed573;
+            color: #000;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #000;
+        }
+        .course-name {
+            font-weight: 900;
+            font-size: 16px;
+        }
+        .course-preview-strip {
+            height: 36px;
+            background: #70a1ff;
+            border: 2px solid #2f3542;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(0deg, #2ed573 8px, transparent 8px);
+        }
+        .course-stats {
+            font-size: 13px;
+            font-weight: 800;
+            color: #27ae60;
+        }
+        .course-play-btn {
+            background: #2ed573;
+            border: 3px solid #fff;
+            outline: 2px solid #000;
+            color: #fff;
+            text-shadow: 1px 1px 0 #000;
+            font-weight: 900;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .course-play-btn:hover { background: #26af61; }
+
+        /* ==========================================
+           4. РЕДАКТОР И ИГРОВОЙ ПРОЦЕСС
+           ========================================== */
+        #workspace-screen {
+            background: #1a1a2e;
+        }
+        #toolbar {
+            background: #16213e;
+            padding: 6px 10px;
+            width: 100%;
+            display: flex;
+            gap: 5px;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
             border-bottom: 3px solid #0f3460;
         }
-
         .tool-btn {
             background: #0f3460;
             color: white;
             border: 2px solid #533483;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 5px 8px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 13px;
-            transition: 0.15s;
+            font-size: 12px;
         }
         .tool-btn:hover { background: #533483; }
         .tool-btn.active {
             background: #e94560;
             border-color: #ff9a9e;
-            transform: scale(1.05);
         }
-
         #playBtn { background: #2ecc71; border-color: #27ae60; color: #000; }
         #playBtn.playing { background: #f1c40f; border-color: #f39c12; }
         #homeBtn { background: #ff6b81; border-color: #ff4757; }
@@ -178,79 +706,288 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            padding: 10px;
+            padding: 8px;
         }
-
         canvas {
             background: #5c94fc;
-            border: 4px solid #fff;
-            border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border: 3px solid #fff;
+            border-radius: 6px;
             cursor: crosshair;
             max-width: 100%;
-            max-height: 75vh;
-            image-rendering: pixelated; /* Четкие пиксели в браузере */
+            max-height: 100%;
+            image-rendering: pixelated;
         }
-
         #info {
-            padding: 6px 12px;
-            font-size: 13px;
+            padding: 4px 10px;
+            font-size: 12px;
             color: #ccc;
             text-align: center;
+            background: #0f1526;
         }
     </style>
 </head>
 <body>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
-<div id="main-menu">
-    <div class="menu-card">
-        <h1 class="game-title">Super Web Maker</h1>
-        <div class="game-subtitle">Создавай уровни • Играй • Делись с друзьями</div>
-        <div class="menu-buttons">
-            <button class="menu-btn btn-make" onclick="openEditor()">🔨 Строить</button>
-            <button class="menu-btn btn-play" onclick="openAndPlay()">▶ Играть</button>
-            <button class="menu-btn btn-load" onclick="loadFromMenu()">📂 Загрузить уровень по коду</button>
+<div id="screen-wrapper">
+
+    <!-- ==========================================
+         ЭКРАН 1: ГЛАВНОЕ МЕНЮ И ПОДМЕНЮ PLAY
+         ========================================== -->
+    <div id="title-screen" class="screen active">
+        <div>
+            <div class="retro-hud">
+                <span>🪙 ×00</span>
+                <span>00000000 &nbsp; ⏱ 500</span>
+            </div>
+            <div class="castle-ceiling"></div>
+        </div>
+
+        <!-- Фоновые декорации замка -->
+        <div class="castle-scenery">
+            <div class="brick-hill"></div>
+            <div class="wood-sign"></div>
+            <div class="mini-hero"></div>
+            <div class="warp-pipe"></div>
+            <div class="castle-floor"></div>
+            <div class="castle-lava"></div>
+        </div>
+
+        <div class="title-content">
+            <div class="logo-super">SUPER</div>
+            <div class="logo-main">WEB MAKER</div>
+
+            <!-- Режим 1: Кинохлопушки Make и Play (Фото 4 и 5) -->
+            <div id="clapper-menu" class="clapper-row">
+                <button class="clapper-btn" onclick="openEditor()">
+                    <div class="clapper-top"></div>
+                    <div class="clapper-body">Make</div>
+                </button>
+                <button class="clapper-btn" onclick="showPlaySubmenu()">
+                    <div class="clapper-top"></div>
+                    <div class="clapper-body">Play</div>
+                </button>
+            </div>
+
+            <!-- Режим 2: Желтые кнопки после нажатия Play (Фото 3) -->
+            <div id="play-submenu" class="play-submenu">
+                <button class="yellow-banner-btn" onclick="startChallenge()">
+                    <div class="banner-icon">🏃</div>
+                    <div class="banner-text">10 Mario Challenge</div>
+                </button>
+                <button class="yellow-banner-btn" onclick="switchScreen('course-world-screen')">
+                    <div class="banner-icon">🌐</div>
+                    <div class="banner-text">Course World</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Кнопка Назад (появляется в подменю Play как на Фото 3) -->
+        <button id="title-back-btn" class="corner-back-btn" style="display: none;" onclick="hidePlaySubmenu()">↩</button>
+    </div>
+
+    <!-- ==========================================
+         ЭКРАН 2: COURSE WORLD (Фото 2)
+         ========================================== -->
+    <div id="course-world-screen" class="screen">
+        <div class="cw-top-bar">
+            <div class="cw-avatar" title="Профиль игрока">🍄</div>
+            <button class="cw-menu-icon" onclick="switchScreen('title-screen')" title="В главное меню">☰</button>
+        </div>
+
+        <div class="cw-header">
+            <div class="cw-subtitle">SUPER WEB MAKER</div>
+            <div class="cw-title">
+                <span class="cw-letter">C</span><span class="cw-letter">O</span><span class="cw-letter">U</span><span class="cw-letter">R</span><span class="cw-letter">S</span><span class="cw-letter">E</span>
+                <span style="width: 12px;"></span>
+                <span class="cw-letter">W</span><span class="cw-letter">O</span><span class="cw-letter">R</span><span class="cw-letter">L</span><span class="cw-letter">D</span>
+            </div>
+        </div>
+
+        <div class="cw-stage">
+            <div class="ufo-beam"></div>
+            <div class="ufo-ship">🛸</div>
+            <div class="cw-100-group">🧑 ×100</div>
+            <div class="cw-castle">
+                <div style="font-size: 24px; margin-bottom: -4px;">🚩</div>
+                <div class="cw-castle-body"></div>
+            </div>
+            <div class="cw-planet"></div>
+        </div>
+
+        <div class="cw-buttons">
+            <button class="cw-card-btn cw-btn-red" onclick="startChallenge()">100 MARIO CHALLENGE</button>
+            <button class="cw-card-btn cw-btn-green" onclick="openCoursesList()">COURSES</button>
+            <button class="cw-card-btn cw-btn-purple" onclick="openCoursesList()">MAKERS</button>
         </div>
     </div>
-</div>
 
-<!-- РАБОЧАЯ ОБЛАСТЬ -->
-<div id="workspace">
-    <div id="toolbar">
-        <button id="homeBtn" class="tool-btn" onclick="goToMenu()">🏠 Меню</button>
-        <button id="playBtn" class="tool-btn" onclick="toggleMode()">▶ ИГРАТЬ</button>
-        <span>|</span>
-        <button class="tool-btn tool active" onclick="selectTool(1, this)">🟫 Земля</button>
-        <button class="tool-btn tool" onclick="selectTool(2, this)">🧱 Кирпич</button>
-        <button class="tool-btn tool" onclick="selectTool(3, this)">🟨 Монета [?]</button>
-        <button class="tool-btn tool" onclick="selectTool(4, this)">🍄 Гриб [?]</button>
-        <button class="tool-btn tool" onclick="selectTool(5, this)">👾 Враг</button>
-        <button class="tool-btn tool" onclick="selectTool(6, this)">🔺 Шипы</button>
-        <button class="tool-btn tool" onclick="selectTool(7, this)">🚩 Финиш</button>
-        <button class="tool-btn tool" onclick="selectTool(8, this)">🧑 Старт</button>
-        <button class="tool-btn tool" onclick="selectTool(0, this)">🧹 Ластик</button>
-        <span>|</span>
-        <button class="tool-btn" onclick="exportLevel()">💾 Код</button>
-        <button class="tool-btn" onclick="importLevel()">📂 Вставить</button>
-        <button class="tool-btn" onclick="clearLevel()">🗑 Очистить</button>
+    <!-- ==========================================
+         ЭКРАН 3: СПИСОК УРОВНЕЙ / COURSE BOT (Фото 1)
+         ========================================== -->
+    <div id="courses-list-screen" class="screen">
+        <div class="list-top-bar">
+            <div class="profile-badge">
+                <button class="corner-back-btn" style="position: static; width: 40px; height: 40px; font-size: 20px;" onclick="switchScreen('course-world-screen')">↩</button>
+                <span>🧑 Maker Profile</span>
+            </div>
+            <div class="uploads-counter">▲ Total uploads: <span id="upload-count">3</span>/20</div>
+            <button class="close-x-btn" onclick="switchScreen('course-world-screen')">✕</button>
+        </div>
+
+        <div class="tabs-row">
+            <div class="tab-item active" onclick="selectTab(this)">Uploaded Courses</div>
+            <div class="tab-item" onclick="selectTab(this)">Starred Courses</div>
+            <div class="tab-item" onclick="selectTab(this)">Played Courses</div>
+            <div class="tab-item" onclick="importCourseToList()">+ Добавить по коду</div>
+        </div>
+
+        <div class="courses-container" id="courses-list-container">
+            <!-- Карточки уровней генерируются через JS -->
+        </div>
     </div>
 
-    <div id="canvas-container">
-        <canvas id="game" width="800" height="480"></canvas>
+    <!-- ==========================================
+         ЭКРАН 4: РЕДАКТОР И ИГРА
+         ========================================== -->
+    <div id="workspace-screen" class="screen">
+        <div id="toolbar">
+            <button id="homeBtn" class="tool-btn" onclick="goToMenu()">🏠 Меню</button>
+            <button id="playBtn" class="tool-btn" onclick="toggleMode()">▶ ИГРАТЬ</button>
+            <span>|</span>
+            <button class="tool-btn tool active" onclick="selectTool(1, this)">🟫 Земля</button>
+            <button class="tool-btn tool" onclick="selectTool(2, this)">🧱 Кирпич</button>
+            <button class="tool-btn tool" onclick="selectTool(3, this)">🟨 Монета [?]</button>
+            <button class="tool-btn tool" onclick="selectTool(4, this)">🍄 Гриб [?]</button>
+            <button class="tool-btn tool" onclick="selectTool(5, this)">👾 Враг</button>
+            <button class="tool-btn tool" onclick="selectTool(6, this)">🔺 Шипы</button>
+            <button class="tool-btn tool" onclick="selectTool(7, this)">🚩 Финиш</button>
+            <button class="tool-btn tool" onclick="selectTool(8, this)">🧑 Старт</button>
+            <button class="tool-btn tool" onclick="selectTool(0, this)">🧹 Ластик</button>
+            <span>|</span>
+            <button class="tool-btn" onclick="exportLevel()">💾 Код</button>
+            <button class="tool-btn" onclick="importLevel()">📂 Вставить</button>
+            <button class="tool-btn" onclick="clearLevel()">🗑 Очистить</button>
+        </div>
+
+        <div id="canvas-container">
+            <canvas id="game" width="800" height="480"></canvas>
+        </div>
+        
+        <div id="info">Управление: <b>A/D</b> или <b>Стрелки</b> — бег, <b>W/Пробел</b> — прыжок | Редактор: <b>ЛКМ</b> — ставить, <b>ПКМ</b> — удалить</div>
     </div>
-    
-    <div id="info">ПК: <b>A/D</b> — бег, <b>W/Пробел</b> — прыжок | Редактор: <b>ЛКМ</b> — ставить, <b>ПКМ</b> — удалить, <b>Стрелки</b> — камера</div>
+
 </div>
 
 <script>
+// --- НАВИГАЦИЯ ПО ЭКРАНАМ ---
+function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+}
+
+function showPlaySubmenu() {
+    document.getElementById('clapper-menu').style.display = 'none';
+    document.getElementById('play-submenu').classList.add('active');
+    document.getElementById('title-back-btn').style.display = 'flex';
+}
+
+function hidePlaySubmenu() {
+    document.getElementById('play-submenu').classList.remove('active');
+    document.getElementById('clapper-menu').style.display = 'flex';
+    document.getElementById('title-back-btn').style.display = 'none';
+}
+
+function openEditor() {
+    switchScreen('workspace-screen');
+    if (isPlaying) toggleMode();
+}
+
+function startChallenge() {
+    initDefaultLevel();
+    switchScreen('workspace-screen');
+    if (!isPlaying) toggleMode();
+}
+
+function goToMenu() {
+    if (isPlaying) toggleMode();
+    hidePlaySubmenu();
+    switchScreen('title-screen');
+}
+
+// --- СПИСОК УРОВНЕЙ (COURSE WORLD) ---
+let savedCourses = [
+    { name: "World 1-1 Classic", style: "SMB", stars: 12, plays: 45, preset: "classic" },
+    { name: "Spike Canyon", style: "SMW", stars: 8, plays: 24, preset: "spikes" },
+    { name: "Goomba Tower", style: "SMB3", stars: 19, plays: 60, preset: "tower" }
+];
+
+function openCoursesList() {
+    renderCoursesList();
+    switchScreen('courses-list-screen');
+}
+
+function selectTab(tabEl) {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+}
+
+function renderCoursesList() {
+    const container = document.getElementById('courses-list-container');
+    document.getElementById('upload-count').textContent = savedCourses.length;
+    container.innerHTML = '';
+
+    savedCourses.forEach((course, idx) => {
+        const card = document.createElement('div');
+        card.className = 'course-card';
+        card.innerHTML = `
+            <div class="course-info">
+                <div class="course-header">
+                    <span class="game-style-tag">${course.style}</span>
+                    <span class="course-name">${course.name}</span>
+                </div>
+                <div class="course-preview-strip"></div>
+                <div class="course-stats">★ ${course.stars} &nbsp;/&nbsp; 👣 ${course.plays}</div>
+            </div>
+            <button class="course-play-btn" onclick="playSavedCourse(${idx})">▶ PLAY</button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function playSavedCourse(idx) {
+    const c = savedCourses[idx];
+    if (c.code) {
+        try {
+            grid = JSON.parse(atob(c.code));
+        } catch(e) { initDefaultLevel(); }
+    } else {
+        loadPreset(c.preset);
+    }
+    switchScreen('workspace-screen');
+    if (!isPlaying) toggleMode();
+}
+
+function importCourseToList() {
+    const code = prompt('Вставьте код уровня, чтобы добавить его в Course World:');
+    if (!code) return;
+    try {
+        const parsed = JSON.parse(atob(code));
+        if (Array.isArray(parsed) && parsed.length === ROWS) {
+            const title = prompt('Придумайте название уровня:', 'Custom Course #' + (savedCourses.length + 1)) || 'Custom Course';
+            savedCourses.unshift({ name: title, style: "CUSTOM", stars: 1, plays: 1, code: code });
+            renderCoursesList();
+        } else alert('Неверный формат кода!');
+    } catch (e) {
+        alert('Ошибка чтения кода!');
+    }
+}
+
+// --- ИГРОВОЙ ДВИЖОК И РЕДАКТОР ---
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-
-// Отключаем сглаживание, чтобы спрайты 16x16 выглядели четкими пикселями
 ctx.imageSmoothingEnabled = false;
 
-const TILE = 32; // Размер клетки на экране (16x16 автоматически растянется в 2 раза)
+const TILE = 32;
 const ROWS = 15;
 const COLS = 100;
 
@@ -263,7 +1000,6 @@ let mouseButton = 0;
 let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 let startPos = { x: 2 * TILE, y: 11 * TILE };
 
-// Умная загрузка спрайтов (адаптируется под 16x16 и любой другой размер)
 const sprites = {};
 const spriteFiles = {
     ground: 'sprites/ground.png',
@@ -280,57 +1016,39 @@ const spriteFiles = {
 Object.keys(spriteFiles).forEach(key => {
     const img = new Image();
     img.src = spriteFiles[key];
-    img.onload = () => {
-        sprites[key] = img;
-        console.log(`Спрайт загружен: ${key} (${img.naturalWidth}x${img.naturalHeight})`);
-    };
-    img.onerror = () => {
-        // Если файла нет, просто молча используем цветной блок-заглушку
-    };
+    img.onload = () => { sprites[key] = img; };
 });
 
-// Проверка, готов ли спрайт к отрисовке
 function hasSprite(name) {
     return sprites[name] && sprites[name].complete && sprites[name].naturalWidth > 0;
 }
 
-// Навигация главного меню
-function openEditor() {
-    document.getElementById('main-menu').style.display = 'none';
-    document.getElementById('workspace').style.display = 'flex';
-    if (isPlaying) toggleMode();
-}
-
-function openAndPlay() {
-    document.getElementById('main-menu').style.display = 'none';
-    document.getElementById('workspace').style.display = 'flex';
-    if (!isPlaying) toggleMode();
-}
-
-function goToMenu() {
-    if (isPlaying) toggleMode();
-    document.getElementById('workspace').style.display = 'none';
-    document.getElementById('main-menu').style.display = 'flex';
-}
-
-function loadFromMenu() {
-    if (importLevel(true)) {
-        openAndPlay();
-    }
-}
-
-// Стартовый уровень
 function initDefaultLevel() {
-    for (let c = 0; c < 30; c++) {
+    loadPreset('classic');
+}
+
+function loadPreset(type) {
+    grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    for (let c = 0; c < 35; c++) {
         grid[13][c] = 1;
         grid[14][c] = 1;
     }
-    grid[10][8] = 3;
-    grid[10][9] = 4;
-    grid[10][10] = 2;
-    grid[12][14] = 5;
-    grid[12][25] = 7;
     grid[12][2] = 8;
+    grid[12][32] = 7;
+
+    if (type === 'classic') {
+        grid[10][8] = 3; grid[10][9] = 4; grid[10][10] = 2;
+        grid[12][15] = 5; grid[12][22] = 5;
+    } else if (type === 'spikes') {
+        grid[13][10] = 0; grid[14][10] = 0;
+        grid[12][14] = 6; grid[12][15] = 6;
+        grid[10][14] = 2; grid[10][15] = 4;
+        grid[12][24] = 6;
+    } else if (type === 'tower') {
+        for (let r = 8; r <= 12; r++) grid[r][14] = 2;
+        grid[7][14] = 4;
+        grid[12][18] = 5; grid[12][20] = 5;
+    }
 }
 initDefaultLevel();
 
@@ -343,7 +1061,6 @@ let keys = {};
 window.addEventListener('keydown', e => keys[e.code] = true);
 window.addEventListener('keyup', e => keys[e.code] = false);
 
-// Клики в редакторе с учетом масштабирования Canvas
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('mousedown', e => {
     isMouseDown = true;
@@ -615,7 +1332,7 @@ function drawTile(type, x, y) {
 
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.imageSmoothingEnabled = false; // Гарантируем четкость 16x16 на каждом кадре
+    ctx.imageSmoothingEnabled = false;
     ctx.save();
     ctx.translate(-cameraX, 0);
 
@@ -654,7 +1371,6 @@ function draw() {
             if (hasSprite('player')) {
                 ctx.save();
                 if (player.facing === -1) {
-                    // Зеркальный поворот спрайта при движении влево
                     ctx.translate(player.x + player.w, player.y);
                     ctx.scale(-1, 1);
                     ctx.drawImage(sprites.player, 0, 0, player.w, player.h);
@@ -690,22 +1406,17 @@ function exportLevel() {
     prompt('Скопируйте код уровня:', code);
 }
 
-function importLevel(fromMenu = false) {
+function importLevel() {
     const code = prompt('Вставьте код уровня:');
-    if (!code) return false;
+    if (!code) return;
     try {
         const parsed = JSON.parse(atob(code));
         if (Array.isArray(parsed) && parsed.length === ROWS) {
             grid = parsed;
-            if (isPlaying && !fromMenu) toggleMode();
-            return true;
-        } else {
-            alert('Неверный формат кода!');
-            return false;
-        }
+            if (isPlaying) toggleMode();
+        } else alert('Неверный формат кода!');
     } catch (e) {
         alert('Ошибка чтения кода уровня!');
-        return false;
     }
 }
 
