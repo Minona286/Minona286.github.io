@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Super Web Maker</title>
+    <title>Super Web Maker — Beta 2.0</title>
     <style>
         * {
             box-sizing: border-box;
@@ -41,12 +41,12 @@
         }
         .screen.active { display: flex; }
 
-        /* ИНТРО ДНЕЙ НЕДЕЛИ */
+        /* ==========================================
+           0. ИНТРО ДНЕЙ НЕДЕЛИ
+           ========================================== */
         #intro-screen {
             background: #ffdd00;
             z-index: 50;
-            position: absolute;
-            inset: 0;
         }
         #introCanvas {
             width: 100%;
@@ -55,19 +55,19 @@
         }
         .intro-controls {
             position: absolute;
-            top: 12px;
-            right: 12px;
+            top: 10px;
+            right: 10px;
             display: flex;
-            gap: 4px;
+            gap: 3px;
             z-index: 60;
         }
         .day-test-btn {
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.65);
             color: #fff;
-            border: 2px solid #fff;
-            border-radius: 6px;
-            padding: 4px 7px;
-            font-size: 11px;
+            border: 1.5px solid #fff;
+            border-radius: 5px;
+            padding: 3px 6px;
+            font-size: 10px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -77,22 +77,23 @@
         }
         .skip-intro-btn {
             position: absolute;
-            bottom: 16px;
-            right: 16px;
-            background: #2f3542;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(47, 53, 66, 0.85);
             color: #fff;
-            border: 3px solid #fff;
-            border-radius: 10px;
-            padding: 8px 16px;
-            font-weight: 900;
-            font-size: 14px;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 800;
+            font-size: 12px;
             cursor: pointer;
             z-index: 60;
-            box-shadow: 0 4px 0 #000;
         }
         .skip-intro-btn:hover { background: #ff4757; }
 
-        /* ГЛАВНЫЙ ЭКРАН И ПОДМЕНЮ */
+        /* ==========================================
+           1. ГЛАВНОЕ МЕНЮ И ПОДМЕНЮ PLAY
+           ========================================== */
         #title-screen {
             background: #000;
             justify-content: space-between;
@@ -100,19 +101,19 @@
         .retro-hud {
             display: flex;
             justify-content: space-between;
-            padding: 14px 28px;
+            padding: 12px 24px;
             font-family: 'Courier New', Courier, monospace;
-            font-size: clamp(16px, 2.5vw, 24px);
+            font-size: clamp(15px, 2.3vw, 22px);
             font-weight: 900;
             letter-spacing: 2px;
             z-index: 10;
             text-shadow: 2px 2px 0 #000;
         }
         .castle-ceiling {
-            height: 24px;
+            height: 22px;
             background-color: #7c7c7c;
             background-image: linear-gradient(90deg, #000 2px, transparent 2px), linear-gradient(180deg, #bcbcbc 2px, #000 2px);
-            background-size: 32px 12px;
+            background-size: 32px 11px;
             border-bottom: 2px solid #000;
         }
         .castle-scenery {
@@ -212,37 +213,48 @@
             background: #c23616;
             border: 2px solid #000;
         }
+
+        /* Сдвинутый на чёрный фон блок названия и хлопушек */
         .title-content {
             position: relative;
             z-index: 5;
-            margin-left: 24%;
-            margin-top: 2%;
+            margin-left: 38%;
+            margin-top: 3%;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
         }
         .logo-super {
-            font-size: clamp(20px, 3.2vw, 32px);
+            font-size: clamp(18px, 2.8vw, 28px);
             font-weight: 900;
             letter-spacing: 3px;
             color: #fff;
-            margin-bottom: -6px;
+            margin-bottom: -4px;
         }
         .logo-main {
-            font-size: clamp(32px, 5.5vw, 56px);
+            font-size: clamp(28px, 4.8vw, 48px);
             font-weight: 900;
             letter-spacing: 2px;
             color: #fff;
             text-shadow: 4px 4px 0 #222;
             margin-bottom: 24px;
+            cursor: pointer;
+        }
+        .logo-main span {
+            display: inline-block;
+            transition: transform 0.15s, color 0.15s;
+        }
+        .logo-main span:hover {
+            transform: translateY(-6px) scale(1.1);
+            color: #ffdd59;
         }
         .clapper-row {
             display: flex;
-            gap: 28px;
-            margin-left: 8%;
+            gap: 24px;
+            margin-left: 4%;
         }
         .clapper-btn {
-            width: clamp(115px, 16vw, 150px);
+            width: clamp(110px, 15vw, 145px);
             cursor: pointer;
             background: none;
             border: none;
@@ -254,7 +266,7 @@
         }
         .clapper-btn:active { transform: scale(0.95); }
         .clapper-top {
-            height: 18px;
+            height: 16px;
             background: repeating-linear-gradient(-55deg, #ffffff, #ffffff 12px, #1e272e 12px, #1e272e 24px);
             border: 2px solid #000;
             border-radius: 4px 4px 0 0;
@@ -263,7 +275,7 @@
         }
         .clapper-btn:hover .clapper-top { transform: rotate(-16deg) translateY(-3px); }
         .clapper-body {
-            height: clamp(75px, 11vw, 98px);
+            height: clamp(70px, 10vw, 92px);
             background: #1e2235;
             border: 3px solid #3c4266;
             border-top: 2px solid #000;
@@ -272,7 +284,7 @@
             align-items: center;
             justify-content: center;
             color: #fff;
-            font-size: clamp(20px, 2.8vw, 28px);
+            font-size: clamp(19px, 2.6vw, 26px);
             font-weight: 800;
             box-shadow: 0 8px 0 rgba(0,0,0,0.6);
         }
@@ -283,9 +295,9 @@
         .play-submenu {
             display: none;
             flex-direction: column;
-            gap: 14px;
-            margin-left: 6%;
-            width: clamp(260px, 42vw, 380px);
+            gap: 12px;
+            margin-left: 2%;
+            width: clamp(250px, 40vw, 360px);
         }
         .play-submenu.active { display: flex; }
         .yellow-banner-btn {
@@ -293,10 +305,10 @@
             border: 4px solid #fff;
             outline: 3px solid #000;
             border-radius: 12px;
-            padding: 10px 16px;
+            padding: 8px 14px;
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             cursor: pointer;
             box-shadow: 0 6px 0 #000;
             transition: transform 0.1s;
@@ -304,33 +316,33 @@
         .yellow-banner-btn:hover { transform: scale(1.03); background: #fff68f; }
         .yellow-banner-btn:active { transform: translateY(4px); }
         .banner-icon {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             background: #1e272e;
             border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 22px;
             flex-shrink: 0;
         }
         .banner-text {
             color: #2f3542;
-            font-size: clamp(18px, 2.4vw, 23px);
+            font-size: clamp(17px, 2.2vw, 21px);
             font-weight: 800;
         }
         .corner-back-btn {
             position: absolute;
-            bottom: 22px;
-            left: 20px;
+            bottom: 20px;
+            left: 18px;
             z-index: 20;
-            width: 54px;
-            height: 54px;
+            width: 48px;
+            height: 48px;
             background: #ffd32a;
-            border: 4px solid #fff;
+            border: 3px solid #fff;
             outline: 3px solid #000;
             border-radius: 12px;
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 900;
             color: #2f3542;
             cursor: pointer;
@@ -342,28 +354,185 @@
         .corner-back-btn:hover { background: #ffeaa7; }
         .replay-intro-btn {
             position: absolute;
-            bottom: 22px;
-            right: 20px;
+            bottom: 20px;
+            right: 18px;
             z-index: 20;
             background: #ffdd00;
             border: 3px solid #fff;
             outline: 2px solid #000;
             border-radius: 10px;
-            padding: 8px 12px;
+            padding: 6px 10px;
             font-weight: 900;
-            font-size: 13px;
+            font-size: 12px;
             color: #2f3542;
             cursor: pointer;
             box-shadow: 0 4px 0 #000;
         }
-        .replay-intro-btn:hover { background: #fff275; }
 
-        /* COURSE WORLD И СПИСОК УРОВНЕЙ */
+        /* ==========================================
+           2. ЭКРАН 10 MARIO CHALLENGE (Референсы 1 и 2)
+           ========================================== */
+        #challenge-screen {
+            background: #1e827a;
+            justify-content: space-between;
+            position: relative;
+        }
+        .curtain-top {
+            height: 42px;
+            background: #192a56;
+            border-bottom: 6px solid #fbc531;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: clamp(16px, 2.4vw, 22px);
+            letter-spacing: 2px;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+        .curtain-left, .curtain-right {
+            position: absolute;
+            top: 42px;
+            bottom: 0;
+            width: 55px;
+            background: linear-gradient(90deg, #192a56, #273c75);
+            z-index: 8;
+        }
+        .curtain-left { left: 0; border-right: 4px solid #130f40; border-bottom-right-radius: 40px; }
+        .curtain-right { right: 0; border-left: 4px solid #130f40; border-bottom-left-radius: 40px; }
+        .challenge-hud-box {
+            position: absolute;
+            top: 58px;
+            left: 72px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 16px;
+            line-height: 1.4;
+            z-index: 6;
+        }
+        .challenge-map {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 11%;
+            position: relative;
+            z-index: 5;
+        }
+        .peach-castle {
+            width: 76px;
+            height: 85px;
+            background: #f5f6fa;
+            border: 3px solid #e84118;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .peach-castle::before {
+            content: '🚩';
+            position: absolute;
+            top: -28px;
+            font-size: 24px;
+        }
+        .peach-door {
+            width: 22px;
+            height: 32px;
+            background: #e84118;
+            border-radius: 11px 11px 0 0;
+        }
+        .map-nodes {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            position: relative;
+            margin: 0 12px;
+        }
+        .map-nodes::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.45);
+            z-index: 1;
+        }
+        .map-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #7ed6df;
+            border: 3px solid #fff;
+            z-index: 2;
+        }
+        .map-dot.current {
+            width: 26px;
+            height: 26px;
+            background: #ffdd59;
+            box-shadow: 0 0 10px #fff;
+        }
+        .bowser-castle {
+            width: 82px;
+            height: 85px;
+            background: #7f8fa6;
+            border: 3px solid #2f3640;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .help-bubble {
+            position: absolute;
+            top: -38px;
+            left: -24px;
+            background: #fff;
+            color: #1e90ff;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            border: 2px solid #2f3640;
+        }
+        .challenge-bottom {
+            padding: 14px 72px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            z-index: 9;
+        }
+        .challenge-desc {
+            font-size: clamp(12px, 1.6vw, 15px);
+            font-weight: 700;
+            color: #dff9fb;
+            max-width: 60%;
+        }
+        .challenge-start-btn {
+            background: #c7ecee;
+            color: #1e827a;
+            border: 4px solid #fff;
+            border-radius: 14px;
+            padding: 12px 36px;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0a3d62;
+        }
+        .challenge-start-btn:hover { background: #fff; }
+
+        /* ==========================================
+           3. ЭКРАН COURSE WORLD (Точно по последним 4 фото)
+           ========================================== */
         #course-world-screen {
             background: radial-gradient(circle at 50% 35%, #2c2459 0%, #161133 70%, #0b081d 100%);
             justify-content: space-between;
             align-items: center;
-            padding: 18px;
+            padding: 16px;
         }
         .cw-top-bar {
             width: 100%;
@@ -373,39 +542,67 @@
             z-index: 5;
         }
         .cw-avatar {
-            width: 52px;
-            height: 52px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
             background: #ff4757;
-            border: 4px solid #fff;
+            border: 3px solid #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 24px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
         .cw-menu-icon {
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             background: #ffd32a;
             border: 3px solid #fff;
             border-radius: 10px;
             color: #2f3542;
             font-weight: 900;
-            font-size: 22px;
+            font-size: 20px;
             cursor: pointer;
         }
-        .cw-header { text-align: center; z-index: 5; margin-top: -10px; }
-        .cw-subtitle { font-size: 13px; letter-spacing: 3px; color: #a4b0be; font-weight: 800; margin-bottom: 6px; }
-        .cw-title { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+        .cw-ufos {
+            display: flex;
+            gap: 24px;
+            margin-top: -18px;
+            z-index: 4;
+            animation: floatUfo 3s ease-in-out infinite;
+        }
+        .ufo-mini {
+            width: 34px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            position: relative;
+        }
+        .ufo-mini::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 8px;
+            width: 14px;
+            height: 9px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 50% 50% 0 0;
+        }
+        @keyframes floatUfo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .cw-header { text-align: center; z-index: 5; }
+        .cw-subtitle { font-size: 12px; letter-spacing: 3px; color: #a4b0be; font-weight: 800; margin-bottom: 4px; }
+        .cw-title { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
         .cw-letter {
             background: #111;
             border: 2px solid #ffd32a;
             color: #ffd32a;
             font-family: 'Courier New', monospace;
             font-weight: 900;
-            font-size: clamp(20px, 3.5vw, 34px);
-            padding: 4px 8px;
+            font-size: clamp(18px, 3.2vw, 30px);
+            padding: 3px 7px;
             border-radius: 6px;
             box-shadow: 0 4px 0 #000;
         }
@@ -415,87 +612,127 @@
             flex: 1;
             display: flex;
             align-items: flex-end;
-            justify-content: center;
+            justify-content: space-around;
+            padding: 0 6%;
             overflow: hidden;
         }
         .cw-planet {
             position: absolute;
-            bottom: -140px;
+            bottom: -145px;
+            left: -15%;
             width: 130%;
-            height: 210px;
-            background: #3c3473;
+            height: 205px;
+            background: #483d8b;
             border-radius: 50% 50% 0 0;
-            border-top: 4px solid #574b90;
+            border-top: 4px solid #6a5acd;
+            z-index: 1;
         }
-        .ufo-beam {
-            position: absolute;
-            top: 10px;
-            left: 18%;
-            width: 90px;
-            height: 180px;
-            background: linear-gradient(180deg, rgba(255, 234, 167, 0.5) 0%, rgba(255, 234, 167, 0.05) 100%);
-            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+        /* Шеренга Марио слева (Фото 4) */
+        .mario-lineup {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 44px;
         }
-        .ufo-ship {
-            position: absolute;
-            top: 0;
-            left: calc(18% + 22px);
-            font-size: 32px;
-            animation: floatUfo 3s ease-in-out infinite;
+        .mario-clone {
+            width: 22px;
+            height: 28px;
+            background: #e84118;
+            border: 2px solid #000;
+            border-radius: 4px 4px 0 0;
+            margin-right: -6px;
         }
-        @keyframes floatUfo {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+        /* Замок и флагшток в центре (Фото 3) */
+        .cw-center-castle {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 52px;
         }
-        .cw-castle { position: relative; z-index: 3; margin-bottom: 48px; text-align: center; }
-        .cw-castle-body {
-            width: 90px;
-            height: 75px;
-            background: #b83800;
-            border: 3px solid #000;
-            margin: 0 auto;
+        .cw-flagpole {
+            width: 4px;
+            height: 86px;
+            background: #dfe4ea;
             position: relative;
         }
-        .cw-castle-body::before {
+        .cw-flagpole::before {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 30px;
-            width: 24px;
-            height: 36px;
-            background: #000;
-            border-radius: 12px 12px 0 0;
+            top: 4px;
+            left: -14px;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 14px solid #fff;
         }
-        .cw-100-group {
+        .cw-brick-fort {
+            width: 74px;
+            height: 66px;
+            background: #b83800;
+            border: 3px solid #000;
+            position: relative;
+        }
+        .cw-brick-fort::after {
+            content: '🚩';
             position: absolute;
-            bottom: 45px;
-            left: 17%;
-            z-index: 4;
-            font-weight: 900;
-            font-size: 22px;
-            text-shadow: 2px 2px 0 #000;
+            top: -24px;
+            left: 26px;
+            font-size: 18px;
         }
-        .cw-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; z-index: 10; }
+        /* Строители у зелёной трубы справа (Фото 2) */
+        .cw-makers-group {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 44px;
+        }
+        .cw-green-pipe {
+            width: 44px;
+            height: 68px;
+            background: linear-gradient(90deg, #009432, #a3cb38, #009432);
+            border: 3px solid #000;
+        }
+        .cw-buttons-wrap {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            z-index: 10;
+        }
+        .cw-btn-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
         .cw-card-btn {
-            padding: 16px 10px;
+            width: 100%;
+            padding: 14px 8px;
             border-radius: 14px;
-            border: 4px solid #fff;
+            border: 4px solid #fff275;
             outline: 3px solid #000;
             color: #fff;
             font-weight: 900;
-            font-size: clamp(13px, 1.8vw, 18px);
+            font-size: clamp(12px, 1.7vw, 17px);
             text-align: center;
             cursor: pointer;
-            box-shadow: 0 6px 0 #000;
+            box-shadow: 0 5px 0 #000;
             transition: transform 0.1s;
             text-shadow: 1px 2px 0 rgba(0,0,0,0.6);
         }
-        .cw-card-btn:hover { transform: translateY(-3px); }
+        .cw-card-btn:hover { transform: translateY(-2px); }
         .cw-card-btn:active { transform: translateY(3px); }
         .cw-btn-red { background: linear-gradient(180deg, #b33939 0%, #841c1c 100%); }
         .cw-btn-green { background: linear-gradient(180deg, #218c74 0%, #105e4d 100%); }
         .cw-btn-purple { background: linear-gradient(180deg, #706fd3 0%, #474787 100%); }
+        .cw-pointer { color: #fff275; font-size: 14px; text-shadow: 0 2px 0 #000; }
 
+        /* ==========================================
+           4. COURSEBOT / СПИСОК УРОВНЕЙ
+           ========================================== */
         #courses-list-screen { background: #ffd32a; border: 10px solid #f7b731; padding: 12px 18px; }
         .list-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
         .profile-badge { display: flex; align-items: center; gap: 10px; color: #2f3542; font-weight: 900; font-size: 16px; }
@@ -512,14 +749,14 @@
             cursor: pointer;
             box-shadow: 0 3px 0 #000;
         }
-        .tabs-row { display: flex; gap: 6px; margin-bottom: 0; padding-left: 10px; }
+        .tabs-row { display: flex; gap: 6px; padding-left: 10px; }
         .tab-item {
             background: #d1ccc0;
             color: #57606f;
-            padding: 8px 16px;
+            padding: 8px 14px;
             border-radius: 10px 10px 0 0;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 12px;
             cursor: pointer;
             border: 2px solid #aaa69d;
             border-bottom: none;
@@ -552,7 +789,7 @@
         .game-style-tag { background: #2ed573; color: #000; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; border: 1px solid #000; }
         .course-name { font-weight: 900; font-size: 16px; }
         .course-preview-strip {
-            height: 36px;
+            height: 32px;
             background: #70a1ff;
             border: 2px solid #2f3542;
             border-radius: 4px;
@@ -572,59 +809,274 @@
             cursor: pointer;
             font-size: 15px;
         }
-        .course-play-btn:hover { background: #26af61; }
 
-        /* РЕДАКТОР И ИГРА */
-        #workspace-screen { background: #1a1a2e; }
-        #toolbar {
-            background: #16213e;
-            padding: 6px 10px;
-            width: 100%;
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 3px solid #0f3460;
+        /* ==========================================
+           5. РЕДАКТОР MAKE В СТИЛЕ WII U (Референс 4)
+           ========================================== */
+        #workspace-screen {
+            background: #5c94fc;
+            position: relative;
         }
-        .tool-btn {
-            background: #0f3460;
-            color: white;
-            border: 2px solid #533483;
+
+        /* Верхняя панель редактора в духе Wii U */
+        #wiiu-top-bar {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 25;
+            pointer-events: none;
+        }
+        #wiiu-top-bar > * { pointer-events: auto; }
+
+        .style-theme-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .wiiu-select {
+            background: #fff;
+            color: #2f3542;
+            border: 3px solid #2f3542;
+            border-radius: 10px;
             padding: 5px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
+            font-weight: 900;
             font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.4);
         }
-        .tool-btn:hover { background: #533483; }
-        .tool-btn.active { background: #e94560; border-color: #ff9a9e; }
-        #playBtn { background: #2ecc71; border-color: #27ae60; color: #000; }
-        #playBtn.playing { background: #f1c40f; border-color: #f39c12; }
-        #homeBtn { background: #ff6b81; border-color: #ff4757; }
-        #canvas-container {
-            flex: 1;
+
+        /* Белая палитра с круглыми слотами */
+        .palette-dock {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #2f3542;
+            border-radius: 16px;
+            padding: 5px 10px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.35);
+            max-width: 68%;
+        }
+        .slot-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f2f6;
+            border: 2.5px solid #ced6e0;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.1s;
+        }
+        .slot-btn:hover { transform: scale(1.1); }
+        .slot-btn.active {
+            border-color: #ff4757;
+            background: #ffeaa7;
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px #ff4757;
+        }
+
+        .right-tools-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-end;
+        }
+        .wiiu-square-btn {
+            width: 42px;
+            height: 42px;
+            background: #ffd32a;
+            border: 3px solid #fff;
+            outline: 2.5px solid #2f3542;
+            border-radius: 10px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+        .wiiu-square-btn.bot { background: #dfe4ea; }
+
+        /* Нижняя панель редактора (Хлопушка Play, Ползунок S--G, Ракета) */
+        #wiiu-bottom-bar {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            z-index: 25;
+            pointer-events: none;
+        }
+        #wiiu-bottom-bar > * { pointer-events: auto; }
+
+        .editor-clapper-play {
+            width: 86px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .editor-clapper-top {
+            height: 12px;
+            background: repeating-linear-gradient(-55deg, #fff, #fff 8px, #1e272e 8px, #1e272e 16px);
+            border: 2px solid #000;
+            border-radius: 4px 4px 0 0;
+        }
+        .editor-clapper-body {
+            height: 52px;
+            background: #1e2235;
+            border: 3px solid #fff;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            color: #fff;
+            font-weight: 900;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        /* Ползунок прокрутки уровня S --- G */
+        .scroll-slider-box {
+            background: rgba(255,255,255,0.9);
+            border: 3px solid #2f3542;
+            border-radius: 12px;
+            padding: 4px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2f3542;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+        }
+        #cameraSlider {
+            width: clamp(120px, 28vw, 260px);
+            accent-color: #5352ed;
+            cursor: pointer;
+        }
+
+        .rocket-clear-btn {
+            width: 46px;
+            height: 46px;
+            background: #ff4757;
+            border: 3px solid #fff;
+            outline: 2.5px solid #2f3542;
+            border-radius: 12px;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        #canvas-container {
             width: 100%;
-            padding: 8px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         canvas#game {
-            background: #5c94fc;
-            border: 3px solid #fff;
-            border-radius: 6px;
+            width: 100%;
+            height: 100%;
+            display: block;
             cursor: crosshair;
-            max-width: 100%;
-            max-height: 100%;
             image-rendering: pixelated;
         }
-        #info {
-            padding: 4px 10px;
-            font-size: 12px;
-            color: #ccc;
-            text-align: center;
-            background: #0f1526;
+
+        /* Сенсорные кнопки для телефона в режиме игры */
+        #mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            right: 14px;
+            justify-content: space-between;
+            z-index: 30;
+            pointer-events: none;
+        }
+        .touch-group {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .touch-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            color: #fff;
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+        .touch-btn:active { background: rgba(255, 221, 89, 0.75); color: #000; }
+
+        /* Всплывающее жёлтое меню паузы Wii U (Референс 3) */
+        #pause-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 45;
+            display: none;
+            justify-content: flex-end;
+        }
+        #pause-overlay.active { display: flex; }
+        .wiiu-drawer {
+            width: clamp(260px, 44%, 380px);
+            height: 100%;
+            background: #ffd32a;
+            border-left: 6px solid #f7b731;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            color: #2f3542;
+        }
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            font-size: 20px;
+        }
+        .drawer-btn {
+            background: #fff275;
+            border: 3px solid #fff;
+            outline: 2.5px solid #2f3542;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-weight: 900;
+            font-size: 16px;
+            color: #2f3542;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 #2f3542;
+        }
+        .drawer-btn.dark {
+            background: #2f3542;
+            color: #fff;
         }
     </style>
 </head>
@@ -669,7 +1121,9 @@
 
         <div class="title-content">
             <div class="logo-super">SUPER</div>
-            <div class="logo-main">WEB MAKER</div>
+            <div class="logo-main" onclick="playEasterEgg()">
+                <span>W</span><span>E</span><span>B</span> <span>M</span><span>A</span><span>K</span><span>E</span><span>R</span>
+            </div>
 
             <div id="clapper-menu" class="clapper-row">
                 <button class="clapper-btn" onclick="openEditor()">
@@ -683,7 +1137,7 @@
             </div>
 
             <div id="play-submenu" class="play-submenu">
-                <button class="yellow-banner-btn" onclick="startChallenge()">
+                <button class="yellow-banner-btn" onclick="switchScreen('challenge-screen')">
                     <div class="banner-icon">🏃</div>
                     <div class="banner-text">10 Mario Challenge</div>
                 </button>
@@ -698,41 +1152,107 @@
         <button class="replay-intro-btn" onclick="replayIntro()">🎬 Интро дня</button>
     </div>
 
-    <!-- ЭКРАН 2: COURSE WORLD -->
+    <!-- ЭКРАН 2: 10 MARIO CHALLENGE (Референсы 1 и 2) -->
+    <div id="challenge-screen" class="screen">
+        <div class="curtain-top">10 MARIO CHALLENGE</div>
+        <div class="curtain-left"></div>
+        <div class="curtain-right"></div>
+
+        <div class="challenge-hud-box">
+            <div>🧑 ×<span id="chal-lives">10</span></div>
+            <div>🟡 <span id="chal-stage">0</span>/8</div>
+        </div>
+
+        <div class="challenge-map">
+            <div class="peach-castle"><div class="peach-door"></div></div>
+            <div class="map-nodes" id="challenge-nodes">
+                <div class="map-dot current"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+                <div class="map-dot"></div>
+            </div>
+            <div class="bowser-castle">
+                <div class="help-bubble">HELP!</div>
+                <div class="peach-door" style="background:#2f3640;"></div>
+            </div>
+        </div>
+
+        <div class="challenge-bottom">
+            <div class="challenge-desc">Пройдите 8 уровней подряд, не потеряв все 10 жизней!</div>
+            <button class="challenge-start-btn" onclick="launchChallengeLevel()">Start</button>
+        </div>
+
+        <button class="corner-back-btn" onclick="switchScreen('title-screen')">↩</button>
+    </div>
+
+    <!-- ЭКРАН 3: COURSE WORLD (Точно по последним 4 фото) -->
     <div id="course-world-screen" class="screen">
         <div class="cw-top-bar">
             <div class="cw-avatar" title="Профиль игрока">🍄</div>
             <button class="cw-menu-icon" onclick="switchScreen('title-screen')" title="В главное меню">☰</button>
         </div>
 
+        <div class="cw-ufos">
+            <div class="ufo-mini" style="background:#ff4757;"></div>
+            <div class="ufo-mini" style="background:#2ed573; transform:translateY(-6px);"></div>
+            <div class="ufo-mini" style="background:#706fd3;"></div>
+        </div>
+
         <div class="cw-header">
             <div class="cw-subtitle">SUPER WEB MAKER</div>
             <div class="cw-title">
                 <span class="cw-letter">C</span><span class="cw-letter">O</span><span class="cw-letter">U</span><span class="cw-letter">R</span><span class="cw-letter">S</span><span class="cw-letter">E</span>
-                <span style="width: 12px;"></span>
+                <span style="width: 10px;"></span>
                 <span class="cw-letter">W</span><span class="cw-letter">O</span><span class="cw-letter">R</span><span class="cw-letter">L</span><span class="cw-letter">D</span>
             </div>
         </div>
 
         <div class="cw-stage">
-            <div class="ufo-beam"></div>
-            <div class="ufo-ship">🛸</div>
-            <div class="cw-100-group">🧑 ×100</div>
-            <div class="cw-castle">
-                <div style="font-size: 24px; margin-bottom: -4px;">🚩</div>
-                <div class="cw-castle-body"></div>
+            <!-- Шеренга Марио слева -->
+            <div class="mario-lineup">
+                <div class="mario-clone" style="transform:scale(0.65); opacity:0.6;"></div>
+                <div class="mario-clone" style="transform:scale(0.75); opacity:0.75;"></div>
+                <div class="mario-clone" style="transform:scale(0.88); opacity:0.9;"></div>
+                <div class="mario-clone" style="transform:scale(1.05);"></div>
             </div>
+
+            <!-- Замок и флагшток в центре -->
+            <div class="cw-center-castle">
+                <div class="cw-flagpole"></div>
+                <div class="cw-brick-fort"></div>
+            </div>
+
+            <!-- Строители у зелёной трубы справа -->
+            <div class="cw-makers-group">
+                <div style="font-size:22px; margin-right:-4px; z-index:2;">🧑</div>
+                <div class="cw-green-pipe"></div>
+                <div style="font-size:22px; margin-left:-4px; z-index:2;">👷</div>
+            </div>
+
             <div class="cw-planet"></div>
         </div>
 
-        <div class="cw-buttons">
-            <button class="cw-card-btn cw-btn-red" onclick="startChallenge()">100 MARIO CHALLENGE</button>
-            <button class="cw-card-btn cw-btn-green" onclick="openCoursesList()">COURSES</button>
-            <button class="cw-card-btn cw-btn-purple" onclick="openCoursesList()">MAKERS</button>
+        <div class="cw-buttons-wrap">
+            <div class="cw-btn-col">
+                <button class="cw-card-btn cw-btn-red" onclick="switchScreen('challenge-screen')">100 MARIO CHALLENGE</button>
+                <div class="cw-pointer">▼</div>
+            </div>
+            <div class="cw-btn-col">
+                <button class="cw-card-btn cw-btn-green" onclick="openCoursesList()">COURSES</button>
+                <div class="cw-pointer">▼</div>
+            </div>
+            <div class="cw-btn-col">
+                <button class="cw-card-btn cw-btn-purple" onclick="openCoursesList()">MAKERS</button>
+                <div class="cw-pointer">▼</div>
+            </div>
         </div>
     </div>
 
-    <!-- ЭКРАН 3: СПИСОК УРОВНЕЙ -->
+    <!-- ЭКРАН 4: COURSEBOT / СПИСОК УРОВНЕЙ -->
     <div id="courses-list-screen" class="screen">
         <div class="list-top-bar">
             <div class="profile-badge">
@@ -753,37 +1273,146 @@
         <div class="courses-container" id="courses-list-container"></div>
     </div>
 
-    <!-- ЭКРАН 4: РЕДАКТОР И ИГРА -->
+    <!-- ЭКРАН 5: РЕДАКТОР MAKE И ИГРА -->
     <div id="workspace-screen" class="screen">
-        <div id="toolbar">
-            <button id="homeBtn" class="tool-btn" onclick="goToMenu()">🏠 Меню</button>
-            <button id="playBtn" class="tool-btn" onclick="toggleMode()">▶ ИГРАТЬ</button>
-            <span>|</span>
-            <button class="tool-btn tool active" onclick="selectTool(1, this)">🟫 Земля</button>
-            <button class="tool-btn tool" onclick="selectTool(2, this)">🧱 Кирпич</button>
-            <button class="tool-btn tool" onclick="selectTool(3, this)">🟨 Монета [?]</button>
-            <button class="tool-btn tool" onclick="selectTool(4, this)">🍄 Гриб [?]</button>
-            <button class="tool-btn tool" onclick="selectTool(5, this)">👾 Враг</button>
-            <button class="tool-btn tool" onclick="selectTool(6, this)">🔺 Шипы</button>
-            <button class="tool-btn tool" onclick="selectTool(7, this)">🚩 Финиш</button>
-            <button class="tool-btn tool" onclick="selectTool(8, this)">🧑 Старт</button>
-            <button class="tool-btn tool" onclick="selectTool(0, this)">🧹 Ластик</button>
-            <span>|</span>
-            <button class="tool-btn" onclick="exportLevel()">💾 Код</button>
-            <button class="tool-btn" onclick="importLevel()">📂 Вставить</button>
-            <button class="tool-btn" onclick="clearLevel()">🗑 Очистить</button>
+        <!-- Верхняя панель в стиле Wii U -->
+        <div id="wiiu-top-bar">
+            <div class="style-theme-box">
+                <select id="gameStyleSelect" class="wiiu-select" onchange="changeStyleOrTheme()">
+                    <option value="SMB1">SMB 1</option>
+                    <option value="SMB3">SMB 3</option>
+                    <option value="SMW">SMW</option>
+                    <option value="NSMBU">NSMBU</option>
+                </select>
+                <select id="levelThemeSelect" class="wiiu-select" onchange="changeStyleOrTheme()">
+                    <option value="overworld">🌤 Земля</option>
+                    <option value="underground">🌑 Подземелье</option>
+                    <option value="castle">🔥 Замок</option>
+                    <option value="sky">☁️ Небо</option>
+                </select>
+            </div>
+
+            <!-- Белая палитра с 12 круглыми слотами -->
+            <div class="palette-dock" id="paletteDock">
+                <button class="slot-btn active" title="Земля" onclick="selectTool(1, this)">🟫</button>
+                <button class="slot-btn" title="Кирпич" onclick="selectTool(2, this)">🧱</button>
+                <button class="slot-btn" title="Блок [?] Монета" onclick="selectTool(3, this)">🟨</button>
+                <button class="slot-btn" title="Блок [?] Гриб" onclick="selectTool(4, this)">🍄</button>
+                <button class="slot-btn" title="Твёрдый блок" onclick="selectTool(10, this)">⬜</button>
+                <button class="slot-btn" title="Труба" onclick="selectTool(11, this)">🟩</button>
+                <button class="slot-btn" title="Монетка" onclick="selectTool(12, this)">🪙</button>
+                <button class="slot-btn" title="Батут" onclick="selectTool(13, this)"> пружина</button>
+                <button class="slot-btn" title="Гумба" onclick="selectTool(5, this)">👾</button>
+                <button class="slot-btn" title="Шипы" onclick="selectTool(6, this)">🔺</button>
+                <button class="slot-btn" title="Старт Марио" onclick="selectTool(8, this)">🧑</button>
+                <button class="slot-btn" title="Финиш" onclick="selectTool(7, this)">🚩</button>
+            </div>
+
+            <div class="right-tools-col">
+                <button class="wiiu-square-btn" onclick="togglePauseMenu(true)" title="Меню">☰</button>
+                <button class="wiiu-square-btn bot" onclick="exportLevel()" title="Сохранить код уровня">🤖</button>
+                <button class="slot-btn" id="eraserBtn" style="border-radius:10px; width:42px; height:42px;" onclick="selectTool(0, this)" title="Ластик (Собачка)">🐶</button>
+            </div>
         </div>
 
+        <!-- Игровое поле -->
         <div id="canvas-container">
             <canvas id="game" width="800" height="480"></canvas>
         </div>
-        
-        <div id="info">Управление: <b>A/D</b> или <b>Стрелки</b> — бег, <b>W/Пробел</b> — прыжок | Редактор: <b>ЛКМ</b> — ставить, <b>ПКМ</b> — удалить</div>
+
+        <!-- Нижняя панель редактора Wii U -->
+        <div id="wiiu-bottom-bar">
+            <button class="editor-clapper-play" onclick="toggleMode()">
+                <div class="editor-clapper-top"></div>
+                <div class="editor-clapper-body" id="editorPlayLabel">▶ Play</div>
+            </button>
+
+            <div class="scroll-slider-box" id="sliderBox">
+                <span>S</span>
+                <input type="range" id="cameraSlider" min="0" max="2400" value="0" oninput="onSliderMove(this.value)">
+                <span>G</span>
+            </div>
+
+            <button class="rocket-clear-btn" id="rocketBtn" onclick="clearLevel()" title="Очистить уровень">🚀</button>
+        </div>
+
+        <!-- Сенсорное управление для телефона (появляется в режиме игры) -->
+        <div id="mobile-controls">
+            <div class="touch-group">
+                <button class="touch-btn" id="btnLeft">◀</button>
+                <button class="touch-btn" id="btnRight">▶</button>
+            </div>
+            <div class="touch-group">
+                <button class="touch-btn" id="btnStop" style="background:rgba(241,196,15,0.6); font-size:16px;" onclick="toggleMode()">⏹</button>
+                <button class="touch-btn" id="btnJump">▲</button>
+            </div>
+        </div>
+
+        <!-- Всплывающее жёлтое меню паузы Wii U (Референс 3) -->
+        <div id="pause-overlay">
+            <div class="wiiu-drawer">
+                <div class="drawer-header">
+                    <span>MAIN MENU</span>
+                    <button class="close-x-btn" onclick="togglePauseMenu(false)">✕</button>
+                </div>
+                <button class="drawer-btn dark" onclick="togglePauseMenu(false)">🔨 Продолжить строить</button>
+                <button class="drawer-btn" onclick="togglePauseMenu(false); switchScreen('challenge-screen')">🏃 10 Mario Challenge</button>
+                <button class="drawer-btn" onclick="togglePauseMenu(false); switchScreen('course-world-screen')">🌐 Course World</button>
+                <button class="drawer-btn" onclick="togglePauseMenu(false); importLevel()">📂 Загрузить уровень по коду</button>
+                <button class="drawer-btn" onclick="toggleSound(this)">🔊 Звук: ВКЛ</button>
+                <button class="drawer-btn" onclick="togglePauseMenu(false); goToMenu()">🏠 На титульный экран</button>
+            </div>
+        </div>
     </div>
 
 </div>
 
 <script>
+// Исправляем иконку батута в палитре
+document.querySelectorAll('.slot-btn')[7].textContent = '⏫';
+
+// =========================================================
+// 8-БИТНЫЙ СИНТЕЗАТОР ЗВУКА (WEB AUDIO API)
+// =========================================================
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type, duration, slideFreq = null) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+const sfx = {
+    jump: () => playTone(260, 'square', 0.18, 540),
+    coin: () => { playTone(987, 'square', 0.08); setTimeout(() => playTone(1318, 'square', 0.22), 70); },
+    powerup: () => { [330, 392, 659, 523, 587, 784].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.1), i * 65)); },
+    stomp: () => playTone(180, 'sawtooth', 0.14, 70),
+    bump: () => playTone(140, 'square', 0.1, 80),
+    spring: () => playTone(220, 'triangle', 0.28, 780),
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'square', 0.16), i * 110)); }
+};
+
+function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    btn.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+}
+
+// =========================================================
+// ЗАГРУЗКА СПРАЙТОВ ИЗ ПАПКИ sprites/
+// =========================================================
 const sprites = {};
 const spriteFiles = {
     ground: 'sprites/ground.png',
@@ -808,24 +1437,9 @@ function hasSprite(name) {
     return sprites[name] && sprites[name].complete && sprites[name].naturalWidth > 0;
 }
 
-// Живой интерфейс HUD на главном экране (таймер и очки как в оригинале)
-let titleTimer = 500;
-let totalCoins = 0;
-let totalScore = 0;
-
-setInterval(() => {
-    if (document.getElementById('title-screen').classList.contains('active')) {
-        titleTimer = titleTimer > 0 ? titleTimer - 1 : 500;
-        document.getElementById('hud-time').textContent = String(titleTimer).padStart(3, '0');
-    }
-}, 1000);
-
-function updateTitleHUD() {
-    document.getElementById('hud-coins').textContent = '🪙 ×' + String(totalCoins).padStart(2, '0');
-    document.getElementById('hud-score').textContent = String(totalScore).padStart(8, '0');
-}
-
-// Анимация интро дней недели
+// =========================================================
+// ИНТРО ДНЕЙ НЕДЕЛИ (ДЕТАЛИЗИРОВАННАЯ ГРАФИКА)
+// =========================================================
 const introCanvas = document.getElementById('introCanvas');
 const ictx = introCanvas.getContext('2d');
 let introActive = true;
@@ -833,13 +1447,13 @@ let introTimer = 0;
 let currentIntroDay = new Date().getDay();
 
 const dayNames = [
-    { short: 'SUN', color: '#ff4757' },
-    { short: 'MON', color: '#2f3542' },
-    { short: 'TUE', color: '#2f3542' },
-    { short: 'WED', color: '#2f3542' },
-    { short: 'THU', color: '#2f3542' },
-    { short: 'FRI', color: '#2f3542' },
-    { short: 'SAT', color: '#1e90ff' }
+    { short: 'SUN', full: 'Sunday', color: '#ff4757' },
+    { short: 'MON', full: 'Monday', color: '#2f3542' },
+    { short: 'TUE', full: 'Tuesday', color: '#2f3542' },
+    { short: 'WED', full: 'Wednesday', color: '#2f3542' },
+    { short: 'THU', full: 'Thursday', color: '#2f3542' },
+    { short: 'FRI', full: 'Friday', color: '#2f3542' },
+    { short: 'SAT', full: 'Saturday', color: '#1e90ff' }
 ];
 
 function startDayIntro(dayIndex) {
@@ -862,22 +1476,11 @@ function drawBuilderCharacter(ctx, x, y, scale = 1, state = 'normal', angle = 0)
     ctx.rotate(angle);
     ctx.scale(scale, scale);
 
-    if (state === 'goomba') {
-        ctx.fillStyle = '#881400';
-        ctx.beginPath(); ctx.arc(0, -10, 28, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#f8d8b0';
-        ctx.fillRect(-16, -10, 32, 20);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(-10, -6, 6, 10); ctx.fillRect(4, -6, 6, 10);
-        ctx.fillRect(-18, 10, 14, 10); ctx.fillRect(4, 10, 14, 10);
-        ctx.restore();
-        return;
-    }
     if (state === 'squashed') ctx.scale(1.4, 0.35);
 
     if (hasSprite('builder')) {
         const img = sprites.builder;
-        const targetH = 120;
+        const targetH = 125;
         const ratio = img.naturalWidth / img.naturalHeight;
         const targetW = targetH * ratio;
         ctx.drawImage(img, -targetW / 2, -targetH + 35, targetW, targetH);
@@ -902,18 +1505,57 @@ function drawBuilderCharacter(ctx, x, y, scale = 1, state = 'normal', angle = 0)
     ctx.restore();
 }
 
-function drawCalendarIcon(ctx, dayIdx, isFlySwatted) {
+function drawPixelGoomba(ctx, x, y, step = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#a83800';
+    ctx.beginPath();
+    ctx.moveTo(-22, 0); ctx.quadraticCurveTo(-24, -28, 0, -28); ctx.quadraticCurveTo(24, -28, 22, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-11, -16, 7, 10); ctx.fillRect(4, -16, 7, 10);
+    ctx.fillStyle = '#000'; ctx.fillRect(-8, -14, 3, 7); ctx.fillRect(5, -14, 3, 7);
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-14, -19); ctx.lineTo(-3, -15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, -19); ctx.lineTo(3, -15); ctx.stroke();
+    ctx.fillStyle = '#f8d8b0'; ctx.fillRect(-11, 0, 22, 12); ctx.strokeRect(-11, 0, 22, 12);
+    let off = Math.sin(step) * 3;
+    ctx.fillStyle = '#2f3542';
+    ctx.fillRect(-16, 10 + off, 13, 8); ctx.fillRect(3, 10 - off, 13, 8);
+    ctx.restore();
+}
+
+function drawPixelMagikoopa(ctx, x, y, casting = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#1e90ff';
+    ctx.beginPath(); ctx.moveTo(0, -35); ctx.lineTo(-24, 22); ctx.lineTo(24, 22); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-3, -15, 6, 37);
+    ctx.fillStyle = '#feca57'; ctx.beginPath(); ctx.arc(-4, -22, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-10, -24, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#000'; ctx.fillRect(-12, -25, 3, 3);
+    ctx.fillStyle = '#1e90ff';
+    ctx.beginPath(); ctx.moveTo(-20, -32); ctx.lineTo(14, -32); ctx.lineTo(4, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#e58e26'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-18, 5); ctx.lineTo(-34, -18); ctx.stroke();
+    ctx.fillStyle = casting ? '#ff4757' : '#ffd32a';
+    ctx.beginPath(); ctx.arc(-36, -21, casting ? 8 : 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+}
+
+function drawCalendarBadge(ctx, dayIdx, isFlySwatted) {
     const info = dayNames[dayIdx];
-    const x = 35, y = 30, w = 115, h = 110;
-    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 6, y + 6, w, h);
-    ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#2f3542'; ctx.lineWidth = 4; ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#ff4757'; ctx.fillRect(x, y, w, 28); ctx.strokeRect(x, y, w, 28);
-    ctx.fillStyle = '#2f3542'; ctx.fillRect(x + 22, y - 6, 8, 14); ctx.fillRect(x + w - 30, y - 6, 8, 14);
-    ctx.fillStyle = info.color; ctx.font = '900 32px sans-serif'; ctx.textAlign = 'center';
-    let label = (dayIdx === 5 && !isFlySwatted) ? 'FLY' : info.short;
-    ctx.fillText(label, x + w / 2, y + 76);
-    ctx.textAlign = 'left';
+    // Компактный значок дня недели в левом верхнем углу (как на 8-м фото)
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(18, 16, 26, 24);
+    ctx.strokeStyle = '#e58e26'; ctx.lineWidth = 2; ctx.strokeRect(18, 16, 26, 24);
+    ctx.fillStyle = '#ff4757'; ctx.fillRect(18, 16, 26, 7);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 18px sans-serif';
+    let label = (dayIdx === 5 && !isFlySwatted) ? 'Flyday' : info.full;
+    ctx.fillText(label, 52, 34);
 }
 function updateAndDrawIntro() {
     if (!introActive) return;
@@ -923,13 +1565,13 @@ function updateAndDrawIntro() {
     ictx.fillStyle = '#ffdd00';
     ictx.fillRect(0, 0, 800, 500);
 
-    ictx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ictx.fillStyle = 'rgba(255, 255, 255, 0.2)';
     for (let i = -200; i < 1000; i += 80) {
-        ictx.fillRect(i + (introTimer * 0.5) % 80, 0, 30, 500);
+        ictx.fillRect(i + (introTimer * 0.4) % 80, 0, 32, 500);
     }
 
     const cx = 400;
-    const cy = 280;
+    const cy = 285;
     const t = introTimer;
 
     if (currentIntroDay === 1) {
@@ -938,94 +1580,154 @@ function updateAndDrawIntro() {
         let bx = hit ? cx + (t - 45) * 4 : cx;
         let by = hit ? cy - Math.sin((t - 45) * 0.15) * 80 + Math.pow(Math.max(0, t - 45), 1.7) : cy;
         let rot = hit ? (t - 45) * 0.25 : 0;
-        drawBuilderCharacter(ictx, bx, by, 1.3, hit ? 'hit' : 'normal', rot);
+
+        drawBuilderCharacter(ictx, bx, by, 1.25, hit ? 'hit' : 'normal', rot);
+
+        ictx.save();
+        ictx.translate(shellX, cy + 16);
         ictx.fillStyle = '#2ed573';
-        ictx.beginPath(); ictx.arc(shellX, cy + 15, 22, Math.PI, 0); ictx.fill();
-        ictx.fillStyle = '#fff'; ictx.fillRect(shellX - 24, cy + 12, 48, 8);
+        ictx.beginPath(); ictx.arc(0, 0, 22, Math.PI, 0); ictx.fill();
+        ictx.strokeStyle = '#000'; ictx.lineWidth = 2.5; ictx.stroke();
+        ictx.fillStyle = '#fff';
+        ictx.fillRect(-24, -3, 48, 8);
+        ictx.strokeRect(-24, -3, 48, 8);
+        ictx.restore();
     } 
     else if (currentIntroDay === 2) {
         let transformed = t > 75;
         let bx = transformed ? cx - (t - 75) * 2.5 : cx;
-        drawBuilderCharacter(ictx, bx, cy, 1.3, transformed ? 'goomba' : 'normal');
-        if (t > 20 && t < 110) {
+
+        if (transformed) {
+            if (hasSprite('enemy')) ictx.drawImage(sprites.enemy, bx - 28, cy - 24, 56, 56);
+            else drawPixelGoomba(ictx, bx, cy + 12, t * 0.3);
+        } else {
+            drawBuilderCharacter(ictx, bx, cy, 1.25, 'normal');
+        }
+
+        if (t > 15 && t < 115) {
             let mx = 560;
-            ictx.fillStyle = '#1e90ff';
-            ictx.beginPath(); ictx.moveTo(mx, cy - 50); ictx.lineTo(mx - 25, cy + 25); ictx.lineTo(mx + 25, cy + 25); ictx.fill();
-            if (t > 45 && t < 80) {
-                ictx.strokeStyle = '#ff4757'; ictx.lineWidth = 6;
-                ictx.beginPath(); ictx.moveTo(mx - 20, cy - 10); ictx.lineTo(cx + 20, cy - 10); ictx.stroke();
+            let casting = t > 45 && t < 80;
+            drawPixelMagikoopa(ictx, mx, cy + 10, casting);
+
+            if (casting) {
+                let prog = (t - 45) / 35;
+                let spellX = mx - 36 - prog * (mx - 36 - cx);
+                let spellY = cy - 11;
+                ictx.strokeStyle = '#ff4757'; ictx.lineWidth = 3;
+                ictx.strokeRect(spellX - 10, spellY - 10, 20, 20);
+                ictx.strokeStyle = '#1e90ff';
+                ictx.beginPath(); ictx.arc(spellX + 15, spellY + 6, 10, 0, Math.PI * 2); ictx.stroke();
             }
         }
     }
     else if (currentIntroDay === 3) {
         let liftY = t > 40 ? cy + 35 - (t - 40) * 4.5 : cy + 35;
-        let by = liftY - 35;
-        drawBuilderCharacter(ictx, cx, by, 1.3, 'normal');
+        drawBuilderCharacter(ictx, cx, liftY - 35, 1.25, 'normal');
         ictx.fillStyle = '#e58e26'; ictx.fillRect(cx - 55, liftY, 110, 16);
-        ictx.strokeStyle = '#000'; ictx.strokeRect(cx - 55, liftY, 110, 16);
+        ictx.strokeStyle = '#000'; ictx.lineWidth = 2.5; ictx.strokeRect(cx - 55, liftY, 110, 16);
         let flap = Math.sin(t * 0.4) * 12;
         ictx.fillStyle = '#fff';
-        ictx.beginPath(); ictx.ellipse(cx - 65, liftY - 5 + flap, 18, 10, -0.3, 0, Math.PI * 2); ictx.fill();
-        ictx.beginPath(); ictx.ellipse(cx + 65, liftY - 5 + flap, 18, 10, 0.3, 0, Math.PI * 2); ictx.fill();
+        ictx.beginPath(); ictx.ellipse(cx - 65, liftY - 5 + flap, 18, 10, -0.3, 0, Math.PI * 2); ictx.fill(); ictx.stroke();
+        ictx.beginPath(); ictx.ellipse(cx + 65, liftY - 5 + flap, 18, 10, 0.3, 0, Math.PI * 2); ictx.fill(); ictx.stroke();
     }
     else if (currentIntroDay === 4) {
         let marchX = t < 50 ? 850 - t * 9 : cx - (t - 50) * 4.5;
         let carried = t >= 50;
         let bx = carried ? marchX : cx;
         let by = carried ? cy - 45 : cy;
-        drawBuilderCharacter(ictx, bx, by, 1.3, carried ? 'hit' : 'normal', carried ? -0.3 : 0);
+        drawBuilderCharacter(ictx, bx, by, 1.25, carried ? 'hit' : 'normal', carried ? -0.3 : 0);
+
         for (let i = -1; i <= 1; i++) {
-            let gx = marchX + i * 45;
-            let gy = cy + 15 + Math.abs(Math.sin(t * 0.3 + i)) * -6;
-            ictx.fillStyle = '#881400'; ictx.beginPath(); ictx.arc(gx, gy, 20, Math.PI, 0); ictx.fill();
-            ictx.fillStyle = '#f8d8b0'; ictx.fillRect(gx - 12, gy, 24, 14);
+            let gx = marchX + i * 48;
+            if (hasSprite('enemy')) ictx.drawImage(sprites.enemy, gx - 22, cy - 10, 44, 44);
+            else drawPixelGoomba(ictx, gx, cy + 16, t * 0.3 + i);
         }
     }
     else if (currentIntroDay === 5) {
         let swatted = t > 75;
         let flyY = swatted ? cy - 40 + Math.pow(t - 75, 2) * 0.8 : cy - 40 - Math.sin(Math.min(t, 75) * 0.04) * 50;
-        drawBuilderCharacter(ictx, cx, flyY + 45, 1.3, swatted ? 'hit' : 'normal', swatted ? 0.5 : 0);
-        ictx.fillStyle = '#2f3542'; ictx.beginPath(); ictx.ellipse(cx, flyY - 25, 28, 18, 0, 0, Math.PI * 2); ictx.fill();
-        ictx.fillStyle = 'rgba(255,255,255,0.8)';
-        ictx.beginPath(); ictx.ellipse(cx - 20, flyY - 40, 22, 10, -0.4, 0, Math.PI * 2); ictx.fill();
-        ictx.beginPath(); ictx.ellipse(cx + 20, flyY - 40, 22, 10, 0.4, 0, Math.PI * 2); ictx.fill();
+        drawBuilderCharacter(ictx, cx, flyY + 45, 1.25, swatted ? 'hit' : 'normal', swatted ? 0.5 : 0);
+
+        ictx.fillStyle = '#2f3542';
+        ictx.beginPath(); ictx.ellipse(cx, flyY - 25, 26, 18, 0, 0, Math.PI * 2); ictx.fill();
+        ictx.fillStyle = '#ff4757';
+        ictx.beginPath(); ictx.arc(cx - 10, flyY - 28, 6, 0, Math.PI * 2); ictx.fill();
+        ictx.beginPath(); ictx.arc(cx + 10, flyY - 28, 6, 0, Math.PI * 2); ictx.fill();
+        ictx.fillStyle = 'rgba(255,255,255,0.85)';
+        ictx.beginPath(); ictx.ellipse(cx - 22, flyY - 40, 22, 9, -0.4, 0, Math.PI * 2); ictx.fill();
+        ictx.beginPath(); ictx.ellipse(cx + 22, flyY - 40, 22, 9, 0.4, 0, Math.PI * 2); ictx.fill();
+
         if (t > 68 && t < 95) {
-            ictx.fillStyle = '#ff4757'; ictx.fillRect(cx - 45, flyY - 70, 90, 75);
-            ictx.fillStyle = '#2f3542'; ictx.fillRect(cx - 6, flyY - 220, 12, 150);
+            ictx.fillStyle = '#ff6b81'; ictx.fillRect(cx - 42, flyY - 68, 84, 72);
+            ictx.strokeStyle = '#2f3542'; ictx.lineWidth = 3; ictx.strokeRect(cx - 42, flyY - 68, 84, 72);
+            ictx.fillStyle = '#2f3542'; ictx.fillRect(cx - 5, flyY - 220, 10, 152);
         }
     }
     else if (currentIntroDay === 6) {
         let thwompY = t < 45 ? -100 : Math.min(cy - 10, -100 + Math.pow(t - 45, 2) * 1.4);
         let squashed = thwompY >= cy - 15;
-        drawBuilderCharacter(ictx, cx, cy + (squashed ? 22 : 0), 1.3, squashed ? 'squashed' : 'normal');
-        ictx.fillStyle = '#57606f'; ictx.fillRect(cx - 55, thwompY - 85, 110, 110);
-        ictx.strokeStyle = '#2f3542'; ictx.lineWidth = 4; ictx.strokeRect(cx - 55, thwompY - 85, 110, 110);
-        ictx.fillStyle = '#ff4757'; ictx.fillRect(cx - 32, thwompY - 45, 20, 14); ictx.fillRect(cx + 12, thwompY - 45, 20, 14);
+        drawBuilderCharacter(ictx, cx, cy + (squashed ? 22 : 0), 1.25, squashed ? 'squashed' : 'normal');
+
+        ictx.save();
+        ictx.translate(cx, thwompY - 30);
+        ictx.fillStyle = '#57606f'; ictx.fillRect(-50, -55, 100, 110);
+        ictx.strokeStyle = '#2f3542'; ictx.lineWidth = 4; ictx.strokeRect(-50, -55, 100, 110);
+        ictx.fillStyle = '#ff4757'; ictx.fillRect(-30, -18, 18, 12); ictx.fillRect(12, -18, 18, 12);
+        ictx.fillStyle = '#fff'; ictx.fillRect(-24, 15, 48, 14);
+        ictx.restore();
     }
     else {
         let jumpY = cy - Math.abs(Math.sin(t * 0.12)) * 45;
-        drawBuilderCharacter(ictx, cx, jumpY + 20, 1.3, 'normal');
-        ictx.fillStyle = '#ff4757'; ictx.font = '900 44px sans-serif'; ictx.textAlign = 'center';
+        drawBuilderCharacter(ictx, cx, jumpY + 20, 1.25, 'normal');
+        ictx.fillStyle = '#ff4757'; ictx.font = '900 40px sans-serif'; ictx.textAlign = 'center';
         ictx.strokeStyle = '#fff'; ictx.lineWidth = 6;
-        ictx.strokeText("HAPPY SUNDAY! LET'S MAKE!", cx, 120);
-        ictx.fillText("HAPPY SUNDAY! LET'S MAKE!", cx, 120);
+        ictx.strokeText("HAPPY SUNDAY! LET'S MAKE!", cx, 115);
+        ictx.fillText("HAPPY SUNDAY! LET'S MAKE!", cx, 115);
         ictx.textAlign = 'left';
     }
 
-    drawCalendarIcon(ictx, currentIntroDay, currentIntroDay === 5 && t > 75);
+    drawCalendarBadge(ictx, currentIntroDay, currentIntroDay === 5 && t > 75);
 
-    if (t > 115) {
-        let alpha = Math.min(1, (t - 115) / 20);
-        ictx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+    // Финальный логотип в стиле 8-го фото (чёрный текст на жёлтом фоне)
+    if (t > 110) {
+        ictx.fillStyle = '#ffdd00';
         ictx.fillRect(0, 0, 800, 500);
-        ictx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        ictx.font = '900 46px sans-serif';
-        ictx.textAlign = 'center';
-        ictx.fillText('SUPER WEB MAKER', 400, 260);
-        ictx.textAlign = 'left';
+        drawCalendarBadge(ictx, currentIntroDay, currentIntroDay === 5);
+
+        ictx.fillStyle = '#000';
+        ictx.font = '900 28px "Courier New", monospace';
+        ictx.fillText('SUPER', 220, 225);
+        ictx.font = '900 54px "Courier New", monospace';
+        ictx.fillText('WEB MAKER', 220, 275);
     }
 
-    if (t >= 155) finishIntro();
+    if (t >= 150) finishIntro();
+}
+
+// =========================================================
+// НАВИГАЦИЯ, HUD И ПАСХАЛКИ ГЛАВНОГО ЭКРАНА
+// =========================================================
+let titleTimer = 500;
+let totalCoins = 0;
+let totalScore = 0;
+
+setInterval(() => {
+    if (document.getElementById('title-screen').classList.contains('active')) {
+        titleTimer = titleTimer > 0 ? titleTimer - 1 : 500;
+        document.getElementById('hud-time').textContent = String(titleTimer).padStart(3, '0');
+    }
+}, 1000);
+
+function updateTitleHUD() {
+    document.getElementById('hud-coins').textContent = '🪙 ×' + String(totalCoins).padStart(2, '0');
+    document.getElementById('hud-score').textContent = String(totalScore).padStart(8, '0');
+}
+
+function playEasterEgg() {
+    sfx.coin();
+    totalCoins++;
+    totalScore += 100;
+    updateTitleHUD();
 }
 
 function switchScreen(screenId) {
@@ -1034,6 +1736,7 @@ function switchScreen(screenId) {
 }
 
 function showPlaySubmenu() {
+    sfx.bump();
     document.getElementById('clapper-menu').style.display = 'none';
     document.getElementById('play-submenu').classList.add('active');
     document.getElementById('title-back-btn').style.display = 'flex';
@@ -1046,14 +1749,10 @@ function hidePlaySubmenu() {
 }
 
 function openEditor() {
+    sfx.bump();
+    isChallengeMode = false;
     switchScreen('workspace-screen');
     if (isPlaying) toggleMode();
-}
-
-function startChallenge() {
-    initDefaultLevel();
-    switchScreen('workspace-screen');
-    if (!isPlaying) toggleMode();
 }
 
 function goToMenu() {
@@ -1063,8 +1762,38 @@ function goToMenu() {
     switchScreen('title-screen');
 }
 
+function togglePauseMenu(show) {
+    document.getElementById('pause-overlay').classList.toggle('active', show);
+}
+
+// =========================================================
+// РЕЖИМ 10 MARIO CHALLENGE
+// =========================================================
+let isChallengeMode = false;
+let challengeLives = 10;
+let challengeStage = 0;
+const challengePresets = ['classic', 'spikes', 'tower', 'classic', 'spikes', 'tower', 'classic', 'tower'];
+
+function launchChallengeLevel() {
+    sfx.powerup();
+    isChallengeMode = true;
+    loadPreset(challengePresets[challengeStage % challengePresets.length]);
+    switchScreen('workspace-screen');
+    if (!isPlaying) toggleMode();
+}
+
+function updateChallengeMapUI() {
+    document.getElementById('chal-lives').textContent = challengeLives;
+    document.getElementById('chal-stage').textContent = challengeStage;
+    const dots = document.querySelectorAll('#challenge-nodes .map-dot');
+    dots.forEach((d, i) => d.classList.toggle('current', i === challengeStage));
+}
+
+// =========================================================
+// COURSEBOT / СПИСОК УРОВНЕЙ
+// =========================================================
 let savedCourses = [
-    { name: "World 1-1 Classic", style: "SMB", stars: 12, plays: 45, preset: "classic" },
+    { name: "World 1-1 Classic", style: "SMB1", stars: 12, plays: 45, preset: "classic" },
     { name: "Spike Canyon", style: "SMW", stars: 8, plays: 24, preset: "spikes" },
     { name: "Goomba Tower", style: "SMB3", stars: 19, plays: 60, preset: "tower" }
 ];
@@ -1103,6 +1832,7 @@ function renderCoursesList() {
 }
 
 function playSavedCourse(idx) {
+    isChallengeMode = false;
     const c = savedCourses[idx];
     if (c.code) {
         try { grid = JSON.parse(atob(c.code)); } catch(e) { initDefaultLevel(); }
@@ -1120,7 +1850,7 @@ function importCourseToList() {
         const parsed = JSON.parse(atob(code));
         if (Array.isArray(parsed) && parsed.length === ROWS) {
             const title = prompt('Придумайте название уровня:', 'Custom Course #' + (savedCourses.length + 1)) || 'Custom Course';
-            savedCourses.unshift({ name: title, style: "CUSTOM", stars: 1, plays: 1, code: code });
+            savedCourses.unshift({ name: title, style: currentGameStyle, stars: 1, plays: 1, code: code });
             renderCoursesList();
         } else alert('Неверный формат кода!');
     } catch (e) {
@@ -1128,6 +1858,9 @@ function importCourseToList() {
     }
 }
 
+// =========================================================
+// ИГРОВОЙ ДВИЖОК, СТИЛИ, ТЕМЫ И РЕДАКТОР WII U
+// =========================================================
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -1142,6 +1875,24 @@ let cameraX = 0;
 let isMouseDown = false;
 let mouseButton = 0;
 
+let currentGameStyle = 'SMB1';
+let currentLevelTheme = 'overworld';
+
+const themeColors = {
+    overworld:   { bg: '#5c94fc', groundTop: '#00a800', groundBody: '#c84c0c', brick: '#b83800' },
+    underground: { bg: '#0c0c1e', groundTop: '#00a8a8', groundBody: '#00587a', brick: '#1b4f72' },
+    castle:      { bg: '#1a0505', groundTop: '#95a5a6', groundBody: '#57606f', brick: '#636e72' },
+    sky:         { bg: '#74b9ff', groundTop: '#ffeaa7', groundBody: '#fab1a0', brick: '#e17055' }
+};
+
+function changeStyleOrTheme() {
+    currentGameStyle = document.getElementById('gameStyleSelect').value;
+    currentLevelTheme = document.getElementById('levelThemeSelect').value;
+    sfx.bump();
+}
+
+// Сетка: 0-пусто, 1-земля, 2-кирпич, 3-вопрос(монета), 4-вопрос(гриб), 5-враг, 6-шипы, 7-финиш, 8-старт, 9-пустой блок,
+// 10-твёрдый блок, 11-труба, 12-монетка, 13-батут
 let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 let startPos = { x: 2 * TILE, y: 11 * TILE };
 
@@ -1149,25 +1900,29 @@ function initDefaultLevel() { loadPreset('classic'); }
 
 function loadPreset(type) {
     grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-    for (let c = 0; c < 35; c++) {
+    for (let c = 0; c < 36; c++) {
         grid[13][c] = 1;
         grid[14][c] = 1;
     }
     grid[12][2] = 8;
-    grid[12][32] = 7;
+    grid[12][33] = 7;
 
     if (type === 'classic') {
         grid[10][8] = 3; grid[10][9] = 4; grid[10][10] = 2;
-        grid[12][15] = 5; grid[12][22] = 5;
+        grid[9][12] = 12; grid[9][13] = 12;
+        grid[12][16] = 11; grid[11][16] = 11;
+        grid[12][20] = 5; grid[12][25] = 5;
     } else if (type === 'spikes') {
         grid[13][10] = 0; grid[14][10] = 0;
         grid[12][14] = 6; grid[12][15] = 6;
-        grid[10][14] = 2; grid[10][15] = 4;
+        grid[12][12] = 13; // Батут перед шипами!
+        grid[10][15] = 4;
         grid[12][24] = 6;
     } else if (type === 'tower') {
-        for (let r = 8; r <= 12; r++) grid[r][14] = 2;
+        for (let r = 8; r <= 12; r++) grid[r][14] = 10;
+        grid[12][11] = 13;
         grid[7][14] = 4;
-        grid[12][18] = 5; grid[12][20] = 5;
+        grid[12][18] = 5; grid[12][21] = 5;
     }
 }
 initDefaultLevel();
@@ -1181,30 +1936,61 @@ let keys = {};
 window.addEventListener('keydown', e => keys[e.code] = true);
 window.addEventListener('keyup', e => keys[e.code] = false);
 
+// Сенсорные кнопки для телефона
+function bindTouch(id, code) {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
+    el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
+}
+bindTouch('btnLeft', 'ArrowLeft');
+bindTouch('btnRight', 'ArrowRight');
+bindTouch('btnJump', 'Space');
+
+// Управление камерой через ползунок S --- G
+function onSliderMove(val) {
+    if (!isPlaying) cameraX = Number(val);
+}
+
+// Клики и касания по сетке редактора
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('mousedown', e => {
     isMouseDown = true;
     mouseButton = e.button;
-    handleEditorClick(e);
+    handleEditorPointer(e.clientX, e.clientY);
 });
 window.addEventListener('mouseup', () => isMouseDown = false);
 canvas.addEventListener('mousemove', e => {
-    if (isMouseDown && !isPlaying) handleEditorClick(e);
+    if (isMouseDown && !isPlaying) handleEditorPointer(e.clientX, e.clientY);
 });
 
-function handleEditorClick(e) {
+canvas.addEventListener('touchstart', e => {
+    if (!isPlaying && e.touches.length === 1) {
+        isMouseDown = true;
+        mouseButton = 0;
+        handleEditorPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+});
+canvas.addEventListener('touchmove', e => {
+    if (isMouseDown && !isPlaying && e.touches.length === 1) {
+        e.preventDefault();
+        handleEditorPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+}, { passive: false });
+canvas.addEventListener('touchend', () => isMouseDown = false);
+
+function handleEditorPointer(clientX, clientY) {
     if (isPlaying) return;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX + cameraX;
-    const y = (e.clientY - rect.top) * scaleY;
+    const x = (clientX - rect.left) * scaleX + cameraX;
+    const y = (clientY - rect.top) * scaleY;
     const c = Math.floor(x / TILE);
     const r = Math.floor(y / TILE);
 
     if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
         if (mouseButton === 2 || currentTool === 0) {
-            grid[r][c] = 0;
+            if (grid[r][c] !== 0) { grid[r][c] = 0; sfx.bump(); }
         } else {
             if (currentTool === 8) {
                 for(let rr=0; rr<ROWS; rr++)
@@ -1212,28 +1998,44 @@ function handleEditorClick(e) {
                         if(grid[rr][cc] === 8) grid[rr][cc] = 0;
                 startPos = { x: c * TILE, y: r * TILE };
             }
-            grid[r][c] = currentTool;
+            if (grid[r][c] !== currentTool) {
+                grid[r][c] = currentTool;
+                playTone(520, 'sine', 0.05);
+            }
         }
     }
 }
 
 function selectTool(toolId, btn) {
     currentTool = toolId;
-    document.querySelectorAll('.tool').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    playTone(660, 'sine', 0.05);
 }
 
 function toggleMode() {
     isPlaying = !isPlaying;
-    const btn = document.getElementById('playBtn');
+    const label = document.getElementById('editorPlayLabel');
+    const topBar = document.getElementById('wiiu-top-bar');
+    const sliderBox = document.getElementById('sliderBox');
+    const rocketBtn = document.getElementById('rocketBtn');
+    const mobileCtrl = document.getElementById('mobile-controls');
+
     if (isPlaying) {
-        btn.textContent = '⏹ СТОП';
-        btn.classList.add('playing');
+        label.textContent = '⏹ Stop';
+        topBar.style.display = 'none';
+        sliderBox.style.display = 'none';
+        rocketBtn.style.display = 'none';
+        mobileCtrl.style.display = 'flex';
         startGame();
     } else {
-        btn.textContent = '▶ ИГРАТЬ';
-        btn.classList.remove('playing');
+        label.textContent = '▶ Play';
+        topBar.style.display = 'flex';
+        sliderBox.style.display = 'flex';
+        rocketBtn.style.display = 'block';
+        mobileCtrl.style.display = 'none';
         cameraX = 0;
+        document.getElementById('cameraSlider').value = 0;
     }
 }
 
@@ -1267,7 +2069,26 @@ function startGame() {
 }
 
 function isSolid(tile) {
-    return tile === 1 || tile === 2 || tile === 3 || tile === 4 || tile === 9;
+    return tile === 1 || tile === 2 || tile === 3 || tile === 4 || tile === 9 || tile === 10 || tile === 11;
+}
+
+function handleLevelWin() {
+    sfx.win();
+    totalScore += score;
+    if (isChallengeMode) {
+        challengeStage++;
+        toggleMode();
+        if (challengeStage >= 8) {
+            alert('ПОБЕДА! Вы прошли все 8 уровней 10 Mario Challenge!');
+            challengeStage = 0;
+            challengeLives = 10;
+        }
+        updateChallengeMapUI();
+        switchScreen('challenge-screen');
+    } else {
+        alert('Уровень пройден! Очки: ' + score);
+        toggleMode();
+    }
 }
 
 function checkTileCollision(ent) {
@@ -1281,13 +2102,9 @@ function checkTileCollision(ent) {
         for (let c = left; c <= right; c++) {
             if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
                 let t = window.playGrid[r][c];
+                if (ent === player && t === 12) { window.playGrid[r][c] = 0; sfx.coin(); score += 100; totalCoins++; continue; }
                 if (ent === player && t === 6) { killPlayer(); return; }
-                if (ent === player && t === 7) {
-                    totalScore += score;
-                    alert('Уровень пройден! Очки: ' + score);
-                    toggleMode();
-                    return;
-                }
+                if (ent === player && t === 7) { handleLevelWin(); return; }
                 if (isSolid(t)) {
                     if (ent.vx > 0) ent.x = c * TILE - ent.w;
                     if (ent.vx < 0) ent.x = (c + 1) * TILE;
@@ -1309,13 +2126,14 @@ function checkTileCollision(ent) {
         for (let c = left; c <= right; c++) {
             if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
                 let t = window.playGrid[r][c];
-                if (ent === player && t === 6) { killPlayer(); return; }
-                if (ent === player && t === 7) {
-                    totalScore += score;
-                    alert('Уровень пройден! Очки: ' + score);
-                    toggleMode();
-                    return;
+                if (ent === player && t === 12) { window.playGrid[r][c] = 0; sfx.coin(); score += 100; totalCoins++; continue; }
+                if (ent === player && t === 13 && ent.vy > 0) {
+                    ent.vy = -17.5; // Высокий прыжок на батуте!
+                    sfx.spring();
+                    continue;
                 }
+                if (ent === player && t === 6) { killPlayer(); return; }
+                if (ent === player && t === 7) { handleLevelWin(); return; }
                 if (isSolid(t)) {
                     if (ent.vy > 0) {
                         ent.y = r * TILE - ent.h;
@@ -1335,14 +2153,19 @@ function checkTileCollision(ent) {
 function hitBlock(r, c, t) {
     if (t === 2 && player.big) {
         window.playGrid[r][c] = 0;
+        sfx.bump();
         score += 50;
     } else if (t === 3) {
         window.playGrid[r][c] = 9;
+        sfx.coin();
         score += 100;
         totalCoins++;
     } else if (t === 4) {
         window.playGrid[r][c] = 9;
+        sfx.powerup();
         items.push({ x: c * TILE, y: (r - 1) * TILE, w: TILE, h: TILE, vx: 1.5, vy: 0 });
+    } else {
+        sfx.bump();
     }
 }
 
@@ -1352,7 +2175,22 @@ function killPlayer() {
         player.big = false;
         player.h = 30;
         player.invuln = 60;
+        sfx.bump();
     } else {
+        sfx.stomp();
+        if (isChallengeMode) {
+            challengeLives--;
+            if (challengeLives <= 0) {
+                alert('Game Over! Закончились жизни в 10 Mario Challenge.');
+                challengeLives = 10;
+                challengeStage = 0;
+                toggleMode();
+                updateChallengeMapUI();
+                switchScreen('challenge-screen');
+                return;
+            }
+            updateChallengeMapUI();
+        }
         startGame();
     }
 }
@@ -1364,8 +2202,14 @@ function update() {
     }
 
     if (!isPlaying) {
-        if (keys['ArrowRight'] || keys['KeyD']) cameraX = Math.min(cameraX + 10, COLS * TILE - canvas.width);
-        if (keys['ArrowLeft'] || keys['KeyA']) cameraX = Math.max(cameraX - 10, 0);
+        if (keys['ArrowRight'] || keys['KeyD']) {
+            cameraX = Math.min(cameraX + 10, COLS * TILE - canvas.width);
+            document.getElementById('cameraSlider').value = cameraX;
+        }
+        if (keys['ArrowLeft'] || keys['KeyA']) {
+            cameraX = Math.max(cameraX - 10, 0);
+            document.getElementById('cameraSlider').value = cameraX;
+        }
         return;
     }
 
@@ -1384,12 +2228,13 @@ function update() {
     if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && player.grounded) {
         player.vy = -11.5;
         player.grounded = false;
+        sfx.jump();
     }
 
     player.vy += 0.55;
     checkTileCollision(player);
 
-    if (player.y > canvas.height) startGame();
+    if (player.y > canvas.height) killPlayer();
 
     cameraX = Math.max(0, Math.min(player.x - canvas.width / 3, COLS * TILE - canvas.width));
 
@@ -1402,6 +2247,7 @@ function update() {
             if (player.vy > 0 && player.y + player.h - player.vy <= en.y + 12) {
                 en.alive = false;
                 player.vy = -8;
+                sfx.stomp();
                 score += 200;
             } else {
                 killPlayer();
@@ -1414,6 +2260,7 @@ function update() {
         checkTileCollision(it);
         if (rectIntersect(player, it)) {
             items.splice(idx, 1);
+            sfx.powerup();
             if (!player.big) {
                 player.big = true;
                 player.y -= 16;
@@ -1429,24 +2276,48 @@ function rectIntersect(a, b) {
 }
 
 function drawTile(type, x, y) {
+    const pal = themeColors[currentLevelTheme] || themeColors.overworld;
+
     if (type === 1) {
-        if (hasSprite('ground')) return ctx.drawImage(sprites.ground, x, y, TILE, TILE);
-        ctx.fillStyle = '#c84c0c'; ctx.fillRect(x, y, TILE, TILE);
-        ctx.fillStyle = '#00a800'; ctx.fillRect(x, y, TILE, 6);
+        if (hasSprite('ground') && currentLevelTheme === 'overworld') return ctx.drawImage(sprites.ground, x, y, TILE, TILE);
+        ctx.fillStyle = pal.groundBody; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = pal.groundTop; ctx.fillRect(x, y, TILE, 6);
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.strokeRect(x, y, TILE, TILE);
     } else if (type === 2) {
-        if (hasSprite('brick')) return ctx.drawImage(sprites.brick, x, y, TILE, TILE);
-        ctx.fillStyle = '#b83800'; ctx.fillRect(x, y, TILE, TILE);
+        if (hasSprite('brick') && currentLevelTheme === 'overworld') return ctx.drawImage(sprites.brick, x, y, TILE, TILE);
+        ctx.fillStyle = pal.brick; ctx.fillRect(x, y, TILE, TILE);
         ctx.strokeStyle = '#000'; ctx.strokeRect(x, y, TILE, TILE);
     } else if (type === 3 || type === 4) {
         if (hasSprite('question')) return ctx.drawImage(sprites.question, x, y, TILE, TILE);
         ctx.fillStyle = '#fca044'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#000'; ctx.strokeRect(x, y, TILE, TILE);
         ctx.fillStyle = '#000'; ctx.font = 'bold 20px monospace'; ctx.fillText('?', x + 10, y + 23);
     } else if (type === 9) {
         if (hasSprite('empty_block')) return ctx.drawImage(sprites.empty_block, x, y, TILE, TILE);
         ctx.fillStyle = '#7c7c7c'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#000'; ctx.strokeRect(x, y, TILE, TILE);
+    } else if (type === 10) {
+        // Твёрдый блок
+        ctx.fillStyle = '#95a5a6'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#2f3542'; ctx.lineWidth = 2; ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
+    } else if (type === 11) {
+        // Зелёная труба
+        ctx.fillStyle = '#009432'; ctx.fillRect(x + 2, y, TILE - 4, TILE);
+        ctx.fillStyle = '#a3cb38'; ctx.fillRect(x + 6, y, 6, TILE);
+        ctx.strokeStyle = '#000'; ctx.strokeRect(x + 2, y, TILE - 4, TILE);
+    } else if (type === 12) {
+        // Монетка
+        ctx.fillStyle = '#ffd32a';
+        ctx.beginPath(); ctx.ellipse(x + TILE/2, y + TILE/2, 8, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e58e26'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (type === 13) {
+        // Батут (пружина)
+        ctx.fillStyle = '#ff4757'; ctx.fillRect(x + 4, y + 10, TILE - 8, 8);
+        ctx.fillStyle = '#dfe4ea'; ctx.fillRect(x + 8, y + 18, TILE - 16, 10);
+        ctx.fillStyle = '#ff4757'; ctx.fillRect(x + 4, y + 26, TILE - 8, 6);
     } else if (type === 5 && !isPlaying) {
         if (hasSprite('enemy')) return ctx.drawImage(sprites.enemy, x, y, TILE, TILE);
-        ctx.fillStyle = '#881400'; ctx.fillRect(x + 4, y + 4, 24, 24);
+        drawPixelGoomba(ctx, x + 16, y + 22, 0);
     } else if (type === 6) {
         if (hasSprite('spike')) return ctx.drawImage(sprites.spike, x, y, TILE, TILE);
         ctx.fillStyle = '#ddd';
@@ -1468,13 +2339,17 @@ function drawTile(type, x, y) {
 
 function draw() {
     if (introActive) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const pal = themeColors[currentLevelTheme] || themeColors.overworld;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     ctx.imageSmoothingEnabled = false;
     ctx.save();
     ctx.translate(-cameraX, 0);
 
     if (!isPlaying) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 1;
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
                 ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
@@ -1493,7 +2368,7 @@ function draw() {
         enemies.forEach(en => {
             if (!en.alive) return;
             if (hasSprite('enemy')) ctx.drawImage(sprites.enemy, en.x, en.y, en.w, en.h);
-            else { ctx.fillStyle = '#881400'; ctx.fillRect(en.x, en.y, en.w, en.h); }
+            else drawPixelGoomba(ctx, en.x + 16, en.y + 22, Date.now() * 0.01);
         });
 
         items.forEach(it => {
@@ -1526,8 +2401,8 @@ function draw() {
 
     if (isPlaying) {
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('Очки: ' + score, 15, 28);
+        ctx.font = 'bold 16px "Courier New", monospace';
+        ctx.fillText(`STYLE: ${currentGameStyle} | SCORE: ${score}`, 14, 24);
     }
 }
 
@@ -1560,7 +2435,8 @@ function importLevel() {
 }
 
 function clearLevel() {
-    if (confirm('Точно очистить весь уровень?')) {
+    if (confirm('Запустить ракету и очистить весь уровень?')) {
+        sfx.stomp();
         grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
         if (isPlaying) toggleMode();
     }
