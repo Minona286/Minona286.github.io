@@ -950,16 +950,13 @@
       console.warn('Перехват недоступен для внешнего домена:', e);
     }
   }
-   // --- ANDROID MARKET ---
+  // --- ANDROID MARKET ---
   const MARKET_APPS = [
-    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: 'https://minona286.github.io/tom/', defaultInstalled: true },
-    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: 'https://minona286.github.io/tom2/', defaultInstalled: true },
-    { id: 'ben', title: 'Talking Ben', dev: 'Outfit7', icon: '../tom2/assets/promo/promo_ben.png', url: 'https://google.com', defaultInstalled: false },
-    { id: 'angela', title: 'Talking Angela', dev: 'Outfit7', icon: '../tom2/assets/promo/promo_angela_1.png', url: 'https://google.com', defaultInstalled: false },
-    { id: 'pierre', title: 'Talking Pierre', dev: 'Outfit7', icon: '../tom2/assets/promo/promo_pierre_1.png', url: 'https://google.com', defaultInstalled: false },
-    { id: 'larry', title: 'Talking Larry', dev: 'Outfit7', icon: '../tom2/assets/promo/promo_larry_1.png', url: 'https://google.com', defaultInstalled: false }
+    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: 'https://github.io', defaultInstalled: true },
+    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: 'https://github.io', defaultInstalled: true }
   ];
 
+  let marketFilter = 'all';
   let installedApps = JSON.parse(localStorage.getItem('classic_launcher_installed') || 'null');
   if (!installedApps) {
     installedApps = MARKET_APPS.filter(a => a.defaultInstalled).map(a => a.id);
@@ -980,23 +977,29 @@
       item.onclick = () => launchMarketApp(app);
       grid.appendChild(item);
     });
+  }
 
-    const marketItem = document.createElement('div');
-    marketItem.className = 'app-item';
-    marketItem.innerHTML = `
-      <div class="app-icon icon-market">
-        <img src="assets/market.png" alt="Market" style="width:100%;height:100%;border-radius:14px;object-fit:cover;" onerror="this.style.display='none';this.parentElement.textContent='🛍️';">
-      </div>
-      <span class="app-title">Android Market</span>
-    `;
-    marketItem.onclick = () => openSystemApp('market-window');
-    grid.appendChild(marketItem);
+  function setMarketTab(tab, el) {
+    marketFilter = tab;
+    document.querySelectorAll('.market-cat').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('market-section-title').textContent = tab === 'all' ? 'Featured' : 'Installed';
+    renderMarketList();
   }
 
   function renderMarketList() {
     const list = document.getElementById('market-list');
     list.innerHTML = '';
-    MARKET_APPS.forEach(app => {
+    const items = marketFilter === 'installed'
+      ? MARKET_APPS.filter(a => installedApps.includes(a.id))
+      : MARKET_APPS;
+
+    if (!items.length) {
+      list.innerHTML = '<div style="text-align:center;color:#777;padding:30px;font-size:13px;">Нет установленных игр</div>';
+      return;
+    }
+
+    items.forEach(app => {
       const isInst = installedApps.includes(app.id);
       const card = document.createElement('div');
       card.className = 'market-card';
@@ -1004,11 +1007,15 @@
         <img src="${app.icon}" alt="${app.title}">
         <div class="market-info">
           <div class="market-name">${app.title}</div>
-          <div class="market-dev">${app.dev} • Бесплатно</div>
+          <div class="market-dev">${app.dev}</div>
         </div>
-        <div>
-          <button class="market-btn ${isInst ? 'installed' : ''}">${isInst ? 'Открыть' : 'Установить'}</button>
-          ${isInst ? `<button class="market-btn del" title="Удалить">✕</button>` : ''}
+        <div class="market-right">
+          <div class="market-free">${isInst ? 'INSTALLED' : 'FREE'}</div>
+          <div class="market-stars">★★★★★</div>
+          <div>
+            <button class="market-btn ${isInst ? 'installed' : ''}">${isInst ? 'Open' : 'Install'}</button>
+            ${isInst ? `<button class="market-btn del" title="Удалить">✕</button>` : ''}
+          </div>
         </div>
       `;
       card.querySelector('.market-btn').onclick = () => {
@@ -1037,14 +1044,10 @@
   }
 
   function launchMarketApp(app) {
-    if (!app.url.includes('minona286.github.io')) {
-      window.open(app.url, '_blank');
-      return;
-    }
     openGame(app.url, app.title, app.icon);
   }
-
-  // --- НЕДАВНИЕ ПРИЛОЖЕНИЯ (кнопка квадрат) ---
+ 
+ // --- НЕДАВНИЕ ПРИЛОЖЕНИЯ (кнопка квадрат) ---
   let recentTasks = [];
   let activeGameUrl = '';
 
