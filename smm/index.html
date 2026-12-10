@@ -5,172 +5,482 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Super Web Maker</title>
     <style>
-    /* Поднимаем кнопки Make/Play поверх пола и лавы на любом экране */
+        * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+html, body {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100dvh;
+    background: #000;
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+}
+#screen-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+}
+.screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* 0. ИНТРО ДНЕЙ НЕДЕЛИ */
+#intro-screen { background: #ffdd00; z-index: 50; }
+#introCanvas { width: 100%; height: 100%; display: block; }
+.skip-intro-btn {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: rgba(47, 53, 66, 0.85);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 60;
+}
+
+/* 1. ГЛАВНОЕ МЕНЮ */
+#title-screen { background: #000; justify-content: space-between; }
+.retro-hud {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(14px, 2.5vw, 22px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    z-index: 10;
+    text-shadow: 2px 2px 0 #000;
+}
+.castle-ceiling {
+    height: 18px;
+    background-color: #7c7c7c;
+    background-image: linear-gradient(90deg, #000 2px, transparent 2px), linear-gradient(180deg, #bcbcbc 2px, #000 2px);
+    background-size: 28px 9px;
+    border-bottom: 2px solid #000;
+}
+.castle-scenery { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.brick-hill {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    width: 34%;
+    height: 48%;
+    background-color: #888;
+    background-image: linear-gradient(90deg, #111 2px, transparent 2px), linear-gradient(180deg, #ccc 2px, transparent 2px, transparent 10px, #111 10px);
+    background-size: 26px 13px;
+    clip-path: polygon(0 0, 62% 0, 62% 15%, 75% 15%, 75% 32%, 88% 32%, 88% 55%, 100% 55%, 100% 100%, 0 100%);
+}
+.castle-floor {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    height: 26px;
+    background-color: #888;
+    background-image: linear-gradient(90deg, #111 2px, transparent 2px), linear-gradient(180deg, #ccc 2px, transparent 2px, transparent 11px, #111 11px);
+    background-size: 26px 13px;
+    z-index: 2;
+}
+.castle-lava {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: repeating-radial-gradient(circle at 12px 0, #e84118 0, #e84118 10px, #c23616 11px, #fbc531 14px);
+    z-index: 3;
+}
+.warp-pipe {
+    position: absolute;
+    bottom: 40px;
+    right: 10%;
+    width: 56px;
+    height: 68px;
+    background: linear-gradient(90deg, #009432 0%, #a3cb38 25%, #009432 55%, #006266 100%);
+    border: 3px solid #000;
+    z-index: 2;
+}
+.warp-pipe::before {
+    content: '';
+    position: absolute;
+    top: -18px;
+    left: -6px;
+    width: 62px;
+    height: 18px;
+    background: linear-gradient(90deg, #009432 0%, #a3cb38 25%, #009432 55%, #006266 100%);
+    border: 3px solid #000;
+}
+.wood-sign {
+    position: absolute;
+    bottom: calc(48% + 40px);
+    left: 6%;
+    width: 12px;
+    height: 58px;
+    background: #cd6133;
+    border: 2px solid #000;
+}
+.wood-sign::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: -14px;
+    width: 46px;
+    height: 24px;
+    background: #e58e26;
+    border: 2px solid #000;
+    clip-path: polygon(0 20%, 70% 20%, 70% 0, 100% 50%, 70% 100%, 70% 80%, 0 80%);
+}
+#secret-mario-trigger {
+    position: absolute;
+    bottom: calc(48% + 40px);
+    left: 14%;
+    width: 32px;
+    height: 36px;
+    z-index: 25;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.mini-hero {
+    width: 4px;
+    height: 4px;
+    background: transparent;
+    margin-bottom: 28px;
+    margin-right: 12px;
+    box-shadow:
+        4px 0 #e84118, 8px 0 #e84118, 12px 0 #e84118, 16px 0 #e84118,
+        0 4px #e84118, 4px 4px #e84118, 8px 4px #e84118, 12px 4px #e84118, 16px 4px #e84118, 20px 4px #e84118,
+        4px 8px #6f4e37, 8px 8px #ffccaa, 12px 8px #000, 16px 8px #ffccaa,
+        0 12px #6f4e37, 4px 12px #ffccaa, 8px 12px #ffccaa, 12px 12px #000, 16px 12px #ffccaa, 20px 12px #ffccaa,
+        4px 16px #ffccaa, 8px 16px #ffccaa, 12px 16px #ffccaa, 16px 16px #ffccaa,
+        4px 20px #e84118, 8px 20px #0097e6, 12px 20px #e84118, 16px 20px #0097e6,
+        0 24px #ffccaa, 4px 24px #0097e6, 8px 24px #fbc531, 12px 24px #0097e6, 16px 24px #fbc531, 20px 24px #ffccaa,
+        4px 28px #0097e6, 8px 28px #0097e6, 12px 28px #0097e6, 16px 28px #0097e6,
+        0 32px #6f4e37, 4px 32px #6f4e37, 16px 32px #6f4e37, 20px 32px #6f4e37;
+}
+        .title-content {
+    position: relative;
+    z-index: 30;
+    margin-left: 38%;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+@media (orientation: portrait) {
     .title-content {
-        position: relative !important;
-        z-index: 30 !important;
-        margin-left: 38% !important;
-        margin-top: 8px !important;
+        margin-left: 0;
+        margin-top: 6%;
+        align-items: center;
+        width: 100%;
+        padding: 0 16px;
     }
-    .play-submenu {
-        position: relative !important;
-        z-index: 35 !important;
-        gap: 6px !important;
-    }
-    .yellow-banner-btn {
-        padding: 5px 10px !important;
-    }
+    .brick-hill { width: 55%; height: 32%; }
+    #secret-mario-trigger { bottom: calc(32% + 40px); left: 22%; }
+    .wood-sign { bottom: calc(32% + 40px); left: 10%; }
+}
+.logo-super {
+    font-size: clamp(16px, 2.6vw, 26px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fff;
+    margin-bottom: -4px;
+}
+.logo-main {
+    font-size: clamp(26px, 4.6vw, 46px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 4px 4px 0 #222;
+    margin-bottom: 14px;
+}
+.clapper-row { display: flex; gap: 20px; }
+.clapper-btn {
+    width: clamp(105px, 15vw, 140px);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.clapper-top {
+    height: 14px;
+    background: repeating-linear-gradient(-55deg, #fff, #fff 10px, #1e272e 10px, #1e272e 20px);
+    border: 2px solid #000;
+    border-radius: 4px 4px 0 0;
+}
+.clapper-body {
+    height: clamp(62px, 9.5vw, 86px);
+    background: #1e2235;
+    border: 3px solid #3c4266;
+    border-top: 2px solid #000;
+    border-radius: 0 0 8px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: clamp(18px, 2.5vw, 25px);
+    font-weight: 800;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.6);
+}
+.play-submenu {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    width: clamp(240px, 38vw, 340px);
+    z-index: 35;
+}
+.play-submenu.active { display: flex; }
+.yellow-banner-btn {
+    background: linear-gradient(180deg, #fff275 0%, #ffd32a 100%);
+    border: 3px solid #fff;
+    outline: 3px solid #000;
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #000;
+}
+.banner-icon {
+    width: 34px;
+    height: 34px;
+    background: #1e272e;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+.banner-text { color: #2f3542; font-size: clamp(15px, 2vw, 19px); font-weight: 800; }
+.corner-back-btn {
+    position: absolute;
+    bottom: 18px;
+    left: 16px;
+    z-index: 40;
+    width: 46px;
+    height: 46px;
+    background: #ffd32a;
+    border: 3px solid #fff;
+    outline: 3px solid #000;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #2f3542;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #000;
+}
+/* 2. 10 MARIO CHALLENGE */
+#challenge-screen { background: #1e827a; justify-content: space-between; }
+.curtain-top {
+    height: 36px;
+    background: #192a56;
+    border-bottom: 4px solid #fbc531;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    z-index: 10;
+}
+.challenge-hud-box {
+    position: absolute;
+    top: 44px;
+    left: 16px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-family: monospace;
+    font-weight: 900;
+    font-size: 14px;
+    z-index: 10;
+}
+.challenge-map {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10%;
+    z-index: 5;
+}
+.peach-castle, .bowser-castle {
+    width: 58px;
+    height: 64px;
+    background: #f5f6fa;
+    border: 3px solid #000;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+.bowser-castle { background: #57606f; }
+.map-nodes {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: relative;
+    margin: 0 10px;
+}
+.map-nodes::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; height: 4px;
+    background: rgba(255,255,255,0.5);
+}
+.map-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #7ed6df;
+    border: 2px solid #fff;
+    z-index: 2;
+}
+.map-dot.current { width: 20px; height: 20px; background: #ffdd59; }
+.challenge-bottom {
+    padding: 10px 20px 14px 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+}
+.challenge-start-btn {
+    background: #ffdd59;
+    color: #2f3542;
+    border: 3px solid #fff;
+    outline: 2px solid #000;
+    border-radius: 12px;
+    padding: 8px 24px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+}
 
-    /* Восстанавливаем стили 10 MARIO CHALLENGE */
-    #challenge-screen {
-        background: #1e827a !important;
-        justify-content: space-between !important;
-    }
-    .curtain-top {
-        height: 36px;
-        background: #192a56;
-        border-bottom: 4px solid #fbc531;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 18px;
-        z-index: 10;
-    }
-    .challenge-hud-box {
-        position: absolute;
-        top: 44px;
-        left: 16px;
-        background: rgba(0, 0, 0, 0.55);
-        padding: 6px 12px;
-        border-radius: 10px;
-        font-family: monospace;
-        font-weight: 900;
-        font-size: 14px;
-        z-index: 10;
-    }
-    .challenge-map {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 10%;
-        z-index: 5;
-    }
-    .peach-castle, .bowser-castle {
-        width: 58px;
-        height: 64px;
-        background: #f5f6fa;
-        border: 3px solid #000;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 32px;
-    }
-    .bowser-castle { background: #57606f; }
-    .map-nodes {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        position: relative;
-        margin: 0 10px;
-    }
-    .map-nodes::before {
-        content: '';
-        position: absolute;
-        left: 0; right: 0; height: 4px;
-        background: rgba(255,255,255,0.5);
-    }
-    .map-dot {
-        width: 12px; height: 12px;
-        border-radius: 50%;
-        background: #7ed6df;
-        border: 2px solid #fff;
-        z-index: 2;
-    }
-    .map-dot.current { width: 20px; height: 20px; background: #ffdd59; }
-    .challenge-bottom {
-        padding: 10px 20px 14px 72px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        z-index: 10;
-    }
-    .challenge-start-btn {
-        background: #ffdd59;
-        color: #2f3542;
-        border: 3px solid #fff;
-        outline: 2px solid #000;
-        border-radius: 12px;
-        padding: 8px 24px;
-        font-size: 16px;
-        font-weight: 900;
-        cursor: pointer;
-    }
+/* 3. COURSE WORLD & 4. COURSEBOT */
+#course-world-screen {
+    background: radial-gradient(circle at 50% 35%, #2c2459 0%, #161133 70%, #0b081d 100%);
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px;
+}
+.cw-top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+.cw-avatar { width: 44px; height: 44px; border-radius: 50%; background: #ff4757; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.cw-menu-icon { width: 42px; height: 42px; background: #ffd32a; border: 3px solid #fff; border-radius: 10px; color: #2f3542; font-weight: 900; font-size: 18px; cursor: pointer; }
+.cw-ufos { display: flex; gap: 20px; z-index: 4; }
+.ufo-mini { width: 32px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+.cw-header { text-align: center; z-index: 5; }
+.cw-title { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.cw-letter { background: #111; border: 2px solid #ffd32a; color: #ffd32a; font-family: monospace; font-weight: 900; font-size: clamp(16px, 3vw, 28px); padding: 2px 6px; border-radius: 5px; }
+.cw-stage { position: relative; width: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: space-around; overflow: hidden; }
+.cw-planet { position: absolute; bottom: -145px; left: -15%; width: 130%; height: 195px; background: #483d8b; border-radius: 50% 50% 0 0; border-top: 4px solid #6a5acd; }
+.cw-buttons-wrap { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; z-index: 10; }
+.cw-card-btn { width: 100%; padding: 12px 6px; border-radius: 12px; border: 3px solid #fff275; outline: 2px solid #000; color: #fff; font-weight: 900; font-size: clamp(11px, 1.6vw, 16px); cursor: pointer; box-shadow: 0 4px 0 #000; }
+.cw-btn-red { background: #96281b; }
+.cw-btn-green { background: #1e824c; }
+.cw-btn-purple { background: #5b48a2; }
 
-    /* Восстанавливаем стили COURSEBOT (список уровней) */
-    #courses-list-screen {
-        background: #ffd32a !important;
-        border: 6px solid #f7b731 !important;
-        padding: 10px 14px !important;
-    }
-    .list-top-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 8px;
-    }
-    .tabs-row { display: flex; gap: 6px; }
-    .tab-item {
-        background: #d1ccc0;
-        color: #2f3542;
-        padding: 6px 12px;
-        border-radius: 8px 8px 0 0;
-        font-weight: 900;
-        font-size: 13px;
-        cursor: pointer;
-    }
-    .tab-item.active { background: #84817a; color: #fff; }
-    .close-x-btn {
-        background: #ff4757;
-        color: #fff;
-        border: 2px solid #fff;
-        border-radius: 8px;
-        width: 34px; height: 34px;
-        font-weight: 900;
-        cursor: pointer;
-    }
-    .courses-container {
-        flex: 1;
-        background: #84817a;
-        border-radius: 10px;
-        padding: 10px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    .course-card {
-        background: #fffa65;
-        border: 3px solid #fff;
-        border-radius: 10px;
-        padding: 8px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        color: #2f3542;
-    }
-    .course-play-btn {
-        background: #2ed573;
-        border: 2px solid #fff;
-        color: #fff;
-        font-weight: 900;
-        padding: 8px 14px;
-        border-radius: 8px;
-        cursor: pointer;
-    }
+#courses-list-screen { background: #ffd32a; border: 6px solid #f7b731; padding: 10px 14px; }
+.list-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.tabs-row { display: flex; gap: 6px; }
+.tab-item { background: #d1ccc0; color: #2f3542; padding: 6px 12px; border-radius: 8px 8px 0 0; font-weight: 900; font-size: 13px; cursor: pointer; }
+.tab-item.active { background: #84817a; color: #fff; }
+.close-x-btn { background: #ff4757; color: #fff; border: 2px solid #fff; border-radius: 8px; width: 34px; height: 34px; font-weight: 900; cursor: pointer; }
+.courses-container { flex: 1; background: #84817a; border-radius: 10px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.course-card { background: #fffa65; border: 3px solid #fff; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; color: #2f3542; }
+.course-play-btn { background: #2ed573; border: 2px solid #fff; color: #fff; font-weight: 900; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+
+/* 5. РЕДАКТОР И ЧИТ-МЕНЮ */
+#workspace-screen { background: #5c94fc; position: relative; }
+#wiiu-top-bar { position: absolute; top: 6px; left: 6px; right: 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; z-index: 25; pointer-events: none; }
+#wiiu-top-bar > * { pointer-events: auto; }
+.style-theme-box { display: flex; flex-direction: column; gap: 4px; }
+.wiiu-select { background: #fff; color: #2f3542; border: 2.5px solid #2f3542; border-radius: 8px; padding: 4px 6px; font-weight: 900; font-size: 11px; }
+.palette-wrapper { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.95); border: 3px solid #2f3542; border-radius: 14px; padding: 4px 8px; box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.palette-active-row { display: flex; align-items: center; gap: 5px; }
+.slot-btn { width: 34px; height: 34px; border-radius: 50%; background: #f1f2f6; border: 2px solid #ced6e0; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; }
+.slot-btn.active { border-color: #ff4757; background: #ffeaa7; transform: scale(1.12); box-shadow: 0 0 0 2px #ff4757; }
+.row-arrow-btn { background: #ffdd59; border: 2px solid #2f3542; border-radius: 8px; padding: 4px 8px; font-weight: 900; font-size: 12px; color: #2f3542; cursor: pointer; }
+#all-lines-drawer { display: none; flex-direction: column; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 2px dashed #ccc; }
+#all-lines-drawer.open { display: flex; }
+.palette-line-item { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 8px; cursor: pointer; }
+.line-badge { font-size: 10px; font-weight: 900; color: #57606f; width: 18px; }
+.right-tools-col { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+.wiiu-square-btn { width: 38px; height: 38px; background: #ffd32a; border: 2.5px solid #fff; outline: 2px solid #2f3542; border-radius: 9px; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#wiiu-bottom-bar { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 25; pointer-events: none; }
+#wiiu-bottom-bar > * { pointer-events: auto; }
+.editor-clapper-play { width: 78px; cursor: pointer; background: none; border: none; padding: 0; }
+.editor-clapper-top { height: 10px; background: repeating-linear-gradient(-55deg, #fff, #fff 8px, #1e272e 8px, #1e272e 16px); border: 2px solid #000; border-radius: 4px 4px 0 0; }
+.editor-clapper-body { height: 44px; background: #1e2235; border: 2.5px solid #fff; border-top: none; border-radius: 0 0 8px 8px; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.scroll-slider-box { background: rgba(255,255,255,0.9); border: 2.5px solid #2f3542; border-radius: 10px; padding: 3px 10px; display: flex; align-items: center; gap: 6px; color: #2f3542; font-weight: 900; font-size: 12px; }
+#cameraSlider { width: clamp(90px, 24vw, 240px); accent-color: #5352ed; }
+.rocket-clear-btn { width: 42px; height: 42px; background: #ff4757; border: 2.5px solid #fff; outline: 2px solid #2f3542; border-radius: 10px; font-size: 20px; cursor: pointer; }
+#canvas-container { width: 100%; height: 100%; }
+canvas#game { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#mobile-controls { display: none; position: absolute; bottom: 14px; left: 14px; right: 14px; justify-content: space-between; z-index: 30; pointer-events: none; }
+.touch-group { display: flex; gap: 12px; pointer-events: auto; }
+.touch-btn { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.35); border: 3px solid rgba(255,255,255,0.85); color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+#pause-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); z-index: 45; display: none; justify-content: flex-end; }
+#pause-overlay.active { display: flex; }
+.wiiu-drawer { width: clamp(240px, 45%, 360px); height: 100%; background: #ffd32a; border-left: 5px solid #f7b731; padding: 14px; display: flex; flex-direction: column; gap: 10px; color: #2f3542; }
+.drawer-btn { background: #fff275; border: 3px solid #fff; outline: 2px solid #2f3542; border-radius: 10px; padding: 10px 12px; font-weight: 900; font-size: 14px; color: #2f3542; text-align: left; cursor: pointer; }
+#cheat-window { position: fixed; top: 60px; left: 20px; width: 240px; background: rgba(20,24,40,0.95); border: 3px solid #ffdd59; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.8); z-index: 9999; display: none; flex-direction: column; color: #fff; font-size: 12px; }
+#cheat-window.open { display: flex; }
+#cheat-header { background: #ff4757; padding: 8px 10px; border-radius: 9px 9px 0 0; font-weight: 900; display: flex; justify-content: space-between; align-items: center; cursor: move; touch-action: none; }
+.cheat-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.cheat-days-row {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+.cheat-day-btn {
+    flex: 1;
+    background: #2f3542;
+    color: #fff;
+    border: 1px solid #ffdd59;
+    border-radius: 4px;
+    padding: 4px 2px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.cheat-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2f3542;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
 </style>
 
         * {
