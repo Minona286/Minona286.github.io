@@ -830,7 +830,48 @@
       }, 200);
     }
   }
+  // --- УПРАВЛЕНИЕ IFRAME BROWSER ---
+  function openBrowser() {
+    closeAllApps(false);
+    document.getElementById('browser-window').classList.add('open');
+  }
 
+  function browserHome() {
+    const frame = document.getElementById('browser-frame');
+    const home = document.getElementById('browser-home');
+    frame.style.display = 'none';
+    frame.src = '';
+    home.style.display = 'block';
+    document.getElementById('browser-url').value = '';
+  }
+
+  function loadBrowserUrl(url) {
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://' + url;
+    }
+    const frame = document.getElementById('browser-frame');
+    const home = document.getElementById('browser-home');
+    document.getElementById('browser-url').value = url;
+
+    home.style.display = 'none';
+    frame.style.display = 'block';
+    frame.onload = () => attachDownloadInterceptor(frame);
+    frame.src = url;
+  }
+
+  function navigateBrowser() {
+    const input = document.getElementById('browser-url').value.trim();
+    if (!input) return;
+    loadBrowserUrl(input);
+  }
+
+  function reloadBrowser() {
+    const frame = document.getElementById('browser-frame');
+    if (frame.style.display === 'block' && frame.src) {
+      frame.src = frame.src;
+    }
+  }
+ 
   initDB();
 </script>
 
