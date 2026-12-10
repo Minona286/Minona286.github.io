@@ -28,7 +28,7 @@
       height: 100%;
       max-width: 540px;
       margin: 0 auto;
-      background: radial-gradient(circle at 50% 35%, #4a3366 0%, #241636 100%);
+      background: #241636;
       overflow: hidden;
       box-shadow: 0 0 30px rgba(0,0,0,0.8);
     }
@@ -36,21 +36,42 @@
     #stage {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       z-index: 1;
+      overflow: hidden;
     }
 
-    #stage-placeholder {
-      text-align: center;
-      color: rgba(255, 255, 255, 0.45);
-      font-size: 14px;
-      padding: 16px;
-      border: 2px dashed rgba(255, 255, 255, 0.2);
-      border-radius: 16px;
+    #tom-frame, #tom-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       pointer-events: none;
     }
+
+    #tom-overlay {
+      z-index: 2;
+    }
+
+    #touch-zones {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      touch-action: none;
+    }
+
+    .hit-zone {
+      position: absolute;
+      cursor: pointer;
+    }
+
+    #zone-head { top: 16%; left: 24%; width: 52%; height: 28%; }
+    #zone-belly { top: 45%; left: 28%; width: 44%; height: 25%; }
+    #zone-feet { top: 71%; left: 26%; width: 48%; height: 18%; }
+    #zone-tail { top: 64%; left: 66%; width: 22%; height: 20%; }
+    #zone-cuckoo { top: 12%; left: 8%; width: 18%; height: 18%; }
+    #zone-window { top: 15%; left: 72%; width: 24%; height: 25%; }
+    #zone-cake { top: 44%; left: 25%; width: 50%; height: 32%; z-index: 6; }
 
     #splash-screen {
       position: absolute;
@@ -73,8 +94,7 @@
       height: 100%;
       object-fit: cover;
     }
-
-    #hud {
+        #hud {
       position: absolute;
       inset: 0;
       z-index: 10;
@@ -146,20 +166,9 @@
       filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
     }
 
-    .hud-btn.small img {
-      width: 48px;
-      height: 62px;
-    }
-
-    .hud-btn.promo img {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-    }
-
-    .hidden-el {
-      display: none !important;
-    }
+    .hud-btn.small img { width: 48px; height: 62px; }
+    .hud-btn.promo img { width: 64px; height: 64px; border-radius: 14px; }
+    .hidden-el { display: none !important; }
 
     #bottom-banner {
       position: absolute;
@@ -175,11 +184,7 @@
       cursor: pointer;
     }
 
-    #bottom-banner img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    #bottom-banner img { width: 100%; height: 100%; object-fit: contain; }
 
     #promo-test-screen {
       position: absolute;
@@ -204,10 +209,7 @@
       cursor: pointer;
     }
 
-    #promo-test-close img {
-      width: 100%;
-      height: 100%;
-    }
+    #promo-test-close img { width: 100%; height: 100%; }
 
     #info-modal, #htp-modal {
       position: absolute;
@@ -220,9 +222,7 @@
       overflow-y: auto;
     }
 
-    #htp-modal {
-      z-index: 65;
-    }
+    #htp-modal { z-index: 65; }
 
     .modal-header {
       display: flex;
@@ -246,10 +246,7 @@
       cursor: pointer;
     }
 
-    .close-btn img {
-      width: 100%;
-      height: 100%;
-    }
+    .close-btn img { width: 100%; height: 100%; }
 
     .htp-box {
       background: rgba(255, 255, 255, 0.95);
@@ -261,13 +258,8 @@
       box-shadow: 0 4px 15px rgba(0,0,0,0.35);
     }
 
-    .htp-box ul {
-      list-style-type: disc;
-    }
-
-    .htp-box li {
-      margin-bottom: 6px;
-    }
+    .htp-box ul { list-style-type: disc; }
+    .htp-box li { margin-bottom: 6px; }
 
     .menu-list {
       display: flex;
@@ -289,19 +281,8 @@
       justify-content: center;
     }
 
-    .menu-banner-btn:active {
-      transform: scale(0.97);
-    }
-
-    .menu-banner-btn img.bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      z-index: 1;
-    }
-
+    .menu-banner-btn:active { transform: scale(0.97); }
+    .menu-banner-btn img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1; }
     .menu-banner-btn span {
       position: relative;
       z-index: 2;
@@ -340,23 +321,9 @@
       font-size: 14px;
     }
 
-    .setting-row:last-child {
-      border-bottom: none;
-    }
-
-    .toggle-img-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      width: 68px;
-      height: 40px;
-    }
-
-    .toggle-img-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    .setting-row:last-child { border-bottom: none; }
+    .toggle-img-btn { background: none; border: none; cursor: pointer; width: 68px; height: 40px; }
+    .toggle-img-btn img { width: 100%; height: 100%; object-fit: contain; }
 
     select.retro-select {
       background: #0b2d59;
@@ -385,9 +352,7 @@
       white-space: nowrap;
     }
 
-    #toast.show {
-      opacity: 1;
-    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -397,9 +362,17 @@
     </div>
 
     <div id="stage">
-      <div id="stage-placeholder">
-        Сцена Talking Tom Cat 2<br />
-        Качество: <strong id="quality-label">HD (AnimationsTom2)</strong>
+      <img id="tom-frame" src="assets/animations/hd/breath/0000.jpg" alt="Tom" />
+      <img id="tom-overlay" class="hidden-el" src="" alt="" />
+
+      <div id="touch-zones">
+        <div class="hit-zone" id="zone-cuckoo"></div>
+        <div class="hit-zone" id="zone-window"></div>
+        <div class="hit-zone" id="zone-head"></div>
+        <div class="hit-zone" id="zone-belly"></div>
+        <div class="hit-zone" id="zone-feet"></div>
+        <div class="hit-zone" id="zone-tail"></div>
+        <div class="hit-zone hidden-el" id="zone-cake"></div>
       </div>
     </div>
 
@@ -428,28 +401,28 @@
 
       <div class="hud-bottom">
         <div class="hud-col">
-          <button class="hud-btn" id="btn-game" data-action="Climber Tom">
+          <button class="hud-btn" id="btn-game">
             <img src="assets/ui/btn_game.png" alt="Games" />
           </button>
-          <button class="hud-btn" id="btn-bag" data-action="Paper Bag">
+          <button class="hud-btn" id="btn-bag">
             <img src="assets/ui/btn_paper_bag.png" alt="Bag" />
           </button>
-          <button class="hud-btn" id="btn-fart" data-action="Ben Fart">
+          <button class="hud-btn" id="btn-fart">
             <img src="assets/ui/btn_ben_fart.png" alt="Fart" />
           </button>
         </div>
 
         <div class="hud-col">
-          <button class="hud-btn" id="btn-wardrobe" data-action="Wardrobe">
+          <button class="hud-btn" id="btn-wardrobe">
             <img src="assets/ui/wardrobe_button.png" alt="Wardrobe" />
           </button>
-          <button class="hud-btn" id="btn-question" data-action="Random Item (?)">
+          <button class="hud-btn" id="btn-question">
             <img src="assets/ui/btn_question.png" alt="Question" />
           </button>
-          <button class="hud-btn" id="btn-pillow" data-action="Pillow Fight">
+          <button class="hud-btn" id="btn-pillow">
             <img src="assets/ui/btn_pillow_fight.png" alt="Pillow" />
           </button>
-          <button class="hud-btn" id="btn-phone" data-action="Original Tom Phone">
+          <button class="hud-btn" id="btn-phone">
             <img src="assets/ui/btn_iphone.png" alt="Phone" />
           </button>
         </div>
@@ -498,6 +471,13 @@
               <option value="hd">Обычное (HD)</option>
               <option value="low">Низкое (Low)</option>
             </select>
+          </div>
+
+          <div class="setting-row">
+            <span>Микрофон (повтор речи)</span>
+            <button class="toggle-img-btn" id="toggle-mic">
+              <img src="assets/ui/wardrobe_item_off.png" alt="Mic" />
+            </button>
           </div>
 
           <div class="setting-row">
@@ -579,23 +559,14 @@
       </button>
       <p id="promo-test-label">Тест промо-экрана</p>
     </div>
-  </div>
-    <script>
+          </div>
+            <script>
     const PROMO_FILES = [
-      "promo_angela_1.png",
-      "promo_angela_2.png",
-      "promo_ben.png",
-      "promo_larry_1.png",
-      "promo_larry_2.png",
-      "promo_mytalkingtom.png",
-      "promo_pierre_1.png",
-      "promo_pierre_2.png",
-      "promo_pierre_3.png",
-      "promo_santa.png",
-      "promo_survey.png",
-      "promo_talkingnews.png",
-      "promo_tom2.png",
-      "promo_tomlovesangela.png"
+      "promo_angela_1.png", "promo_angela_2.png", "promo_ben.png",
+      "promo_larry_1.png", "promo_larry_2.png", "promo_mytalkingtom.png",
+      "promo_pierre_1.png", "promo_pierre_2.png", "promo_pierre_3.png",
+      "promo_santa.png", "promo_survey.png", "promo_talkingnews.png",
+      "promo_tom2.png", "promo_tomlovesangela.png"
     ];
 
     const defaultState = {
@@ -609,13 +580,13 @@
     };
 
     let state = { ...defaultState, ...JSON.parse(localStorage.getItem("tom2_ui_state") || "{}") };
-
-    function saveState() {
-      localStorage.setItem("tom2_ui_state", JSON.stringify(state));
-    }
+    function saveState() { localStorage.setItem("tom2_ui_state", JSON.stringify(state)); }
 
     const wrapper = document.getElementById("game-wrapper");
     const splash = document.getElementById("splash-screen");
+    const tomFrame = document.getElementById("tom-frame");
+    const tomOverlay = document.getElementById("tom-overlay");
+    const zoneCake = document.getElementById("zone-cake");
     const promoBtn = document.getElementById("btn-promo");
     const promoIcon = document.getElementById("promo-icon");
     const bottomBanner = document.getElementById("bottom-banner");
@@ -630,8 +601,424 @@
       toast.textContent = text;
       toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
     }
+
+    let currentAudio = null;
+    function playSound(fileName) {
+      if (!fileName) return;
+      try {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        }
+        currentAudio = new Audio(`assets/audio/${fileName}`);
+        currentAudio.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    let framesMap = {};
+    let animTimer = null;
+    let overlayTimer = null;
+    let idleTimer = null;
+    let cakeTimer = null;
+    let fartTimer = null;
+    let isBusy = false;
+    let isFartState = false;
+    let headTapCount = 0;
+    const FPS = 15;
+
+    async function loadFramesMap() {
+      try {
+        const res = await fetch("frames_map.json");
+        framesMap = await res.json();
+      } catch (e) {
+        console.error("Ошибка загрузки frames_map.json", e);
+      }
+      startIdleLoop();
+    }
+
+    function getFrameUrl(folder, file) {
+      return `assets/animations/${state.quality}/${folder}/${file}`;
+    }
+
+    function stopCurrentAnim() {
+      clearInterval(animTimer);
+      clearTimeout(cakeTimer);
+      zoneCake.classList.add("hidden-el");
+    }
+
+    function playOverlay(folder) {
+      const list = framesMap[folder];
+      if (!list || !list.length) return;
+      clearInterval(overlayTimer);
+      let idx = 0;
+      tomOverlay.src = getFrameUrl(folder, list[0]);
+      tomOverlay.classList.remove("hidden-el");
+      overlayTimer = setInterval(() => {
+        idx++;
+        if (idx >= list.length) {
+          clearInterval(overlayTimer);
+          tomOverlay.classList.add("hidden-el");
+          return;
+        }
+        tomOverlay.src = getFrameUrl(folder, list[idx]);
+      }, 1000 / FPS);
+    }
+
+    function playAnim(folder, options = {}) {
+      const { loop = false, sound = null, overlay = null, onComplete = null, busy = true } = options;
+      const list = framesMap[folder];
+      if (!list || !list.length) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      stopCurrentAnim();
+      clearTimeout(idleTimer);
+      isBusy = busy;
+
+      if (sound) playSound(sound);
+      if (overlay) playOverlay(overlay);
+
+      let idx = 0;
+      tomFrame.src = getFrameUrl(folder, list[0]);
+
+      animTimer = setInterval(() => {
+        idx++;
+        if (idx >= list.length) {
+          if (loop) {
+            idx = 0;
+          } else {
+            stopCurrentAnim();
+            isBusy = false;
+            if (onComplete) {
+              onComplete();
+            } else {
+              returnToIdle();
+            }
+            return;
+          }
+        }
+        tomFrame.src = getFrameUrl(folder, list[idx]);
+      }, 1000 / FPS);
+    }
+
+    function returnToIdle() {
+      if (isFartState && framesMap["fart_listen"]) {
+        tomFrame.src = getFrameUrl("fart_listen", framesMap["fart_listen"][0]);
+        return;
+      }
+      startIdleLoop();
+    }
+
+    function startIdleLoop() {
+      stopCurrentAnim();
+      isBusy = false;
+      if (framesMap["breath"]) {
+        tomFrame.src = getFrameUrl("breath", framesMap["breath"][0]);
+      }
+      scheduleNextIdle();
+    }
+
+    function scheduleNextIdle() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (isBusy || isFartState) return;
+        const r = Math.random();
+        if (r < 0.45 && framesMap["blink"]) {
+          playAnim("blink", { busy: false });
+        } else if (r < 0.8 && framesMap["breath"]) {
+          playAnim("breath", { busy: false });
+        } else if (framesMap["look"]) {
+          playAnim("look", { busy: false });
+        }
+      }, 2800 + Math.random() * 2500);
+    }
+
+    function playFallWithSplash(fallFolder, fallSound) {
+      playAnim(fallFolder, {
+        sound: fallSound,
+        onComplete: () => {
+          playAnim("water", {
+            sound: "splash02.wav",
+            onComplete: () => returnToIdle()
+          });
+        }
+      });
+    }
+                  document.getElementById("btn-fart").addEventListener("click", () => {
+      if (isBusy) return;
+      const fartSounds = ["fart01.wav", "fart02.wav", "fart03.wav", "fart06.wav", "fart07.wav", "fart16.wav", "fart18.wav"];
+      playAnim("fart", {
+        sound: pickRandom(fartSounds),
+        onComplete: () => {
+          isFartState = true;
+          returnToIdle();
+          clearTimeout(fartTimer);
+          fartTimer = setTimeout(() => {
+            if (isFartState && !isBusy) {
+              isFartState = false;
+              playAnim("fart_end", { sound: "fart_rolleyes.wav" });
+            }
+          }, 6500);
+        }
+      });
+    });
+
+    document.getElementById("btn-bag").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      const bagModes = ["paper_bag", "paper_bag_jump", "paper_bag_scratch"];
+      const chosen = pickRandom(bagModes);
+      if (chosen === "paper_bag") {
+        playAnim("paper_bag", {
+          sound: "paper_bag_scratch.wav",
+          onComplete: () => playFallWithSplash("paper_bag_fall", "paper_bag_fall.wav")
+        });
+      } else {
+        playAnim(chosen, { sound: "paper_bag_scratch.wav" });
+      }
+    });
+
+    document.getElementById("btn-pillow").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      const fallFolder = framesMap["poke_head_fall"] ? "poke_head_fall" : "tap";
+      playAnim(fallFolder, {
+        sound: pickRandom(["pillow1.wav", "pillow5.wav"]),
+        overlay: "feather",
+        onComplete: () => {
+          playAnim("water", { sound: "splash02.wav" });
+        }
+      });
+    });
+
+    document.getElementById("btn-phone").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      playAnim("iphone_listen", {
+        sound: "iphone_appears.wav",
+        onComplete: () => {
+          playAnim("iphone_tom1_talk", {
+            sound: "cmon.wav",
+            onComplete: () => {
+              playAnim("iphone_tom2_talk", { sound: "cmon.wav" });
+            }
+          });
+        }
+      });
+    });
+
+    document.getElementById("btn-question").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      const items = ["cake", "yoyo", "rose", "fork_knife", "nothing"];
+      const pick = pickRandom(items);
+
+      if (pick === "cake") {
+        playAnim("holding_cake", {
+          sound: "holding_cake.wav",
+          onComplete: () => {
+            isBusy = true;
+            const cakeFrames = framesMap["holding_cake"];
+            tomFrame.src = getFrameUrl("holding_cake", cakeFrames[cakeFrames.length - 1]);
+            zoneCake.classList.remove("hidden-el");
+
+            cakeTimer = setTimeout(() => {
+              zoneCake.classList.add("hidden-el");
+              playAnim("holding_cake_ben", { sound: "holding_cake_ben.wav" });
+            }, 2500);
+          }
+        });
+      } else if (pick === "yoyo") {
+        playAnim("holding_yoyo", {
+          sound: "handlingYoYo06.wav",
+          onComplete: () => {
+            if (framesMap["holding_yoyo_poke"]) {
+              playAnim("holding_yoyo_poke", { sound: "handlingYoYo06.wav" });
+            } else {
+              returnToIdle();
+            }
+          }
+        });
+      } else if (pick === "rose") {
+        playAnim("holding_rose", { sound: "p_sigh6.wav" });
+      } else if (pick === "fork_knife") {
+        playAnim("holding_fork_knife", { sound: "fork_knife.wav" });
+      } else {
+        playAnim("holding_nothing", { sound: "holding_nothing.wav" });
+      }
+    });
+
+    zoneCake.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearTimeout(cakeTimer);
+      zoneCake.classList.add("hidden-el");
+      playAnim("holding_cake_poke", { sound: "holding_cake_poke.wav" });
+    });
+
+    const zoneHead = document.getElementById("zone-head");
+    let touchStartX = 0;
+
+    zoneHead.addEventListener("pointerdown", (e) => {
+      touchStartX = e.clientX;
+    });
+
+    zoneHead.addEventListener("pointerup", (e) => {
+      if (isBusy) return;
+      const dx = e.clientX - touchStartX;
+
+      if (Math.abs(dx) > 42) {
+        isFartState = false;
+        headTapCount = 0;
+        const slapFolder = dx < 0 ? "swipe_left" : "swipe_right";
+        const slapSounds = ["slap1.wav", "slap2.wav", "slap3.wav", "slap4.wav", "slap5.wav"];
+        playAnim(slapFolder, { sound: pickRandom(slapSounds) });
+        return;
+      }
+
+      isFartState = false;
+      headTapCount++;
+      if (headTapCount >= 3) {
+        headTapCount = 0;
+        playFallWithSplash("poke_head_fall", pickRandom(["p_knockout3.wav", "p_knockout7.wav"]));
+      } else {
+        const swingFolder = framesMap["poke_head_swing"] ? "poke_head_swing" : "tap";
+        playAnim(swingFolder, { sound: pickRandom(["p_knockout3_short.wav", "p_knockout7_short.wav"]) });
+      }
+    });
+
+    const zoneBelly = document.getElementById("zone-belly");
+    let bellyStartX = 0;
+    zoneBelly.addEventListener("pointerdown", (e) => { bellyStartX = e.clientX; });
+    zoneBelly.addEventListener("pointerup", (e) => {
+      if (isBusy) return;
+      isFartState = false;
+      const dx = Math.abs(e.clientX - bellyStartX);
+      if (dx > 35 && framesMap["pet"]) {
+        playAnim("pet", { sound: "purr1_start.wav" });
+      } else {
+        const bellyFolders = Object.keys(framesMap).filter((k) => k.startsWith("poke_belly"));
+        const folder = bellyFolders.length ? pickRandom(bellyFolders) : "tap";
+        playAnim(folder, { sound: pickRandom(["poke_belly7.wav", "poke_belly10.wav"]) });
+      }
+    });
+
+    document.getElementById("zone-feet").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      const footFolders = Object.keys(framesMap).filter((k) => k.startsWith("poke_foot"));
+      const folder = footFolders.length ? pickRandom(footFolders) : "tap";
+      playAnim(folder, { sound: pickRandom(["p_poke_foot3.wav", "p_poke_foot15.wav"]) });
+    });
+
+    document.getElementById("zone-tail").addEventListener("click", () => {
+      if (isBusy) return;
+      isFartState = false;
+      playAnim("poke_tail", { sound: pickRandom(["p_poke_tail12.wav", "p_poke_tail13.wav"]) });
+    });
+
+    document.getElementById("zone-cuckoo").addEventListener("click", () => {
+      if (isBusy) return;
+      const cuckooVariants = [
+        { f: "cuckoo", s: "cuckoo_hit.wav" },
+        { f: "cuckoo_empty", s: "cuckoo_hit_empty.wav" },
+        { f: "cuckoo_flame", s: "cuckoo_hit_flame.wav" }
+      ];
+      const v = pickRandom(cuckooVariants);
+      playAnim(v.f, { sound: v.s });
+    });
+
+    document.getElementById("zone-window").addEventListener("click", () => {
+      if (isBusy) return;
+      playAnim("ben_window", { sound: "ben_window.wav" });
+    });
+                  let micActive = false;
+    let audioCtx = null;
+    let micStream = null;
+    let recorder = null;
+    let listenInterval = null;
+
+    async function toggleMicrophone() {
+      if (micActive) {
+        micActive = false;
+        clearInterval(listenInterval);
+        if (micStream) micStream.getTracks().forEach((t) => t.stop());
+        setToggleImg("toggle-mic", false);
+        showToast("Микрофон выключен");
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        let isRecordingVoice = false;
+        let silenceStart = 0;
+        let chunks = [];
+
+        micActive = true;
+        setToggleImg("toggle-mic", true);
+        showToast("Микрофон включён! Говори Тому");
+
+        listenInterval = setInterval(() => {
+          if (!micActive || isBusy) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const volume = sum / data.length;
+
+          if (volume > 24) {
+            silenceStart = Date.now();
+            if (!isRecordingVoice) {
+              isRecordingVoice = true;
+              chunks = [];
+              if (!isFartState && framesMap["listen"]) {
+                tomFrame.src = getFrameUrl("listen", framesMap["listen"][0]);
+              }
+              recorder = new MediaRecorder(micStream);
+              recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+              recorder.onstop = async () => {
+                const blob = new Blob(chunks, { type: "audio/webm" });
+                const arrBuf = await blob.arrayBuffer();
+                const decoded = await audioCtx.decodeAudioData(arrBuf);
+                const playSrc = audioCtx.createBufferSource();
+                playSrc.buffer = decoded;
+                playSrc.playbackRate.value = 1.38;
+                playSrc.connect(audioCtx.destination);
+
+                const talkFolder = isFartState ? "fart_talk" : "talk";
+                playAnim(talkFolder, { loop: true, busy: true });
+                playSrc.start();
+                playSrc.onended = () => {
+                  stopCurrentAnim();
+                  isBusy = false;
+                  returnToIdle();
+                };
+              };
+              recorder.start();
+            }
+          } else if (isRecordingVoice && Date.now() - silenceStart > 850) {
+            isRecordingVoice = false;
+            if (recorder && recorder.state === "recording") recorder.stop();
+          }
+        }, 100);
+      } catch (err) {
+        showToast("Нет доступа к микрофону");
+      }
+    }
+
+    document.getElementById("toggle-mic").addEventListener("click", toggleMicrophone);
 
     const optPromo = document.getElementById("opt-promo");
     PROMO_FILES.forEach((file) => {
@@ -643,23 +1030,19 @@
 
     function updatePromoIcon() {
       let chosen = state.promoMode;
-      if (chosen === "random") {
-        chosen = PROMO_FILES[Math.floor(Math.random() * PROMO_FILES.length)];
-      }
+      if (chosen === "random") chosen = pickRandom(PROMO_FILES);
       promoIcon.src = `assets/promo/${chosen}`;
       promoIcon.dataset.current = chosen;
     }
 
     function setToggleImg(btnId, isOn) {
-      const img = document.querySelector(`#${btnId} img`);
-      img.src = isOn ? "assets/ui/wardrobe_item_on.png" : "assets/ui/wardrobe_item_off.png";
+      document.querySelector(`#${btnId} img`).src = isOn
+        ? "assets/ui/wardrobe_item_on.png"
+        : "assets/ui/wardrobe_item_off.png";
     }
 
     function applyUI() {
       document.getElementById("opt-quality").value = state.quality;
-      document.getElementById("quality-label").textContent =
-        state.quality === "hd" ? "HD (AnimationsTom2)" : "Low (AnimationsTom2Low)";
-
       optPromo.value = state.promoMode;
       updatePromoIcon();
 
@@ -687,47 +1070,25 @@
       splash.addEventListener("click", () => splash.classList.add("hidden"));
     }
 
-    document.getElementById("btn-info").addEventListener("click", () => {
-      infoModal.classList.remove("hidden-el");
-    });
-
-    document.getElementById("close-info-btn").addEventListener("click", () => {
-      infoModal.classList.add("hidden-el");
-    });
-
-    document.getElementById("menu-htp").addEventListener("click", () => {
-      htpModal.classList.remove("hidden-el");
-    });
-
-    document.getElementById("close-htp-btn").addEventListener("click", () => {
-      htpModal.classList.add("hidden-el");
-    });
+    document.getElementById("btn-info").addEventListener("click", () => infoModal.classList.remove("hidden-el"));
+    document.getElementById("close-info-btn").addEventListener("click", () => infoModal.classList.add("hidden-el"));
+    document.getElementById("menu-htp").addEventListener("click", () => htpModal.classList.remove("hidden-el"));
+    document.getElementById("close-htp-btn").addEventListener("click", () => htpModal.classList.add("hidden-el"));
 
     function openPromoTest(sourceName) {
       promoTestLabel.textContent = `Открыто промо: ${sourceName}`;
       promoTestScreen.classList.remove("hidden-el");
     }
 
-    promoBtn.addEventListener("click", () => {
-      openPromoTest(promoIcon.dataset.current || "promo");
-    });
-
-    bottomBanner.addEventListener("click", () => {
-      openPromoTest("ads_pickthetom.jpg");
-    });
-
+    promoBtn.addEventListener("click", () => openPromoTest(promoIcon.dataset.current || "promo"));
+    bottomBanner.addEventListener("click", () => openPromoTest("ads_pickthetom.jpg"));
     document.getElementById("promo-test-close").addEventListener("click", () => {
       promoTestScreen.classList.add("hidden-el");
-      if (state.promoMode === "random") {
-        updatePromoIcon();
-      }
+      if (state.promoMode === "random") updatePromoIcon();
     });
 
-    document.querySelectorAll(".hud-bottom .hud-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        showToast(`Действие: ${btn.dataset.action}`);
-      });
-    });
+    document.getElementById("btn-wardrobe").addEventListener("click", () => showToast("Гардероб подключим на следующем этапе!"));
+    document.getElementById("btn-game").addEventListener("click", () => showToast("Climber Tom: скоро!"));
 
     let isRecording = false;
     let recInterval = null;
@@ -748,74 +1109,30 @@
         clearInterval(recInterval);
         recIcon.src = "assets/ui/button_rec0.png";
         btnVideo.classList.remove("hidden-el");
-        showToast("Видео записано (тест)");
+        showToast("Видео записано");
       }
     });
 
-    btnVideo.addEventListener("click", () => {
-      showToast("Просмотр записанного видео");
-    });
+    btnVideo.addEventListener("click", () => showToast("Просмотр записанного видео"));
 
     document.getElementById("opt-quality").addEventListener("change", (e) => {
       state.quality = e.target.value;
       saveState();
-      applyUI();
+      returnToIdle();
     });
 
-    optPromo.addEventListener("change", (e) => {
-      state.promoMode = e.target.value;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("toggle-child").addEventListener("click", () => {
-      state.childMode = !state.childMode;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("toggle-banner").addEventListener("click", () => {
-      if (state.childMode) state.childMode = false;
-      state.showBanner = !state.showBanner;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("toggle-wardrobe").addEventListener("click", () => {
-      state.showWardrobe = !state.showWardrobe;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("toggle-game").addEventListener("click", () => {
-      state.showGame = !state.showGame;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("toggle-splash").addEventListener("click", () => {
-      state.skipSplash = !state.skipSplash;
-      saveState();
-      applyUI();
-    });
-
-    document.getElementById("menu-noads").addEventListener("click", () => {
-      state.showBanner = false;
-      state.childMode = true;
-      saveState();
-      applyUI();
-      showToast("Реклама отключена");
-    });
-
-    document.getElementById("menu-achievements").addEventListener("click", () => {
-      showToast("Achievements: скоро подключим!");
-    });
-
-    document.getElementById("menu-toys").addEventListener("click", () => {
-      openPromoTest("Каталог Toys & Classics");
-    });
+    optPromo.addEventListener("change", (e) => { state.promoMode = e.target.value; saveState(); applyUI(); });
+    document.getElementById("toggle-child").addEventListener("click", () => { state.childMode = !state.childMode; saveState(); applyUI(); });
+    document.getElementById("toggle-banner").addEventListener("click", () => { if (state.childMode) state.childMode = false; state.showBanner = !state.showBanner; saveState(); applyUI(); });
+    document.getElementById("toggle-wardrobe").addEventListener("click", () => { state.showWardrobe = !state.showWardrobe; saveState(); applyUI(); });
+    document.getElementById("toggle-game").addEventListener("click", () => { state.showGame = !state.showGame; saveState(); applyUI(); });
+    document.getElementById("toggle-splash").addEventListener("click", () => { state.skipSplash = !state.skipSplash; saveState(); applyUI(); });
+    document.getElementById("menu-noads").addEventListener("click", () => { state.showBanner = false; state.childMode = true; saveState(); applyUI(); showToast("Реклама отключена"); });
+    document.getElementById("menu-achievements").addEventListener("click", () => showToast("Achievements: скоро подключим!"));
+    document.getElementById("menu-toys").addEventListener("click", () => openPromoTest("Каталог Toys & Classics"));
 
     applyUI();
+    loadFramesMap();
   </script>
 </body>
 </html>
