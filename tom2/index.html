@@ -657,12 +657,16 @@
     async function loadFramesMap() {
       try {
         const res = await fetch(`frames_map.json?v=${Date.now()}`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          showToast(`Ошибка ${res.status}: нет frames_map.json`);
+          return;
+        }
         framesMap = await res.json();
-        preloadFolders(["breath", "blink", "swipe_left", "swipe_right", "tap"]);
+        const count = Object.keys(framesMap).length;
+        showToast(`Загружено папок: ${count}`);
       } catch (e) {
-        showToast("Ошибка: не найден frames_map.json!");
-        console.error("Ошибка загрузки frames_map.json", e);
+        showToast(`Сбой JS: ${e.message}`);
+        return;
       }
       startIdleLoop();
     }
