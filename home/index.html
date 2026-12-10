@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Classic Launcher</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Roboto', sans-serif;
+    overflow: hidden;
+  }
+  /* Контейнер экрана телефона */
+  .phone-screen {
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    max-height: 820px;
+    background: linear-gradient(180deg, #4fa4f4 0%, #7b68ee 50%, #9b59b6 100%);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    color: white;
+    box-shadow: 0 0 25px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  /* Статус бар */
+  .status-bar {
+    height: 26px;
+    padding: 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    background: rgba(0, 0, 0, 0.25);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    z-index: 20;
+  }
+  .status-icons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  /* Виджет часов и погоды */
+  .weather-widget {
+    padding: 20px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+  }
+  .clock-big {
+    font-size: 54px;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .date-small {
+    font-size: 14px;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+  .weather-info {
+    text-align: right;
+  }
+  .temp {
+    font-size: 28px;
+    font-weight: 300;
+  }
+  /* Сетка приложений */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 10px;
+    padding: 15px;
+    flex-grow: 1;
+    align-content: start;
+  }
+  .app-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .app-item:active {
+    transform: scale(0.9);
+  }
+  .app-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+    object-fit: cover;
+    margin-bottom: 6px;
+  }
+  .app-title {
+    font-size: 12px;
+    text-align: center;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.85);
+    line-height: 1.2;
+    max-width: 78px;
+    word-wrap: break-word;
+  }
+  /* Индикатор страниц */
+  .page-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+  }
+  .dot.active {
+    background: white;
+    border-radius: 2px;
+  }
+  /* Нижний док (пустой каркас под будущие системные иконки) */
+  .dock {
+    height: 92px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.15);
+  }
+  /* Навбар */
+  .nav-bar {
+    height: 44px;
+    background: #000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    font-size: 18px;
+    z-index: 20;
+  }
+  .nav-btn {
+    padding: 8px 30px;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s;
+  }
+  .nav-btn:active {
+    opacity: 1;
+  }
+  /* Окно запущенной игры с анимацией открытия */
+  .app-window {
+    position: absolute;
+    top: 26px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 70px);
+    background: #000;
+    z-index: 15;
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .app-window.open {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  .app-window iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-screen" id="screen">
+  <!-- Статус-бар -->
+  <div class="status-bar">
+    <span>MegaFon</span>
+    <div class="status-icons">
+      <span>Wi-Fi</span>
+      <span>89% 🔋</span>
+      <span id="status-time">12:00</span>
+    </div>
+  </div>
+
+  <!-- Виджет часов -->
+  <div class="weather-widget">
+    <div>
+      <div class="clock-big" id="widget-time">12:00</div>
+      <div class="date-small" id="widget-date">чт, 10 декабря</div>
+    </div>
+    <div class="weather-info">
+      <div class="temp">+6°C ☁️</div>
+      <div class="date-small">Classic OS</div>
+    </div>
+  </div>
+
+  <!-- Сетка игр -->
+  <div class="app-grid">
+    <div class="app-item" onclick="openApp('https://github.io')">
+      <img src="assets/talkingtomcat.png" alt="Talking Tom Cat" class="app-icon">
+      <span class="app-title">Talking Tom Cat</span>
+    </div>
+  </div>
+
+  <!-- Точки экранов -->
+  <div class="page-dots">
+    <div class="dot active"></div>
+  </div>
+
+  <!-- Нижний док -->
+  <div class="dock" id="dock"></div>
+
+  <!-- Панель навигации -->
+  <div class="nav-bar">
+    <div class="nav-btn" onclick="closeApp()" title="Назад">◁</div>
+    <div class="nav-btn" onclick="closeApp()" title="Домой">○</div>
+    <div class="nav-btn" title="Недавние">□</div>
+  </div>
+
+  <!-- Окно приложения -->
+  <div class="app-window" id="app-window">
+    <iframe id="app-frame" src="" allow="microphone; autoplay; fullscreen"></iframe>
+  </div>
+</div>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const mins = String(now.getMinutes()).padStart(2, '0');
+    const timeStr = `${hours}:${mins}`;
+    
+    document.getElementById('status-time').textContent = timeStr;
+    document.getElementById('widget-time').textContent = timeStr;
+
+    const days = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    document.getElementById('widget-date').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function openApp(url) {
+    const win = document.getElementById('app-window');
+    const frame = document.getElementById('app-frame');
+    frame.src = url;
+    win.classList.add('open');
+  }
+
+  function closeApp() {
+    const win = document.getElementById('app-window');
+    const frame = document.getElementById('app-frame');
+    if (!win.classList.contains('open')) return;
+    
+    win.classList.remove('open');
+    setTimeout(() => {
+      frame.src = '';
+    }, 200);
+  }
+</script>
+
+</body>
+</html>
