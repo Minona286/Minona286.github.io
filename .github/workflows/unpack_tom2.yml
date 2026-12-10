@@ -1,0 +1,79 @@
+name: Unpack Tom 2 Assets
+
+on:
+  push:
+    paths:
+      - '**/AnimationsTom2.7z'
+      - '**/AnimationsTom2Low.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install p7zip
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full
+
+      - name: Unpack and generate frames_map.json
+        run: |
+          mkdir -p tom2/assets/animations/hd
+          mkdir -p tom2/assets/animations/low
+
+          HD_ARCHIVE=$(find . -name "AnimationsTom2.7z" | head -n 1)
+          if [ -n "$HD_ARCHIVE" ]; then
+            7z x "$HD_ARCHIVE" -o/tmp/hd_extract -y
+            if [ -d "/tmp/hd_extract/AnimationsTom2" ]; then
+              cp -r /tmp/hd_extract/AnimationsTom2/* tom2/assets/animations/hd/
+            else
+              cp -r /tmp/hd_extract/* tom2/assets/animations/hd/
+            fi
+            rm -f "$HD_ARCHIVE"
+          fi
+
+          LOW_ARCHIVE=$(find . -name "AnimationsTom2Low.zip" | head -n 1)
+          if [ -n "$LOW_ARCHIVE" ]; then
+            7z x "$LOW_ARCHIVE" -o/tmp/low_extract -y
+            if [ -d "/tmp/low_extract/AnimationsTom2Low" ]; then
+              cp -r /tmp/low_extract/AnimationsTom2Low/* tom2/assets/animations/low/
+            else
+              cp -r /tmp/low_extract/* tom2/assets/animations/low/
+            fi
+            rm -f "$LOW_ARCHIVE"
+          fi
+
+          python3 - << 'EOF'
+          import os, json
+
+          base_dir = "tom2/assets/animations/hd"
+          if not os.path.exists(base_dir) or not os.listdir(base_dir):
+              base_dir = "tom2/assets/animations/low"
+
+          frames_map = {}
+          if os.path.exists(base_dir):
+              for folder in sorted(os.listdir(base_dir)):
+                  folder_path = os.path.join(base_dir, folder)
+                  if os.path.isdir(folder_path):
+                      files = sorted([
+                          f for f in os.listdir(folder_path)
+                          if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))
+                      ])
+                      if files:
+                          frames_map[folder] = files
+
+          with open("tom2/frames_map.json", "w", encoding="utf-8") as f:
+              json.dump(frames_map, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Commit and push unpacked files
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Unpack Tom 2 animations and generate frames_map.json" && git push)
+          
