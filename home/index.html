@@ -609,14 +609,27 @@
 
   <!-- Окно Android Market -->
   <div class="app-window" id="market-window">
-    <div class="market-header">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <img src="assets/market.png" alt="" style="width:24px;height:24px;border-radius:4px;" onerror="this.style.display='none'">
-        <span>Android Market</span>
+    <div class="market-top">
+      <div class="market-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="assets/market.png" alt="" style="width:24px;height:24px;border-radius:4px;" onerror="this.style.display='none'">
+          <span>market</span>
+        </div>
+        <span style="font-size:16px;">🔍</span>
       </div>
-      <span style="font-size:12px;opacity:0.9;">Talking Friends</span>
+      <div class="market-cats">
+        <div class="market-cat active" onclick="setMarketTab('all', this)">
+          <span style="font-size:18px;">🎮</span>
+          <span>Games</span>
+        </div>
+        <div class="market-cat" onclick="setMarketTab('installed', this)">
+          <span style="font-size:18px;">📥</span>
+          <span>Downloads</span>
+        </div>
+      </div>
     </div>
-    <div class="sys-body" id="market-list"></div>
+    <div class="market-section" id="market-section-title">Featured</div>
+    <div class="market-list" id="market-list"></div>
   </div>
 
   <!-- Окно Iframe Browser -->
