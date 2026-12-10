@@ -4,40 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Super Web Maker</title>
+    <style>
         * {
-            <style>
-
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-}
-html, body {
-    position: fixed;
-    inset: 0;
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100dvh;
-    background: #000;
-    color: white;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    overflow: hidden;
-}
-#screen-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: #000;
-    overflow: hidden;
-}
-.screen {
-    position: absolute;
-    inset: 0;
-    display: none;
-    flex-direction: column;
-}
-.screen.active { display: flex; }
-
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            position: fixed;
+            inset: 0;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100dvh;
+            background: #000;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        #screen-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+        }
+        .screen.active { display: flex; }
+        
 /* 0. ИНТРО ДНЕЙ НЕДЕЛИ */
 #intro-screen { background: #ffdd00; z-index: 50; }
 #introCanvas { width: 100%; height: 100%; display: block; }
