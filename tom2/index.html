@@ -655,19 +655,80 @@
     }
 
     async function loadFramesMap() {
-      try {
-        const res = await fetch(`frames_map.json?v=${Date.now()}`);
-        if (!res.ok) {
-          showToast(`Ошибка ${res.status}: нет frames_map.json`);
+          function getFrameUrl(folder, file) {
+      return `assets/animations/${state.quality}/${folder}/${file}`;
+    }
+
+    function stopCurrentAnim() {
+      clearInterval(animTimer);
+      clearTimeout(cakeTimer);
+      zoneCake.classList.add("hidden-el");
+    }
+
+    function playOverlay(folder) {
+      const list = framesMap[folder];
+      if (!list || !list.length) return;
+      clearInterval(overlayTimer);
+      let idx = 0;
+      tomOverlay.src = getFrameUrl(folder, list[0]);
+      tomOverlay.classList.remove("hidden-el");
+      overlayTimer = setInterval(() => {
+        idx++;
+        if (idx >= list.length) {
+          clearInterval(overlayTimer);
+          tomOverlay.classList.add("hidden-el");
           return;
         }
-        framesMap = await res.json();
-        const count = Object.keys(framesMap).length;
-        showToast(`Загружено папок: ${count}`);
-      } catch (e) {
-        showToast(`Сбой JS: ${e.message}`);
+        tomOverlay.src = getFrameUrl(folder, list[idx]);
+      }, 1000 / FPS);
+    }
+
+    function playAnim(folder, options = {}) {
+      const { loop = false, sound = null, overlay = null, onComplete = null, busy = true } = options;
+      const list = framesMap[folder];
+      if (!list || !list.length) {
+        if (onComplete) onComplete();
         return;
       }
+
+      stopCurrentAnim();
+      clearTimeout(idleTimer);
+      isBusy = busy;
+
+      if (sound) playSound(sound);
+      if (overlay) playOverlay(overlay);
+
+      let idx = 0;
+      tomFrame.src = getFrameUrl(folder, list[0]);
+
+      animTimer = setInterval(() => {
+        idx++;
+        if (idx >= list.length) {
+          if (loop) {
+            idx = 0;
+          } else {
+            stopCurrentAnim();
+            isBusy = false;
+            if (onComplete) {
+              onComplete();
+            } else {
+              returnToIdle();
+            }
+            return;
+          }
+        }
+        tomFrame.src = getFrameUrl(folder, list[idx]);
+      }, 1000 / FPS);
+    }
+
+    function returnToIdle() {
+      if (isFartState && framesMap["fart_listen"]) {
+        tomFrame.src = getFrameUrl("fart_listen", framesMap["fart_listen"][0]);
+        return;
+      }
+      startIdleLoop();
+    }
+
       startIdleLoop();
     }
               function startIdleLoop() {
