@@ -17,15 +17,15 @@
   .regen-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; }
   .screen.active { display: flex; }
-  .display-box { padding: 16px; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between; background: #151515; min-height: 68px; }
-  .dial-input { font-size: 28px; letter-spacing: 2px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .backspace-btn { background: none; border: none; color: #888; font-size: 22px; padding: 8px 12px; cursor: pointer; }
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; background: #121212; }
-  .num-btn { background: #161616; border: none; border-right: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; color: #fff; font-size: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .display-box { padding: 10px 14px; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between; background: #151515; min-height: 52px; flex-shrink: 0; }
+  .dial-input { font-size: 24px; letter-spacing: 2px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .backspace-btn { background: none; border: none; color: #888; font-size: 20px; padding: 6px 10px; cursor: pointer; }
+  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; min-height: 0; background: #121212; }
+  .num-btn { background: #161616; border: none; border-right: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; color: #fff; font-size: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
   .num-btn:active { background: #2a2a2a; }
-  .num-sub { font-size: 10px; color: #777; margin-top: 2px; letter-spacing: 1px; }
-  .call-action-bar { padding: 12px; background: #181818; border-top: 1px solid #333; display: flex; gap: 10px; }
-  .btn-call { flex: 1; background: #2e7d32; color: #fff; border: none; padding: 14px; font-size: 18px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+  .num-sub { font-size: 9px; color: #777; margin-top: 1px; letter-spacing: 1px; }
+  .call-action-bar { padding: 10px 12px; background: #181818; border-top: 1px solid #333; display: flex; gap: 10px; flex-shrink: 0; }
+  .btn-call { flex: 1; background: #2e7d32; color: #fff; border: none; padding: 12px; font-size: 16px; border-radius: 4px; font-weight: bold; cursor: pointer; }
   .btn-save-num { background: #262626; color: #ccc; border: 1px solid #444; padding: 0 16px; border-radius: 4px; font-size: 20px; cursor: pointer; }
     .contact-add-form { padding: 12px; background: #181818; border-bottom: 1px solid #333; display: flex; gap: 8px; }
   .contact-add-form input { flex: 1; background: #121212; border: 1px solid #333; color: #fff; padding: 8px 10px; border-radius: 3px; font-size: 13px; }
