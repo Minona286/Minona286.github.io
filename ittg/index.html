@@ -132,54 +132,85 @@ sbBtn.onclick = () => { sbFilterActive = !sbFilterActive; sbBtn.classList.toggle
 
 // Extract 4 animation frames (idle + walk cycle) from sprite sheets
 const heroFrames = { mario: [], luigi: [], marioHead: null, luigiHead: null };
+const heroFrames = { mario: [], luigi: [], marioHead: null, luigiHead: null };
 function loadAndCropPaperHero(who, sheetUrl) {
   return new Promise((resolve) => {
-    const img = new Image(); img.crossOrigin = 'anonymous';
+    const img = new Image();
     img.onload = () => {
-      const cols = who === 'luigi' ? 6 : 16, rows = who === 'luigi' ? 3 : 24;
-      const cw = Math.floor(img.width / cols), ch = Math.floor(img.height / rows);
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = Math.min(img.height, 90);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
+      const w = c.width, h = c.height;
+      const r0 = d[0], g0 = d[1], b0 = d[2];
+
+      // Flood-fill background from border ONLY (keeps white eyes & gloves solid!)
+      const visited = new Uint8Array(w * h);
+      const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+      while (stack.length) {
+        const [x, y] = stack.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const idx = y * w + x;
+        if (visited[idx]) continue;
+        visited[idx] = 1;
+        const p = idx * 4;
+        if (Math.abs(d[p]-r0)<28 && Math.abs(d[p+1]-g0)<28 && Math.abs(d[p+2]-b0)<28) {
+          d[p+3] = 0;
+          stack.push([x+1, y], [x-1, y], [x, y+1], [x, y-1]);
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+
+      // Scan columns in top row to find exact sprite boxes
+      const boxes = [];
+      let inSprite = false, startX = 0;
+      for (let x = 0; x < w; x++) {
+        let hasPixel = false;
+        for (let y = 2; y < h - 2; y++) {
+          if (d[(y * w + x) * 4 + 3] > 0) { hasPixel = true; break; }
+        }
+        if (hasPixel && !inSprite) { inSprite = true; startX = x; }
+        else if (!hasPixel && inSprite) {
+          inSprite = false;
+          if (x - startX > 12) boxes.push({ x: startX, w: x - startX });
+          if (boxes.length >= 4) break;
+        }
+      }
+
       heroFrames[who] = [];
-      for (let f = 0; f < 4; f++) {
-        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-        const ctx = c.getContext('2d'); ctx.drawImage(img, f * cw, 0, cw, ch, 0, 0, cw, ch);
-        const id = ctx.getImageData(0, 0, cw, ch), d = id.data;
-        const r0 = d[0], g0 = d[1], b0 = d[2];
-        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i]-r0)<25 && Math.abs(d[i+1]-g0)<25 && Math.abs(d[i+2]-b0)<25) d[i+3] = 0;
-        ctx.putImageData(id, 0, 0);
-        const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.NearestFilter;
+      boxes.forEach((box, idx) => {
+        let minY = h, maxY = 0;
+        for (let y = 2; y < h; y++) {
+          for (let x = box.x; x < box.x + box.w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 0) {
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        const fh = Math.max(16, maxY - minY + 1);
+        const fc = document.createElement('canvas');
+        fc.width = box.w; fc.height = fh;
+        fc.getContext('2d').drawImage(c, box.x, minY, box.w, fh, 0, 0, box.w, fh);
+        const tex = new THREE.CanvasTexture(fc);
+        tex.magFilter = THREE.NearestFilter;
         heroFrames[who].push(tex);
-        if (f === 0) {
+
+        if (idx === 0) {
           const hc = document.createElement('canvas'); hc.width = 48; hc.height = 48;
           const hctx = hc.getContext('2d'); hctx.imageSmoothingEnabled = false;
-          hctx.drawImage(c, 0, 0, cw, Math.floor(ch * 0.58), 0, 0, 48, 48);
+          hctx.drawImage(fc, 0, 0, box.w, Math.floor(fh * 0.58), 0, 0, 48, 48);
           heroFrames[who + 'Head'] = hc.toDataURL();
         }
-      }
+      });
       resolve(true);
     };
-    img.onerror = () => {
-      heroFrames[who] = [];
-      for (let f = 0; f < 4; f++) {
-        const c = document.createElement('canvas'); c.width = 64; c.height = 96;
-        const ctx = c.getContext('2d'), col = who === 'mario' ? '#e53935' : '#43a047';
-        const step = (f % 2 === 1) ? 4 : -4;
-        ctx.fillStyle = col; ctx.fillRect(16, 8, 32, 12); ctx.fillStyle = '#ffcc80'; ctx.fillRect(18, 20, 28, 22);
-        ctx.fillStyle = '#3e2723'; ctx.fillRect(26, 32, 18, 5); ctx.fillStyle = col; ctx.fillRect(14, 42, 36, 24);
-        ctx.fillStyle = '#1e88e5'; ctx.fillRect(18, 46, 28, 34);
-        ctx.fillStyle = '#5d4037'; ctx.fillRect(14 + step, 80, 14, 12); ctx.fillRect(36 - step, 80, 14, 12);
-        const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.NearestFilter;
-        heroFrames[who].push(tex);
-        if (f === 0) {
-          const hc = document.createElement('canvas'); hc.width = 48; hc.height = 48;
-          hc.getContext('2d').drawImage(c, 10, 4, 44, 44, 0, 0, 48, 48);
-          heroFrames[who + 'Head'] = hc.toDataURL();
-        }
-      }
-      resolve(false);
-    };
-    img.src = sheetUrl;
+    img.onerror = () => resolve(false);
+    img.src = sheetUrl + '?v=' + Date.now();
   });
 }
+
   const canvas = document.getElementById('three-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(360, 640, false);
