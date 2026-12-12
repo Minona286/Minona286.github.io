@@ -125,13 +125,14 @@ let peer = null, myNumber = '', dialValue = '', currentCall = null, localStream 
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 const DTMF_FREQS = {
-  '1':, '2':, '3':,
-  '4':, '5':, '6':,
-  '7':, '8':, '9':,
-  '*':, '0':, '#': [941, 1477]
+  '1': new Array(697, 1209), '2': new Array(697, 1336), '3': new Array(697, 1477),
+  '4': new Array(770, 1209), '5': new Array(770, 1336), '6': new Array(770, 1477),
+  '7': new Array(852, 1209), '8': new Array(852, 1336), '9': new Array(852, 1477),
+  '*': new Array(941, 1209), '0': new Array(941, 1336), '#': new Array(941, 1477)
 };
 
 function playTone(freqs, duration = 0.12) {
+  if (!freqs) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
   freqs.forEach(f => {
     const osc = audioCtx.createOscillator();
@@ -148,7 +149,10 @@ function playTone(freqs, duration = 0.12) {
 
 function startRingtone() {
   stopRingtone();
-  const beep = () => { playTone(, 0.35); setTimeout(() => playTone(, 0.35), 450); };
+  const beep = () => {
+    playTone(new Array(440, 480), 0.35);
+    setTimeout(() => playTone(new Array(440, 480), 0.35), 450);
+  };
   beep();
   ringInterval = setInterval(beep, 2200);
 }
