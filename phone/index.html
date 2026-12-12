@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Телефон</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Roboto', sans-serif; }
+  body { background: #121212; color: #e0e0e0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .tabs { display: flex; background: #1b1b1b; border-bottom: 1px solid #333; }
+  .tab { flex: 1; text-align: center; padding: 14px 0; font-size: 13px; font-weight: bold; text-transform: uppercase; color: #888; border-bottom: 3px solid transparent; cursor: pointer; }
+  .tab.active { color: #fff; border-bottom-color: #33b5e5; }
+  .my-number-bar { background: #181818; padding: 10px 14px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .my-num-val { color: #33b5e5; font-weight: bold; font-size: 15px; letter-spacing: 1px; }
+  .regen-btn { background: #262626; color: #ccc; border: 1px solid #444; padding: 5px 10px; border-radius: 3px; font-size: 11px; cursor: pointer; }
+  .regen-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; }
+  .screen.active { display: flex; }
+  .display-box { padding: 16px; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between; background: #151515; min-height: 68px; }
+  .dial-input { font-size: 28px; letter-spacing: 2px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .backspace-btn { background: none; border: none; color: #888; font-size: 22px; padding: 8px 12px; cursor: pointer; }
+  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; background: #121212; }
+  .num-btn { background: #161616; border: none; border-right: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; color: #fff; font-size: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .num-btn:active { background: #2a2a2a; }
+  .num-sub { font-size: 10px; color: #777; margin-top: 2px; letter-spacing: 1px; }
+  .call-action-bar { padding: 12px; background: #181818; border-top: 1px solid #333; display: flex; gap: 10px; }
+  .btn-call { flex: 1; background: #2e7d32; color: #fff; border: none; padding: 14px; font-size: 18px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+  .btn-save-num { background: #262626; color: #ccc; border: 1px solid #444; padding: 0 16px; border-radius: 4px; font-size: 20px; cursor: pointer; }
+    .contact-add-form { padding: 12px; background: #181818; border-bottom: 1px solid #333; display: flex; gap: 8px; }
+  .contact-add-form input { flex: 1; background: #121212; border: 1px solid #333; color: #fff; padding: 8px 10px; border-radius: 3px; font-size: 13px; }
+  .contact-add-form button { background: #33b5e5; color: #000; border: none; padding: 0 14px; font-weight: bold; border-radius: 3px; cursor: pointer; }
+  .contact-list { flex: 1; overflow-y: auto; }
+  .contact-item { padding: 14px 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; }
+  .c-name { font-size: 16px; color: #fff; font-weight: 500; }
+  .c-num { font-size: 13px; color: #888; margin-top: 2px; }
+  .c-actions { display: flex; gap: 10px; }
+  .c-call { background: #2e7d32; color: #fff; border: none; padding: 8px 14px; border-radius: 3px; cursor: pointer; font-size: 13px; }
+  .c-del { background: #333; color: #bbb; border: none; padding: 8px 10px; border-radius: 3px; cursor: pointer; font-size: 13px; }
+  .call-overlay { position: fixed; inset: 0; background: #101010; z-index: 100; display: none; flex-direction: column; justify-content: space-between; padding: 40px 20px; text-align: center; }
+  .call-overlay.show { display: flex; }
+  .call-status { font-size: 14px; color: #33b5e5; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .caller-name { font-size: 28px; color: #fff; font-weight: bold; }
+  .caller-number { font-size: 16px; color: #888; margin-top: 6px; }
+  .call-timer { font-size: 18px; color: #aaa; margin-top: 16px; font-variant-numeric: tabular-nums; }
+  .call-controls { display: flex; flex-direction: column; gap: 14px; }
+  .ctrl-row { display: flex; gap: 12px; justify-content: center; }
+  .ctrl-btn { flex: 1; padding: 16px; border: 1px solid #333; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; color: #fff; background: #1e1e1e; }
+  .ctrl-btn.accept { background: #2e7d32; border-color: #2e7d32; }
+  .ctrl-btn.decline, .ctrl-btn.end { background: #c62828; border-color: #c62828; }
+  .ctrl-btn.hold.active { background: #f57c00; border-color: #f57c00; color: #000; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f44336; margin-right: 6px; }
+  .status-dot.online { background: #4caf50; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dialer', this)">Телефон</div>
+  <div class="tab" onclick="switchTab('contacts', this)">Контакты</div>
+</div>
+<div class="my-number-bar">
+  <div><span class="status-dot" id="netDot"></span>Мой номер: <span class="my-num-val" id="myNumDisplay">...</span></div>
+  <button class="regen-btn" id="regenBtn" onclick="regenerateNumber()">Сменить</button>
+</div>
+<div class="screen active" id="tab-dialer">
+  <div class="display-box">
+    <div class="dial-input" id="dialDisplay"></div>
+    <button class="backspace-btn" onclick="backspaceDial()">⌫</button>
+  </div>
+  <div class="numpad">
+    <button class="num-btn" onclick="pressDigit('1')">1<span class="num-sub">&nbsp;</span></button>
+    <button class="num-btn" onclick="pressDigit('2')">2<span class="num-sub">ABC</span></button>
+    <button class="num-btn" onclick="pressDigit('3')">3<span class="num-sub">DEF</span></button>
+    <button class="num-btn" onclick="pressDigit('4')">4<span class="num-sub">GHI</span></button>
+    <button class="num-btn" onclick="pressDigit('5')">5<span class="num-sub">JKL</span></button>
+    <button class="num-btn" onclick="pressDigit('6')">6<span class="num-sub">MNO</span></button>
+    <button class="num-btn" onclick="pressDigit('7')">7<span class="num-sub">PQRS</span></button>
+    <button class="num-btn" onclick="pressDigit('8')">8<span class="num-sub">TUV</span></button>
+    <button class="num-btn" onclick="pressDigit('9')">9<span class="num-sub">WXYZ</span></button>
+    <button class="num-btn" onclick="pressDigit('*')">*<span class="num-sub">&nbsp;</span></button>
+    <button class="num-btn" onclick="pressDigit('0')">0<span class="num-sub">+</span></button>
+    <button class="num-btn" onclick="pressDigit('#')">#<span class="num-sub">&nbsp;</span></button>
+  </div>
+  <div class="call-action-bar">
+    <button class="btn-save-num" title="В контакты" onclick="quickSaveContact()">+</button>
+    <button class="btn-call" onclick="startOutgoingCall()">Позвонить</button>
+  </div>
+</div>
+<div class="screen" id="tab-contacts">
+  <div class="contact-add-form">
+    <input type="text" id="cNameInput" placeholder="Имя">
+    <input type="tel" id="cNumInput" placeholder="Номер (6 цифр)" maxlength="7">
+    <button onclick="addContact()">OK</button>
+  </div>
+  <div class="contact-list" id="contactList"></div>
+</div>
+<div class="call-overlay" id="callOverlay">
+  <div>
+    <div class="call-status" id="callStatus">Входящий вызов</div>
+    <div class="caller-name" id="callerName">Неизвестный</div>
+    <div class="caller-number" id="callerNumber">000-000</div>
+    <div class="call-timer" id="callTimer">00:00</div>
+  </div>
+  <div class="call-controls" id="incomingControls">
+    <div class="ctrl-row">
+      <button class="ctrl-btn decline" onclick="rejectCall()">Отклонить</button>
+      <button class="ctrl-btn accept" onclick="acceptCall()">Принять</button>
+    </div>
+  </div>
+  <div class="call-controls" id="activeControls" style="display:none;">
+    <div class="ctrl-row">
+      <button class="ctrl-btn hold" id="holdBtn" onclick="toggleHold()">Придержать</button>
+      <button class="ctrl-btn decline" onclick="endCall()">Сбросить</button>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn end" onclick="endCall()">Завершить вызов</button>
+    </div>
+  </div>
+</div>
+<audio id="remoteAudio" autoplay></audio>
+<script>
+const PEER_PREFIX = 'retro-launcher-tel-';
+const COOLDOWN_MS = 3600 * 1000;
+let peer = null, myNumber = '', dialValue = '', currentCall = null, localStream = null, isHold = false, timerInterval = null, secondsElapsed = 0, ringInterval = null;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const DTMF_FREQS = {
+  '1':, '2':, '3':,
+  '4':, '5':, '6':,
+  '7':, '8':, '9':,
+  '*':, '0':, '#': [941, 1477]
+};
+
+function playTone(freqs, duration = 0.12) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  freqs.forEach(f => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  });
+}
+
+function startRingtone() {
+  stopRingtone();
+  const beep = () => { playTone(, 0.35); setTimeout(() => playTone(, 0.35), 450); };
+  beep();
+  ringInterval = setInterval(beep, 2200);
+}
+function stopRingtone() { if (ringInterval) clearInterval(ringInterval); ringInterval = null; }
+  function generateRandomNum() {
+  const n = Math.floor(100000 + Math.random() * 900000).toString();
+  return n.slice(0, 3) + '-' + n.slice(3);
+}
+
+function initNumber() {
+  myNumber = localStorage.getItem('retro_phone_num');
+  if (!myNumber) { myNumber = generateRandomNum(); localStorage.setItem('retro_phone_num', myNumber); }
+  document.getElementById('myNumDisplay').textContent = myNumber;
+  initPeer();
+}
+
+function updateCooldownUI() {
+  const lastRegen = parseInt(localStorage.getItem('retro_phone_regen_ts') || '0', 10);
+  const btn = document.getElementById('regenBtn');
+  const diff = Date.now() - lastRegen;
+  if (diff < COOLDOWN_MS) {
+    btn.disabled = true;
+    const remSec = Math.ceil((COOLDOWN_MS - diff) / 1000);
+    btn.textContent = `${Math.floor(remSec / 60).toString().padStart(2, '0')}:${(remSec % 60).toString().padStart(2, '0')}`;
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Сменить';
+  }
+}
+setInterval(updateCooldownUI, 1000);
+
+function regenerateNumber() {
+  const lastRegen = parseInt(localStorage.getItem('retro_phone_regen_ts') || '0', 10);
+  if (Date.now() - lastRegen < COOLDOWN_MS) return;
+  myNumber = generateRandomNum();
+  localStorage.setItem('retro_phone_num', myNumber);
+  localStorage.setItem('retro_phone_regen_ts', Date.now().toString());
+  document.getElementById('myNumDisplay').textContent = myNumber;
+  updateCooldownUI();
+  if (peer) peer.destroy();
+  initPeer();
+  }
+  function initPeer() {
+  peer = new Peer(PEER_PREFIX + myNumber.replace('-', ''));
+  peer.on('open', () => document.getElementById('netDot').classList.add('online'));
+  peer.on('disconnected', () => document.getElementById('netDot').classList.remove('online'));
+  peer.on('call', (call) => {
+    if (currentCall) return call.close();
+    currentCall = call;
+    const rawFrom = call.peer.replace(PEER_PREFIX, '');
+    const formattedFrom = rawFrom.slice(0, 3) + '-' + rawFrom.slice(3);
+    const contactName = findContactName(formattedFrom);
+    showCallScreen('Входящий вызов', contactName || 'Неизвестный', formattedFrom, true);
+    startRingtone();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification('Входящий вызов', { body: `Звонит: ${contactName || formattedFrom}` });
+      n.onclick = () => { window.focus(); n.close(); };
+    }
+    call.on('close', resetCallUI);
+    call.on('error', resetCallUI);
+  });
+}
+
+async function startOutgoingCall(targetNum) {
+  const numToCall = (targetNum || dialValue).replace(/\D/g, '');
+  if (numToCall.length !== 6) return alert('Введите 6-значный номер');
+  if (numToCall === myNumber.replace('-', '')) return alert('Нельзя позвонить самому себе');
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return alert('Нет доступа к микрофону'); }
+  const formatted = numToCall.slice(0, 3) + '-' + numToCall.slice(3);
+  showCallScreen('Вызов...', findContactName(formatted) || 'Абонент', formatted, false);
+  const call = peer.call(PEER_PREFIX + numToCall, localStream);
+  currentCall = call;
+  call.on('stream', (remoteStream) => { document.getElementById('callStatus').textContent = 'Разговор'; document.getElementById('remoteAudio').srcObject = remoteStream; startCallTimer(); });
+  call.on('close', resetCallUI);
+  call.on('error', resetCallUI);
+  }
+  async function acceptCall() {
+  stopRingtone();
+  try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { alert('Нет доступа к микрофону'); return rejectCall(); }
+  currentCall.answer(localStream);
+  document.getElementById('incomingControls').style.display = 'none';
+  document.getElementById('activeControls').style.display = 'flex';
+  document.getElementById('callStatus').textContent = 'Разговор';
+  currentCall.on('stream', (remoteStream) => { document.getElementById('remoteAudio').srcObject = remoteStream; startCallTimer(); });
+}
+
+function rejectCall() { stopRingtone(); if (currentCall) currentCall.close(); resetCallUI(); }
+function endCall() { if (currentCall) currentCall.close(); resetCallUI(); }
+
+function toggleHold() {
+  isHold = !isHold;
+  const btn = document.getElementById('holdBtn');
+  if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = !isHold);
+  document.getElementById('remoteAudio').muted = isHold;
+  btn.classList.toggle('active', isHold);
+  btn.textContent = isHold ? 'Снять с удержания' : 'Придержать';
+  document.getElementById('callStatus').textContent = isHold ? 'На удержании' : 'Разговор';
+}
+
+function showCallScreen(status, name, num, isIncoming) {
+  document.getElementById('callStatus').textContent = status;
+  document.getElementById('callerName').textContent = name;
+  document.getElementById('callerNumber').textContent = num;
+  document.getElementById('callTimer').textContent = '00:00';
+  document.getElementById('incomingControls').style.display = isIncoming ? 'flex' : 'none';
+  document.getElementById('activeControls').style.display = isIncoming ? 'none' : 'flex';
+  document.getElementById('callOverlay').classList.add('show');
+}
+  function resetCallUI() {
+  stopRingtone(); clearInterval(timerInterval); timerInterval = null; secondsElapsed = 0; isHold = false;
+  document.getElementById('holdBtn').classList.remove('active');
+  document.getElementById('holdBtn').textContent = 'Придержать';
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  currentCall = null;
+  document.getElementById('callOverlay').classList.remove('show');
+}
+
+function startCallTimer() {
+  if (timerInterval) return;
+  secondsElapsed = 0;
+  timerInterval = setInterval(() => {
+    secondsElapsed++;
+    document.getElementById('callTimer').textContent = `${Math.floor(secondsElapsed / 60).toString().padStart(2, '0')}:${(secondsElapsed % 60).toString().padStart(2, '0')}`;
+  }, 1000);
+}
+
+function pressDigit(d) {
+  if (DTMF_FREQS[d]) playTone(DTMF_FREQS[d], 0.12);
+  if (dialValue.replace('-', '').length >= 6) return;
+  dialValue += d;
+  if (dialValue.length === 3) dialValue += '-';
+  document.getElementById('dialDisplay').textContent = dialValue;
+}
+
+function backspaceDial() {
+  if (!dialValue) return;
+  if (dialValue.endsWith('-')) dialValue = dialValue.slice(0, -1);
+  dialValue = dialValue.slice(0, -1);
+  document.getElementById('dialDisplay').textContent = dialValue;
+}
+
+function getContacts() { return JSON.parse(localStorage.getItem('retro_phone_contacts') || '[]'); }
+function saveContacts(list) { localStorage.setItem('retro_phone_contacts', JSON.stringify(list)); renderContacts(); }
+function findContactName(num) { const c = getContacts().find(i => i.num === num); return c ? c.name : null; }
+
+function addContact() {
+  const name = document.getElementById('cNameInput').value.trim();
+  const raw = document.getElementById('cNumInput').value.replace(/\D/g, '');
+  if (!name || raw.length !== 6) return alert('Укажи имя и 6 цифр номера');
+  const list = getContacts(); list.push({ name, num: raw.slice(0, 3) + '-' + raw.slice(3) }); saveContacts(list);
+  document.getElementById('cNameInput').value = ''; document.getElementById('cNumInput').value = '';
+}
+
+function quickSaveContact() {
+  const raw = dialValue.replace(/\D/g, '');
+  if (raw.length !== 6) return alert('Сначала набери 6-значный номер');
+  const name = prompt('Имя нового контакта:');
+  if (!name) return;
+  const list = getContacts(); list.push({ name: name.trim(), num: raw.slice(0, 3) + '-' + raw.slice(3) }); saveContacts(list);
+}
+
+function deleteContact(idx) { const list = getContacts(); list.splice(idx, 1); saveContacts(list); }
+
+function renderContacts() {
+  const el = document.getElementById('contactList');
+  const list = getContacts();
+  el.innerHTML = list.length ? list.map((c, i) => `<div class="contact-item"><div><div class="c-name">${c.name}</div><div class="c-num">${c.num}</div></div><div class="c-actions"><button class="c-call" onclick="startOutgoingCall('${c.num}')">Звонок</button><button class="c-del" onclick="deleteContact(${i})">✕</button></div></div>`).join('') : '<div style="padding:20px;color:#666;text-align:center;">Список контактов пуст</div>';
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  el.classList.add('active'); document.getElementById('tab-' + tab).classList.add('active');
+}
+
+initNumber(); updateCooldownUI(); renderContacts();
+</script>
+</body>
+</html>
