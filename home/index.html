@@ -390,11 +390,11 @@
   applySystemSettings();
 
     const BASE_APPS = [
-    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: '../tom/', defaultInstalled: true, isSystem: false },
-    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: '../tom2/', defaultInstalled: true, isSystem: false },
-    { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: '../ittg/', defaultInstalled: false, isSystem: false },
-    { id: 'phone', title: 'Телефон', dev: 'System', icon: 'assets/phone.png', url: '../phone.html', defaultInstalled: true, isSystem: true },
-    { id: 'files', title: 'Файлы', dev: 'System', icon: 'assets/files.png', url: '../files.html', defaultInstalled: true, isSystem: true }
+    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: 'tom/', defaultInstalled: true, isSystem: false },
+    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: 'tom2/', defaultInstalled: true, isSystem: false },
+    { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: 'ittg/', defaultInstalled: false, isSystem: false },
+    { id: 'phone', title: 'Телефон', dev: 'Minona286', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMyZTdkMzIiLz48cGF0aCBkPSJNMTQgMTFoNnYyIDZsLTMgM2MyIDQgNSA3IDkgOWwzLTNoNnY2YzAgMS0xIDItMiAyLTEyIDAtMjItMTAtMjItMjIgMC0xIDEtMiAyLTJ6IiBmaWxsPSIjZmZmIi8+PC9zdmc+', url: 'phone.html', defaultInstalled: true, isSystem: true },
+    { id: 'files', title: 'Файлы', dev: 'System', icon: 'assets/files.png', url: 'files.html', defaultInstalled: true, isSystem: true }
   ];
 
   let installedIds = JSON.parse(localStorage.getItem('classic_launcher_installed') || 'null');
