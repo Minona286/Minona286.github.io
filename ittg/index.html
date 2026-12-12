@@ -132,7 +132,6 @@ sbBtn.onclick = () => { sbFilterActive = !sbFilterActive; sbBtn.classList.toggle
 
 // Extract 4 animation frames (idle + walk cycle) from sprite sheets
 const heroFrames = { mario: [], luigi: [], marioHead: null, luigiHead: null };
-const heroFrames = { mario: [], luigi: [], marioHead: null, luigiHead: null };
 function loadAndCropPaperHero(who, sheetUrl) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -145,33 +144,39 @@ function loadAndCropPaperHero(who, sheetUrl) {
       const w = c.width, h = c.height;
       const r0 = d[0], g0 = d[1], b0 = d[2];
 
-      // Flood-fill background from border ONLY (keeps white eyes & gloves solid!)
-      const visited = new Uint8Array(w * h);
-      const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
-      while (stack.length) {
-        const [x, y] = stack.pop();
-        if (x < 0 || x >= w || y < 0 || y >= h) continue;
-        const idx = y * w + x;
-        if (visited[idx]) continue;
-        visited[idx] = 1;
-        const p = idx * 4;
-        if (Math.abs(d[p]-r0)<28 && Math.abs(d[p+1]-g0)<28 && Math.abs(d[p+2]-b0)<28) {
-          d[p+3] = 0;
-          stack.push([x+1, y], [x-1, y], [x, y+1], [x, y-1]);
+      // Fast horizontal scanline background clear from left/right borders (keeps white eyes solid!)
+      const isBg = (p) => Math.abs(d[p]-r0)<28 && Math.abs(d[p+1]-g0)<28 && Math.abs(d[p+2]-b0)<28;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = (y * w + x) * 4;
+          if (isBg(p)) d[p+3] = 0; else break;
+        }
+        for (let x = w - 1; x >= 0; x--) {
+          const p = (y * w + x) * 4;
+          if (isBg(p)) d[p+3] = 0; else break;
+        }
+      }
+      // Also clear gaps between sprites in top row
+      for (let x = 0; x < w; x++) {
+        let colEmpty = true;
+        for (let y = 0; y < h; y++) {
+          const p = (y * w + x) * 4;
+          if (d[p+3] > 0 && !isBg(p)) { colEmpty = false; break; }
+        }
+        if (colEmpty) {
+          for (let y = 0; y < h; y++) d[(y * w + x) * 4 + 3] = 0;
         }
       }
       ctx.putImageData(id, 0, 0);
 
-      // Scan columns in top row to find exact sprite boxes
+      // Find exact bounding boxes of first 4 frames
       const boxes = [];
       let inSprite = false, startX = 0;
       for (let x = 0; x < w; x++) {
-        let hasPixel = false;
-        for (let y = 2; y < h - 2; y++) {
-          if (d[(y * w + x) * 4 + 3] > 0) { hasPixel = true; break; }
-        }
-        if (hasPixel && !inSprite) { inSprite = true; startX = x; }
-        else if (!hasPixel && inSprite) {
+        let hasPx = false;
+        for (let y = 2; y < h - 2; y++) if (d[(y * w + x) * 4 + 3] > 0) { hasPx = true; break; }
+        if (hasPx && !inSprite) { inSprite = true; startX = x; }
+        else if (!hasPx && inSprite) {
           inSprite = false;
           if (x - startX > 12) boxes.push({ x: startX, w: x - startX });
           if (boxes.length >= 4) break;
@@ -190,13 +195,10 @@ function loadAndCropPaperHero(who, sheetUrl) {
           }
         }
         const fh = Math.max(16, maxY - minY + 1);
-        const fc = document.createElement('canvas');
-        fc.width = box.w; fc.height = fh;
+        const fc = document.createElement('canvas'); fc.width = box.w; fc.height = fh;
         fc.getContext('2d').drawImage(c, box.x, minY, box.w, fh, 0, 0, box.w, fh);
-        const tex = new THREE.CanvasTexture(fc);
-        tex.magFilter = THREE.NearestFilter;
+        const tex = new THREE.CanvasTexture(fc); tex.magFilter = THREE.NearestFilter;
         heroFrames[who].push(tex);
-
         if (idx === 0) {
           const hc = document.createElement('canvas'); hc.width = 48; hc.height = 48;
           const hctx = hc.getContext('2d'); hctx.imageSmoothingEnabled = false;
@@ -211,7 +213,7 @@ function loadAndCropPaperHero(who, sheetUrl) {
   });
 }
 
-  const canvas = document.getElementById('three-canvas');
+ const canvas = document.getElementById('three-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(360, 640, false);
 const scene = new THREE.Scene();
