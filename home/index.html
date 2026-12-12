@@ -651,7 +651,9 @@
     if (activeGameUrl !== url) {
       activeGameUrl = url;
       frame.onload = () => attachDownloadInterceptor(frame);
-      frame.src = url.startsWith('blob:') ? url : (url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now());
+      const fixedUrl = (!url.startsWith('blob:') && !url.startsWith('http') && !url.startsWith('/') && !location.pathname.endsWith('/')) ? '/home/' + url : url;
+      frame.src = fixedUrl.startsWith('blob:') ? fixedUrl : (fixedUrl + (fixedUrl.includes('?') ? '&' : '?') + 'v=' + Date.now());
+
     }
     win.classList.add('open');
   }
