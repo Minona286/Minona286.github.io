@@ -955,13 +955,13 @@ const MARKET_APPS = [
   { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: '../tom/', defaultInstalled: true },
   { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: '../tom2/', defaultInstalled: true },
   { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: '../ittg/', defaultInstalled: false },
-  { id: 'phone', title: 'Phone', dev: 'Minona286', icon: 'assets/phone.png', url: '../phone.html', defaultInstalled: true }
+  { id: 'phone', title: 'Phone', dev: 'Minona286', icon: 'assets/phone.png', url: '../phone.html', defaultInstalled: false }
 ];
 
 
   let marketFilter = 'all';
   let installedApps = JSON.parse(localStorage.getItem('classic_launcher_installed') || 'null');
-  if (! installed apps) {
+  if (!installedapps) {
     installedApps = MARKET_APPS.filter(a => a.defaultInstalled).map(a => a.id);
     localStorage.setItem('classic_launcher_installed', JSON.stringify(installedApps));
   }
