@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Настройки</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Roboto', sans-serif; }
+  body { background: #121212; color: #e0e0e0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .header { background: #1b1b1b; border-bottom: 1px solid #333; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .back-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; display: none; padding-right: 6px; }
+  .header-title { font-size: 18px; font-weight: bold; color: #fff; }
+  .content { flex: 1; overflow-y: auto; }
+  .section-label { background: #181818; color: #888; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 10px 16px; border-bottom: 1px solid #2c2c2c; letter-spacing: 0.8px; }
+  .item { padding: 15px 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #141414; }
+  .item:active { background: #222; }
+  .item-info { display: flex; flex-direction: column; gap: 3px; }
+  .item-title { font-size: 15px; color: #fff; }
+  .item-sub { font-size: 12px; color: #888; }
+  .toggle { width: 42px; height: 22px; background: #333; border-radius: 11px; position: relative; transition: 0.2s; }
+  .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: #999; border-radius: 50%; top: 2px; left: 2px; transition: 0.2s; }
+  .toggle.on { background: #1b5e20; }
+  .toggle.on::after { left: 22px; background: #4caf50; }
+  .subscreen { display: none; flex-direction: column; }
+  .subscreen.active { display: flex; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 10px 18px; border-radius: 4px; font-size: 13px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s; text-align: center; max-width: 85%; }
+  .toast.show { opacity: 1; }
+  .egg-overlay { position: fixed; inset: 0; background: #0d0d0d; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .egg-overlay.show { display: flex; }
+  .egg-logo { width: 140px; height: 140px; border-radius: 50%; background: #1e1e1e; border: 3px solid #4caf50; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold; color: #4caf50; margin-bottom: 20px; transition: transform 0.2s; cursor: pointer; }
+  .egg-logo:active { transform: scale(0.9) rotate(15deg); }
+  input[type="range"] { width: 130px; accent-color: #33b5e5; }
+</style>
+</head>
+<body>
+<div class="header">
+  <button class="back-btn" id="backBtn" onclick="goMain()">←</button>
+  <div class="header-title" id="headerTitle">Настройки</div>
+</div>
+<div class="content">
+  <div class="subscreen active" id="screen-main">
+    <div class="section-label">Беспроводные сети</div>
+    <div class="item" onclick="toggleAirplane()">
+      <div class="item-info"><div class="item-title">Режим полёта</div><div class="item-sub">Отключить сеть в статус-баре</div></div>
+      <div class="toggle" id="tog-airplane"></div>
+    </div>
+    <div class="section-label">Устройство</div>
+    <div class="item" onclick="openSub('display', 'Экран и звук')">
+      <div class="item-info"><div class="item-title">Экран и звук</div><div class="item-sub">Яркость, системные звуки</div></div>
+      <span style="color:#666">›</span>
+    </div>
+    <div class="item" onclick="openSub('apps', 'Приложения и пакеты')">
+      <div class="item-info"><div class="item-title">Приложения и пакеты</div><div class="item-sub">Импорт .rpak, обновления и даунгрейд</div></div>
+      <span style="color:#666">›</span>
+    </div>
+    <div class="section-label">Система</div>
+    <div class="item" id="devMenuItem" style="display:none;" onclick="openSub('dev', 'Для разработчиков')">
+      <div class="item-info"><div class="item-title">Для разработчиков</div><div class="item-sub">Терминал, отладка</div></div>
+      <span style="color:#666">›</span>
+    </div>
+    <div class="item" onclick="openSub('about', 'О телефоне')">
+      <div class="item-info"><div class="item-title">О телефоне</div><div class="item-sub">Версия Android, номер сборки</div></div>
+      <span style="color:#666">›</span>
+    </div>
+  </div>
+
+  <div class="subscreen" id="screen-display">
+    <div class="item">
+      <div class="item-info"><div class="item-title">Яркость экрана</div><div class="item-sub">Уровень затемнения лаунчера</div></div>
+      <input type="range" id="brightnessRange" min="30" max="100" value="100" oninput="setBrightness(this.value)">
+    </div>
+    <div class="item" onclick="toggleClicks()">
+      <div class="item-info"><div class="item-title">Звук при нажатии</div><div class="item-sub">Системные клики навигации</div></div>
+      <div class="toggle" id="tog-clicks"></div>
+    </div>
+  </div>
+
+  <div class="subscreen" id="screen-apps">
+    <div class="section-label">Установка пакетов</div>
+    <div class="item" onclick="document.getElementById('rpakInput').click()">
+      <div class="item-info"><div class="item-title">Импортировать пакет (.rpak / .json)</div><div class="item-sub">Поддержка обновлений и отката версий</div></div>
+      <span style="color:#33b5e5;font-size:20px;">+</span>
+    </div>
+    <input type="file" id="rpakInput" accept=".rpak,.json" style="display:none;" onchange="importPackage(event)">
+    <div class="section-label">Установленные вручную</div>
+    <div id="customAppsList"></div>
+  </div>
+
+  <div class="subscreen" id="screen-dev">
+    <div class="item" onclick="toggleDevMode()">
+      <div class="item-info"><div class="item-title">Режим разработчика</div><div class="item-sub">Включает Терминал на рабочем столе</div></div>
+      <div class="toggle" id="tog-dev"></div>
+    </div>
+  </div>
+
+  <div class="subscreen" id="screen-about">
+    <div class="item"><div class="item-info"><div class="item-title">Модель</div><div class="item-sub">RetroDroid Classic</div></div></div>
+    <div class="item" onclick="tapAndroidVersion()"><div class="item-info"><div class="item-title">Версия Android</div><div class="item-sub">4.4.4 RetroMod (нажми 7 раз)</div></div></div>
+    <div class="item" onclick="tapBuildNumber()"><div class="item-info"><div class="item-title">Номер сборки</div><div class="item-sub">KOT49H.2026.12 (нажми 7 раз)</div></div></div>
+  </div>
+</div>
+
+<div class="egg-overlay" id="eggOverlay" onclick="closeEgg()">
+  <div class="egg-logo" onclick="event.stopPropagation(); this.style.borderColor='#'+Math.floor(Math.random()*16777215).toString(16)">4.4</div>
+  <div style="font-size:18px;color:#fff;">Android 4.4.4 RetroKitKat</div>
+  <div style="font-size:13px;color:#777;margin-top:8px;">Нажми на логотип или по фону, чтобы закрыть</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let verTaps = 0, buildTaps = 0;
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+function openSub(id, title) { document.querySelectorAll('.subscreen').forEach(s => s.classList.remove('active')); document.getElementById('screen-' + id).classList.add('active'); document.getElementById('headerTitle').textContent = title; document.getElementById('backBtn').style.display = 'block'; if (id === 'apps') renderCustomApps(); }
+function goMain() { document.querySelectorAll('.subscreen').forEach(s => s.classList.remove('active')); document.getElementById('screen-main').classList.add('active'); document.getElementById('headerTitle').textContent = 'Настройки'; document.getElementById('backBtn').style.display = 'none'; }
+function tapAndroidVersion() { verTaps++; if (verTaps >= 7) { verTaps = 0; document.getElementById('eggOverlay').classList.add('show'); } }
+function closeEgg() { document.getElementById('eggOverlay').classList.remove('show'); }
+function tapBuildNumber() {
+  if (localStorage.getItem('sys_dev_unlocked') === '1') return showToast('Не нужно, вы уже разработчик.');
+  buildTaps++; const left = 7 - buildTaps;
+  if (left > 0 && left <= 4) showToast(`Осталось шагов: ${left}`);
+  if (buildTaps >= 7) { localStorage.setItem('sys_dev_unlocked', '1'); localStorage.setItem('sys_dev_enabled', '1'); document.getElementById('devMenuItem').style.display = 'flex'; syncToggles(); showToast('Вы стали разработчиком! Терминал добавлен.'); }
+}
+function toggleAirplane() { localStorage.setItem('sys_airplane', localStorage.getItem('sys_airplane') === '1' ? '0' : '1'); syncToggles(); }
+function setBrightness(val) { localStorage.setItem('sys_brightness', val); }
+function toggleClicks() { localStorage.setItem('sys_clicks', localStorage.getItem('sys_clicks') === '0' ? '1' : '0'); syncToggles(); }
+function toggleDevMode() { const v = localStorage.getItem('sys_dev_enabled') === '1' ? '0' : '1'; localStorage.setItem('sys_dev_enabled', v); syncToggles(); showToast(v === '1' ? 'Терминал включён' : 'Терминал скрыт'); }
+function syncToggles() {
+  document.getElementById('tog-airplane').classList.toggle('on', localStorage.getItem('sys_airplane') === '1');
+  document.getElementById('tog-clicks').classList.toggle('on', localStorage.getItem('sys_clicks') !== '0');
+  document.getElementById('tog-dev').classList.toggle('on', localStorage.getItem('sys_dev_enabled') === '1');
+  document.getElementById('brightnessRange').value = localStorage.getItem('sys_brightness') || '100';
+  if (localStorage.getItem('sys_dev_unlocked') === '1') document.getElementById('devMenuItem').style.display = 'flex';
+}
+function importPackage(e) {
+  const file = e.target.files.item(0); if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const pkg = JSON.parse(reader.result);
+      if (!pkg.id || !pkg.name || !pkg.code) return showToast('Ошибка: повреждённый файл');
+      const ver = parseFloat(pkg.version || '1.0'), apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]'), idx = apps.findIndex(a => a.id === pkg.id);
+      if (idx !== -1) {
+        const curVer = parseFloat(apps[idx].version || '1.0');
+        if (ver === curVer && apps[idx].code === pkg.code) return showToast(`Отклонено: «${pkg.name}» (v${ver}) уже стоит`);
+        const act = ver < curVer ? 'Даунгрейд (откат)' : (ver > curVer ? 'Обновление' : 'Переустановка');
+        if (!confirm(`${act} «${pkg.name}» (v${curVer} → v${ver}). Заменить поверх?`)) return;
+        apps[idx] = { id: pkg.id, name: pkg.name, version: ver, icon: pkg.icon || '', code: pkg.code };
+        localStorage.setItem('custom_installed_apps', JSON.stringify(apps)); renderCustomApps(); return showToast(`Готово: ${pkg.name} теперь v${ver}`);
+      }
+      apps.push({ id: pkg.id, name: pkg.name, version: ver, icon: pkg.icon || '', code: pkg.code });
+      localStorage.setItem('custom_installed_apps', JSON.stringify(apps)); renderCustomApps(); showToast(`Установлено: ${pkg.name} (v${ver})`);
+    } catch (err) { showToast('Неверный формат файла'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+}
+function renderCustomApps() {
+  const el = document.getElementById('customAppsList'), apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]');
+  el.innerHTML = apps.length ? apps.map(a => `<div class="item"><div class="item-info"><div class="item-title">${a.name}</div><div class="item-sub">ID: ${a.id} • Версия: ${a.version || '1.0'}</div></div></div>`).join('') : '<div style="padding:16px;color:#666;font-size:13px;">Нет сторонних приложений</div>';
+}
+syncToggles();
+</script>
+</body>
+</html>
