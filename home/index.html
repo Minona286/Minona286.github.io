@@ -1223,4 +1223,10 @@ const MARKET_APPS = [
 
   renderDesktopApps();
   initDB();
+   document.querySelectorAll('.app-window, #recents-window, #media-viewer').forEach(el => {
+    if (!el.classList.contains('open') && !el.classList.contains('active')) el.style.pointerEvents = 'none';
+  });
+  localStorage.removeItem('classic_launcher_installed');
+  installedApps = MARKET_APPS.filter(a => a.defaultInstalled).map(a => a.id);
+  renderDesktopApps();
 </script>
