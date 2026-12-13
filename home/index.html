@@ -708,7 +708,11 @@
   function deleteCurrentMedia() { if (!currentMedia || !db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').delete(currentMedia.id); tx.oncomplete = () => { closeViewer(); renderGallery(); }; }
   function attachDownloadInterceptor(iframe) { try { const doc = iframe.contentDocument || iframe.contentWindow.document; doc.addEventListener('click', async e => { const l = e.target.closest('a[download]'); if (l && l.href) { e.preventDefault(); const b = await (await fetch(l.href)).blob(); saveToGallery(b, l.getAttribute('download') || 'file.png', b.type); } }, true); } catch (e) {} }
 
+  localStorage.removeItem('classic_launcher_installed');
+  installedIds = BASE_APPS.filter(a => a.defaultInstalled).map(a => a.id);
+  localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
   renderAllApps();
+  
 </script>
 </body>
 </html>
