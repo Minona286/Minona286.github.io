@@ -734,5 +734,270 @@
   applySettings();
   renderAllApps();
 </script>
+ <style>
+  #lockScreenOverlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);
+    background-size: cover; background-position: center;
+    color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 44px 24px 32px; transition: transform 0.35s ease, opacity 0.35s ease;
+    user-select: none; touch-action: none;
+  }
+  #lockScreenOverlay.unlocked { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  .lock-clock-box { text-align: center; text-shadow: 0 2px 12px rgba(0,0,0,0.6); margin-top: 24px; }
+  .lock-time { font-size: 64px; font-weight: 300; letter-spacing: -1px; line-height: 1; }
+  .lock-date { font-size: 16px; opacity: 0.9; margin-top: 8px; }
+  .lock-swipe-hint { text-align: center; font-size: 14px; opacity: 0.85; animation: pulseHint 2s infinite; cursor: pointer; padding: 14px; }
+  @keyframes pulseHint { 0%,100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(-6px); opacity: 1; } }
+
+  /* Клавиатура PIN-кода */
+  #pinPadBox { display: none; flex-direction: column; align-items: center; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px); padding: 20px; border-radius: 24px; margin: auto 0; }
+  #pinPadBox.active { display: flex; }
+  .pin-dots { display: flex; gap: 14px; margin: 14px 0 20px; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; transition: 0.2s; }
+  .pin-dot.filled { background: #fff; }
+  .pin-grid { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; }
+  .pin-key { height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; font-size: 22px; font-weight: 500; cursor: pointer; }
+  .pin-key:active { background: rgba(255,255,255,0.35); }
+
+  /* Модальное окно настроек Обоев и PIN */
+  #sysPersonalizeModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 99990;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #sysPersonalizeModal.open { display: flex; }
+  .pers-card { background: #1e293b; color: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 340px; border: 1px solid #334155; }
+  .wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .wp-thumb { height: 54px; border-radius: 10px; cursor: pointer; border: 2px solid transparent; background-size: cover; background-position: center; }
+  .wp-thumb.sel { border-color: #38bdf8; }
+ </style>
+ <div id="lockScreenOverlay">
+  <div class="lock-clock-box" id="lockClockBox">
+    <div class="lock-time" id="lockTime">18:30</div>
+    <div class="lock-date" id="lockDate">Воскресенье, 13 декабря</div>
+  </div>
+
+  <div id="pinPadBox">
+    <div style="font-size:14px;font-weight:600;" id="pinTitle">Введите PIN-код</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pressPin('1')">1</button>
+      <button class="pin-key" onclick="pressPin('2')">2</button>
+      <button class="pin-key" onclick="pressPin('3')">3</button>
+      <button class="pin-key" onclick="pressPin('4')">4</button>
+      <button class="pin-key" onclick="pressPin('5')">5</button>
+      <button class="pin-key" onclick="pressPin('6')">6</button>
+      <button class="pin-key" onclick="pressPin('7')">7</button>
+      <button class="pin-key" onclick="pressPin('8')">8</button>
+      <button class="pin-key" onclick="pressPin('9')">9</button>
+      <button class="pin-key" onclick="cancelPin()" style="font-size:13px;">Отмена</button>
+      <button class="pin-key" onclick="pressPin('0')">0</button>
+      <button class="pin-key" onclick="clearPin()">⌫</button>
+    </div>
+  </div>
+
+  <div class="lock-swipe-hint" id="lockSwipeHint" onclick="tryUnlock()">
+    ⌃<br>Свайпните вверх или нажмите для разблокировки
+  </div>
+</div>
+
+<!-- Окно настройки обоев и пароля -->
+<div id="sysPersonalizeModal">
+  <div class="pers-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:16px;">Экран и Обои</strong>
+      <button onclick="closePersModal()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="font-size:12px;color:#94a3b8;">Выберите готовые обои:</div>
+    <div class="wp-grid" id="wpPresets"></div>
+
+    <label style="display:block;text-align:center;background:#334155;padding:9px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:10px;">
+      🖼️ Загрузить своё фото из галереи
+      <input type="file" accept="image/*" style="display:none;" onchange="uploadCustomWp(event)">
+    </label>
+
+    <div style="display:flex;gap:6px;margin-bottom:14px;">
+      <button onclick="applyWp('home')" style="flex:1;padding:7px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-size:11px;font-weight:600;">На рабочий стол</button>
+      <button onclick="applyWp('lock')" style="flex:1;padding:7px;border-radius:8px;border:none;background:#4f46e5;color:#fff;font-size:11px;font-weight:600;">На блокировку</button>
+      <button onclick="applyWp('both')" style="flex:1;padding:7px;border-radius:8px;border:none;background:#059669;color:#fff;font-size:11px;font-weight:600;">Оба экрана</button>
+    </div>
+
+    <div style="border-top:1px solid #334155;padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">PIN-код блокировки</div>
+        <div style="font-size:11px;color:#94a3b8;" id="pinStatusLabel">Отключен</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="setupPinPrompt()" style="padding:6px 10px;border-radius:8px;border:none;background:#3b82f6;color:#fff;font-size:11px;font-weight:600;">Задать PIN</button>
+        <button onclick="lockNow()" style="padding:6px 10px;border-radius:8px;border:none;background:#475569;color:#fff;font-size:11px;font-weight:600;">🔒</button>
+      </div>
+    </div>
+  </div>
+</div>
+ <script>
+  const WP_LIST = [
+    'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%)',
+    'linear-gradient(180deg, #1e1b4b 0%, #581c87 50%, #be185d 100%)',
+    'linear-gradient(135deg, #064e3b 0%, #047857 50%, #10b981 100%)',
+    'linear-gradient(135deg, #18181b 0%, #27272a 50%, #52525b 100%)'
+  ];
+
+  let selectedWp = localStorage.getItem('os_home_wp') || WP_LIST[0];
+  let enteredPin = '';
+
+  function updateLockClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('lockTime').textContent = `${hh}:${mm}`;
+    const days = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    document.getElementById('lockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  }
+  setInterval(updateLockClock, 1000);
+  updateLockClock();
+
+  function applySavedWallpapers() {
+    const homeWp = localStorage.getItem('os_home_wp') || WP_LIST[0];
+    const lockWp = localStorage.getItem('os_lock_wp') || homeWp;
+    const lockEl = document.getElementById('lockScreenOverlay');
+    lockEl.style.background = lockWp.startsWith('data:') ? `url(${lockWp}) center/cover no-repeat` : lockWp;
+
+    // Применяем фон к рабочему столу лаунчера
+    const desktop = document.querySelector('.phone-screen, .launcher-screen, #desktop, .home-screen') || document.body;
+    desktop.style.background = homeWp.startsWith('data:') ? `url(${homeWp}) center/cover no-repeat` : homeWp;
+  }
+
+  function tryUnlock() {
+    const savedPin = localStorage.getItem('os_lock_pin');
+    if (!savedPin) {
+      document.getElementById('lockScreenOverlay').classList.add('unlocked');
+      return;
+    }
+    enteredPin = '';
+    updatePinDots();
+    document.getElementById('lockClockBox').style.display = 'none';
+    document.getElementById('lockSwipeHint').style.display = 'none';
+    document.getElementById('pinPadBox').classList.add('active');
+  }
+
+  function cancelPin() {
+    enteredPin = '';
+    document.getElementById('pinPadBox').classList.remove('active');
+    document.getElementById('lockClockBox').style.display = 'block';
+    document.getElementById('lockSwipeHint').style.display = 'block';
+  }
+
+  function pressPin(digit) {
+    if (enteredPin.length >= 4) return;
+    enteredPin += digit;
+    updatePinDots();
+    if (enteredPin.length === 4) {
+      const savedPin = localStorage.getItem('os_lock_pin');
+      if (enteredPin === savedPin) {
+        setTimeout(() => {
+          cancelPin();
+          document.getElementById('lockScreenOverlay').classList.add('unlocked');
+        }, 150);
+      } else {
+        document.getElementById('pinTitle').textContent = 'Неверный PIN-код!';
+        document.getElementById('pinTitle').style.color = '#f87171';
+        setTimeout(() => {
+          enteredPin = '';
+          updatePinDots();
+          document.getElementById('pinTitle').textContent = 'Введите PIN-код';
+          document.getElementById('pinTitle').style.color = '#fff';
+        }, 600);
+      }
+    }
+  }
+
+  function clearPin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
+  function updatePinDots() {
+    document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+  }
+
+  function lockNow() {
+    closePersModal();
+    cancelPin();
+    document.getElementById('lockScreenOverlay').classList.remove('unlocked');
+  }
+
+  // Обработка свайпа вверх на экране блокировки
+  let touchStartY = 0;
+  const lockOverlay = document.getElementById('lockScreenOverlay');
+  lockOverlay.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; });
+  lockOverlay.addEventListener('touchend', e => {
+    if (touchStartY - e.changedTouches[0].clientY > 50) tryUnlock();
+  });
+
+  // Двойной тап по пустому месту рабочего стола блокирует экран
+  let lastTap = 0;
+  document.addEventListener('touchend', e => {
+    if (e.target.closest('button, input, .app-icon, .dock-item, #lockScreenOverlay, #sysPersonalizeModal')) return;
+    const now = Date.now();
+    if (now - lastTap < 300) lockNow();
+    lastTap = now;
+  });
+
+  // Окно настроек обоев и PIN
+  function openPersModal() {
+    const grid = document.getElementById('wpPresets');
+    grid.innerHTML = '';
+    WP_LIST.forEach(wp => {
+      const div = document.createElement('div');
+      div.className = 'wp-thumb' + (selectedWp === wp ? ' sel' : '');
+      div.style.background = wp;
+      div.onclick = () => { selectedWp = wp; openPersModal(); };
+      grid.appendChild(div);
+    });
+    const pin = localStorage.getItem('os_lock_pin');
+    document.getElementById('pinStatusLabel').textContent = pin ? `Активен (${pin})` : 'Отключен';
+    document.getElementById('sysPersonalizeModal').classList.add('open');
+  }
+  function closePersModal() { document.getElementById('sysPersonalizeModal').classList.remove('open'); }
+
+  function uploadCustomWp(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { selectedWp = ev.target.result; alert('Фото загружено! Выберите экран для применения ниже.'); };
+    reader.readAsDataURL(file);
+  }
+
+  function applyWp(target) {
+    if (target === 'home' || target === 'both') localStorage.setItem('os_home_wp', selectedWp);
+    if (target === 'lock' || target === 'both') localStorage.setItem('os_lock_wp', selectedWp);
+    applySavedWallpapers();
+    alert('Обои установлены!');
+  }
+
+  function setupPinPrompt() {
+    const p = prompt('Введите новый 4-значный PIN-код (или оставьте пустым, чтобы отключить пароль):');
+    if (p === null) return;
+    if (p === '') { localStorage.removeItem('os_lock_pin'); openPersModal(); return; }
+    if (!/^\d{4}$/.test(p)) { alert('PIN должен состоять ровно из 4 цифр!'); return; }
+    localStorage.setItem('os_lock_pin', p);
+    openPersModal();
+  }
+
+  // Автоматически добавляем кнопку «Обои и блокировка» в окно Настроек (Settings) лаунчера
+  setInterval(() => {
+    const settingsContainer = document.querySelector('#settingsModal .modal-content, #settings-screen, .settings-list, [id*="settings" i]');
+    if (settingsContainer && !document.getElementById('injectedPersBtn')) {
+      const btn = document.createElement('div');
+      btn.id = 'injectedPersBtn';
+      btn.style.cssText = 'padding:12px 14px;background:rgba(59,130,246,0.18);border:1px solid #3b82f6;border-radius:10px;margin:8px 0;cursor:pointer;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;';
+      btn.innerHTML = '<span>🖼️ Обои и блокировка экрана (PIN)</span><span>›</span>';
+      btn.onclick = openPersModal;
+      settingsContainer.prepend(btn);
+    }
+  }, 1000);
+
+  applySavedWallpapers();
+ </script>
 </body>
 </html>
