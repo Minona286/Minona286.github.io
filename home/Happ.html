@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { background: #0d1117; color: #fff; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e2530; }
+    .logo { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: #3b82f6; }
+    .add-btn { background: #1e2530; border: none; color: #3b82f6; width: 34px; height: 34px; border-radius: 10px; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+    .status-text { font-size: 12px; color: #8b949e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+    .timer { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 24px; color: #e6edf3; }
+    .power-wrap { position: relative; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; }
+    .power-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #1e2530; transition: 0.4s; }
+    .power-btn { width: 112px; height: 112px; border-radius: 50%; background: #161b22; border: 2px solid #30363d; color: #8b949e; font-size: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .locked .power-btn { opacity: 0.4; border-color: #ef4444; color: #ef4444; }
+    .connected .power-ring { border-color: #3b82f6; box-shadow: 0 0 25px rgba(59, 130, 246, 0.4); }
+    .connected .power-btn { background: #3b82f6; border-color: #60a5fa; color: #fff; opacity: 1; }
+    .connected .status-text { color: #3b82f6; }
+    .server-card { background: #161b22; border: 1px solid #21262d; border-radius: 14px; padding: 12px 14px; width: 100%; max-width: 340px; margin-top: 28px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .server-card.no-key { border-color: #da3633; background: rgba(218, 54, 51, 0.08); }
+    .server-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .flag { font-size: 22px; flex-shrink: 0; }
+    .srv-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .srv-sub { font-size: 11px; color: #8b949e; margin-top: 2px; }
+    .ping { font-size: 11px; color: #3fb950; font-weight: 600; flex-shrink: 0; margin-left: 8px; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+    .modal.open { display: flex; }
+    .modal-box { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; max-height: 82vh; display: flex; flex-direction: column; }
+    .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .modal-desc { font-size: 11px; color: #8b949e; margin-bottom: 10px; line-height: 1.4; }
+    .input { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 10px; border-radius: 8px; font-size: 11px; margin-bottom: 8px; outline: none; font-family: monospace; }
+    .err-msg { color: #f85149; font-size: 11px; margin-bottom: 8px; display: none; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+    .btn { padding: 8px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-cancel { background: #21262d; color: #c9d1d9; }
+    .btn-del { background: rgba(248,81,73,0.15); color: #f85149; margin-right: auto; }
+    .btn-save { background: #3b82f6; color: #fff; }
+    .node-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding-right: 4px; }
+    .node-item { background: #0d1117; border: 1px solid #21262d; padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; }
+    .node-item.active { border-color: #3b82f6; background: rgba(59,130,246,0.12); }
+    #blockScreen { position: fixed; inset: 0; background: #0d1117; z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    #blockScreen h2 { color: #f85149; font-size: 18px; margin-bottom: 8px; }
+    #blockScreen p { color: #8b949e; font-size: 13px; max-width: 280px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="blockScreen">
+    <div style="font-size: 42px; margin-bottom: 12px;">⛔</div>
+    <h2>Запуск заблокирован</h2>
+    <p>Happ VPN работает только внутри <b>Classic Launcher</b>.</p>
+  </div>
+  <div class="header">
+    <div class="logo">⚡ Happ <span>VPN</span></div>
+    <button class="add-btn" onclick="openKeyModal()" title="Вставить ключ">+</button>
+  </div>
+  <div class="main" id="app">
+    <div class="status-text" id="statusText">Нет активной подписки</div>
+    <div class="timer" id="timer">00:00:00</div>
+    <div class="power-wrap">
+      <div class="power-ring"></div>
+      <button class="power-btn" onclick="toggleVPN()">⏻</button>
+    </div>
+    <div class="server-card" id="srvCard" onclick="handleCardClick()">
+      <div class="server-info">
+        <div class="flag" id="srvFlag">🔑</div>
+        <div>
+          <div class="srv-name" id="srvName">Подписка не добавлена</div>
+          <div class="srv-sub" id="srvSub">Нажмите, чтобы ввести ключ</div>
+        </div>
+      </div>
+      <div class="ping" id="pingVal">--</div>
+    </div>
+  </div>
+    <div class="modal" id="keyModal">
+    <div class="modal-box">
+      <div class="modal-title">Импорт зашифрованного ключа</div>
+      <div class="modal-desc">Вставьте подписанный токен формата <b>happ://enc.v2...</b></div>
+      <input type="text" class="input" id="keyInput" placeholder="happ://enc.v2...">
+      <div class="err-msg" id="errMsg">Ошибка подписи ключа (Invalid SHA-256 Signature)!</div>
+      <div class="modal-actions">
+        <button class="btn btn-del" id="delBtn" onclick="deleteSub()" style="display:none;">Удалить</button>
+        <button class="btn btn-cancel" onclick="closeModals()">Отмена</button>
+        <button class="btn btn-save" onclick="verifyAndSaveKey()">Расшифровать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="listModal">
+    <div class="modal-box">
+      <div class="modal-title" id="listTitle">Выбор локации / правил</div>
+      <div class="node-list" id="nodeList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="openKeyModal()">Сменить ключ</button>
+        <button class="btn btn-save" onclick="closeModals()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isInsideLauncher = (window.self !== window.top);
+    if (!isInsideLauncher) {
+      document.getElementById('blockScreen').style.display = 'flex';
+      localStorage.setItem('happ_vpn_config', JSON.stringify({ active: false }));
+    }
+
+    const ALL_NODES = [
+      { id: 'auto', flag: '⚡', name: 'Автоподбор (Лучший пинг)', gw: 'corsproxy', ping: 19 },
+      { id: 'us', flag: '🇺🇸', name: 'США • New York', gw: 'codetabs', ping: 84 },
+      { id: 'ru', flag: '🇷🇺', name: 'Россия • Москва MSK', gw: 'corsproxy', ping: 12 },
+      { id: 'uk', flag: '🇬🇧', name: 'Великобритания • Лондон', gw: 'allorigins', ping: 48 },
+      { id: 'fr', flag: '🇫🇷', name: 'Франция • Париж', gw: 'corsproxy', ping: 44 },
+      { id: 'it', flag: '🇮🇹', name: 'Италия • Милан', gw: 'allorigins', ping: 51 },
+      { id: 'de', flag: '🇩🇪', name: 'Германия • Франкфурт', gw: 'allorigins', ping: 36 },
+      { id: 'nl', flag: '🇳🇱', name: 'Нидерланды • Амстердам', gw: 'corsproxy', ping: 33 },
+      { id: 'no', flag: '🇳🇴', name: 'Норвегия • Осло', gw: 'codetabs', ping: 42 },
+      { id: 'be', flag: '🇧🇪', name: 'Бельгия • Брюссель', gw: 'corsproxy', ping: 39 },
+      { id: 'se', flag: '🇸🇪', name: 'Швеция • Стокгольм', gw: 'allorigins', ping: 35 },
+      { id: 'fi', flag: '🇫🇮', name: 'Финляндия • Хельсинки', gw: 'corsproxy', ping: 27 },
+      { id: 'jp', flag: '🇯🇵', name: 'Япония • Токио', gw: 'codetabs', ping: 135 },
+      { id: 'sg', flag: '🇸🇬', name: 'Сингапур • SG-Edge', gw: 'allorigins', ping: 148 },
+      { id: 'wl1', flag: '⚪', name: 'Белый список #1 • РФ Банки и Госы', gw: 'corsproxy', ping: 14 },
+      { id: 'wl2', flag: '⚪', name: 'Белый список #2 • VK / Яндекс / RuTube', gw: 'allorigins', ping: 16 },
+      { id: 'wl3', flag: '⚪', name: 'Белый список #3 • Игры и Лаунчеры', gw: 'codetabs', ping: 24 },
+      { id: 'wl4', flag: '⚪', name: 'Белый список #4 • Почта и Учеба', gw: 'corsproxy', ping: 18 },
+      { id: 'bl1', flag: '⚫', name: 'Чёрный список #1 • Соцсети и Видео', gw: 'corsproxy', ping: 34 },
+      { id: 'bl2', flag: '⚫', name: 'Чёрный список #2 • Нейросети (AI)', gw: 'allorigins', ping: 41 },
+      { id: 'bl3', flag: '⚫', name: 'Чёрный список #3 • Зарубежные СМИ', gw: 'codetabs', ping: 38 },
+      { id: 'bl4', flag: '⚫', name: 'Чёрный список #4 • Полный обход DPI', gw: 'corsproxy', ping: 31 }
+    ];
+
+    // Хэши валидных зашифрованных ключей (SHA-256)
+    const VALID_HASHES = {
+      '527545a800150141736b152f194378b2a225461212b039d7a014d9f1a64b6711': { title: 'MEGA Ultra Pack (22 узла)', ids: ALL_NODES.map(n => n.id) },
+      '8414b3c0b3a4b0b95f56e8c81643776c74a4f36222c4619b0b12a78f0047a25e': { title: 'Euro + Auto Bundle', ids: ['auto','nl','de','fi','fr','uk','se','no','be','it'] },
+      'e92c4673c253175f441f00d1c0a37630d0599b2a19d5f47165f02b922d1b299f': { title: 'Smart Lists Pack (WL + BL)', ids: ['auto','wl1','wl2','wl3','wl4','bl1','bl2','bl3','bl4'] },
+      '1b92d8f042c0178a9440196e7f767b56a813d6c1330b73114f15f6a33e02551a': { title: 'Asia & US Direct', ids: ['auto','us','jp','sg'] }
+    };
+        let state = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null') || {
+      active: false, subKey: '', subTitle: '', allowedIds: [], selectedId: 'auto', gateway: 'corsproxy', connectedAt: null
+    };
+
+    if (!state.subKey || !isInsideLauncher) { state.active = false; state.connectedAt = null; }
+    let timerInterval = null;
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function syncLauncher() {
+      if (!isInsideLauncher) return;
+      localStorage.setItem('happ_vpn_config', JSON.stringify(state));
+      window.parent.postMessage({ type: 'HAPP_VPN_UPDATE', config: state }, '*');
+    }
+
+    function handleCardClick() {
+      if (!state.subKey) { openKeyModal(); return; }
+      const list = document.getElementById('nodeList');
+      list.innerHTML = '';
+      const available = ALL_NODES.filter(n => state.allowedIds.includes(n.id));
+      available.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'node-item' + (n.id === state.selectedId ? ' active' : '');
+        div.innerHTML = `<span>${n.flag} ${n.name}</span><span style="color:#3fb950;font-weight:600">${n.ping} ms</span>`;
+        div.onclick = () => {
+          state.selectedId = n.id;
+          state.gateway = n.gw;
+          syncLauncher();
+          updateUI();
+          closeModals();
+        };
+        list.appendChild(div);
+      });
+      document.getElementById('listTitle').textContent = `${state.subTitle} (${available.length})`;
+      document.getElementById('listModal').classList.add('open');
+    }
+
+    function updateUI() {
+      const app = document.getElementById('app');
+      const statusText = document.getElementById('statusText');
+      const pingVal = document.getElementById('pingVal');
+      const srvCard = document.getElementById('srvCard');
+
+      if (!state.subKey || !state.allowedIds.length) {
+        app.classList.remove('connected'); app.classList.add('locked'); srvCard.classList.add('no-key');
+        statusText.textContent = 'Требуется зашифрованный ключ';
+        document.getElementById('srvFlag').textContent = '🔑';
+        document.getElementById('srvName').textContent = 'Подписка не добавлена';
+        document.getElementById('srvSub').textContent = 'Нажмите, чтобы вставить токен';
+        pingVal.textContent = 'LOCK'; pingVal.style.color = '#f85149';
+        stopTimer(); document.getElementById('timer').textContent = '00:00:00';
+        return;
+      }
+
+      app.classList.remove('locked'); srvCard.classList.remove('no-key');
+      const node = ALL_NODES.find(n => n.id === state.selectedId) || ALL_NODES.find(n => n.id === state.allowedIds[0]);
+      document.getElementById('srvFlag').textContent = node.flag;
+      document.getElementById('srvName').textContent = node.name;
+      document.getElementById('srvSub').textContent = `${state.subTitle} • Нажмите для выбора`;
+
+      if (state.active) {
+        app.classList.add('connected');
+        statusText.textContent = 'Подключено • Encrypted VLESS';
+        pingVal.textContent = node.ping + ' ms'; pingVal.style.color = '#3fb950';
+        startTimer();
+      } else {
+        app.classList.remove('connected');
+        statusText.textContent = 'Подпись проверена • Готов';
+        pingVal.textContent = '-- ms'; pingVal.style.color = '#8b949e';
+        stopTimer(); document.getElementById('timer').textContent = '00:00:00';
+      }
+    }
+
+    function toggleVPN() {
+      if (!isInsideLauncher) return;
+      if (!state.subKey) { openKeyModal(); return; }
+      state.active = !state.active;
+      state.connectedAt = state.active ? Date.now() : null;
+      syncLauncher(); updateUI();
+    }
+
+    function openKeyModal() {
+      closeModals();
+      document.getElementById('errMsg').style.display = 'none';
+      document.getElementById('keyInput').value = state.subKey || '';
+      document.getElementById('delBtn').style.display = state.subKey ? 'inline-block' : 'none';
+      document.getElementById('keyModal').classList.add('open');
+    }
+
+    function closeModals() {
+      document.getElementById('keyModal').classList.remove('open');
+      document.getElementById('listModal').classList.remove('open');
+    }
+
+    async function verifyAndSaveKey() {
+      const raw = document.getElementById('keyInput').value.trim();
+      const hash = await sha256(raw);
+      const pack = VALID_HASHES[hash];
+      if (!pack) {
+        document.getElementById('errMsg').style.display = 'block';
+        return;
+      }
+      state.subKey = raw;
+      state.subTitle = pack.title;
+      state.allowedIds = pack.ids;
+      state.selectedId = pack.ids[0];
+      state.gateway = (ALL_NODES.find(n => n.id === state.selectedId) || ALL_NODES[0]).gw;
+      syncLauncher(); updateUI(); closeModals();
+    }
+
+    function deleteSub() {
+      state = { active: false, subKey: '', subTitle: '', allowedIds: [], selectedId: 'auto', gateway: 'corsproxy', connectedAt: null };
+      syncLauncher(); updateUI(); closeModals();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (!state.connectedAt) return;
+        const diff = Math.floor((Date.now() - state.connectedAt) / 1000);
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+    syncLauncher(); updateUI();
+  </script>
+</body>
+</html>
