@@ -135,10 +135,10 @@
 
     // Хэши валидных зашифрованных ключей (SHA-256)
     const VALID_HASHES = {
-      '527545a800150141736b152f194378b2a225461212b039d7a014d9f1a64b6711': { title: 'MEGA Ultra Pack (22 узла)', ids: ALL_NODES.map(n => n.id) },
-      '8414b3c0b3a4b0b95f56e8c81643776c74a4f36222c4619b0b12a78f0047a25e': { title: 'Euro + Auto Bundle', ids: ['auto','nl','de','fi','fr','uk','se','no','be','it'] },
-      'e92c4673c253175f441f00d1c0a37630d0599b2a19d5f47165f02b922d1b299f': { title: 'Smart Lists Pack (WL + BL)', ids: ['auto','wl1','wl2','wl3','wl4','bl1','bl2','bl3','bl4'] },
-      '1b92d8f042c0178a9440196e7f767b56a813d6c1330b73114f15f6a33e02551a': { title: 'Asia & US Direct', ids: ['auto','us','jp','sg'] }
+      '4ba853516eabd6e227b485dc4d772a9773cc33cb1290c06c1722e3326c4ae66f': { title: 'MEGA Ultra Pack (22 узла)', ids: ALL_NODES.map(n => n.id) },
+      '054257772325f39f3648b39eb34b3ad4d6f7ebf2dbdfd6908897a18913d1aa9e': { title: 'Euro + Auto Bundle', ids: ['auto','nl','de','fi','fr','uk','se','no','be','it'] },
+      '761e232bf210dbed37461eee3bfafb5e53037581791a18fc761526c8f6d81655': { title: 'Smart Lists Pack (WL + BL)', ids: ['auto','wl1','wl2','wl3','wl4','bl1','bl2','bl3','bl4'] },
+      'ca81ff9094d7b39a6258e0ec9e3167d29a6d0aa8be200129c8706342162137a5': { title: 'Asia & US Direct', ids: ['auto','us','jp','sg'] }
     };
         let state = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null') || {
       active: false, subKey: '', subTitle: '', allowedIds: [], selectedId: 'auto', gateway: 'corsproxy', connectedAt: null
