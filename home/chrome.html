@@ -5,176 +5,294 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Chrome</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #fff; color: #202124; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    :root {
+      --bg: #ffffff;
+      --surf: #f1f3f4;
+      --card: #f8f9fa;
+      --text: #202124;
+      --sub: #5f6368;
+      --border: #dadce0;
+      --accent: #1a73e8;
+      --menu: #ffffff;
+    }
+    body.dark {
+      --bg: #131314;
+      --surf: #282a2c;
+      --card: #1e1f20;
+      --text: #e3e3e3;
+      --sub: #9aa0a6;
+      --border: #3c4043;
+      --accent: #8ab4f8;
+      --menu: #282a2c;
+    }
+    body.incognito {
+      --bg: #0e0e0f;
+      --surf: #202124;
+      --card: #171718;
+      --text: #e8eaed;
+      --sub: #9aa0a6;
+      --border: #3c4043;
+      --accent: #8ab4f8;
+      --menu: #202124;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: background 0.2s, color 0.2s; }
 
-    /* Верхняя панель Chrome */
-    .chrome-bar { display: flex; align-items: center; gap: 6px; padding: 8px 8px; background: #fff; border-bottom: 1px solid #e8eaed; height: 52px; flex-shrink: 0; }
-    .c-btn { background: none; border: none; color: #5f6368; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .c-btn:active { background: #f1f3f4; }
+    .chrome-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--bg); height: 52px; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+    .c-btn { background: none; border: none; color: var(--sub); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; font-size: 16px; }
+    .c-btn:active { background: var(--surf); }
 
-    .omnibox { flex: 1; background: #f1f3f4; height: 36px; border-radius: 18px; display: flex; align-items: center; padding: 0 12px; gap: 6px; transition: 0.2s; }
-    .omnibox:focus-within { background: #fff; box-shadow: 0 1px 6px rgba(32,33,36,0.28); }
+    .omnibox { flex: 1; background: var(--surf); height: 36px; border-radius: 18px; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+    .omnibox.hide-ntp { opacity: 0; pointer-events: none; }
     .vpn-pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; background: #1a73e8; color: #fff; display: none; flex-shrink: 0; }
     .vpn-pill.active { display: inline-block; }
-    .lock-icon { color: #5f6368; font-size: 13px; flex-shrink: 0; }
-    .url-field { flex: 1; border: none; background: transparent; font-size: 14px; color: #202124; outline: none; width: 100%; }
+    .url-field { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--text); outline: none; width: 100%; }
 
-    .tab-counter { width: 20px; height: 20px; border: 2px solid #5f6368; border-radius: 5px; font-size: 11px; font-weight: 700; color: #5f6368; display: flex; align-items: center; justify-content: center; }
+    .avatar-dot { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tab-counter { width: 20px; height: 20px; border: 2px solid var(--sub); border-radius: 5px; font-size: 11px; font-weight: 700; color: var(--sub); display: flex; align-items: center; justify-content: center; }
 
-    /* Полоса загрузки */
-    .progress-bar { height: 2px; background: transparent; width: 100%; flex-shrink: 0; }
-    .progress-fill { height: 100%; width: 0%; background: #1a73e8; transition: width 0.3s; }
-
-    /* Рабочая область */
-    .viewport { flex: 1; position: relative; overflow: hidden; background: #fff; }
-    iframe.web-view { width: 100%; height: 100%; border: none; display: none; }
+    .progress-bar { height: 2px; width: 100%; flex-shrink: 0; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s; }
+    .viewport { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+    iframe.web-view { width: 100%; height: 100%; border: none; display: none; background: #fff; }
     iframe.web-view.desktop-mode { width: 1024px; height: 1024px; transform: scale(0.38); transform-origin: 0 0; }
-        /* Стартовая страница New Tab */
-    .ntp { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 20px; overflow-y: auto; }
-    .google-logo { font-size: 44px; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 24px; user-select: none; }
+        .ntp { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 12px 16px 30px; overflow-y: auto; }
+    .google-logo { font-size: 46px; font-weight: 600; letter-spacing: -1.5px; margin: 8px 0 20px; user-select: none; }
+    body.dark .google-logo span, body.incognito .google-logo span { color: #ffffff !important; }
     .g-b { color: #4285f4; } .g-r { color: #ea4335; } .g-y { color: #fbbc05; } .g-g { color: #34a853; }
-    .ntp-search { width: 100%; max-width: 420px; height: 46px; border-radius: 24px; background: #f1f3f4; display: flex; align-items: center; padding: 0 16px; gap: 10px; margin-bottom: 28px; }
-    .ntp-search input { flex: 1; border: none; background: transparent; font-size: 15px; outline: none; color: #202124; }
-    .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; max-width: 360px; }
-    .sc-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; }
-    .sc-icon { width: 46px; height: 46px; border-radius: 50%; background: #f1f3f4; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .sc-name { font-size: 11px; color: #3c4043; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Экран блокировки внутренних путей (Динозавр Chrome) */
-    .error-page { position: absolute; inset: 0; background: #fff; padding: 48px 28px; display: none; flex-direction: column; align-items: flex-start; }
-    .dino { font-size: 48px; margin-bottom: 18px; filter: grayscale(1); }
-    .err-title { font-size: 20px; font-weight: 500; color: #202124; margin-bottom: 10px; }
-    .err-desc { font-size: 13px; color: #5f6368; line-height: 1.5; margin-bottom: 14px; }
-    .err-code { font-size: 11px; color: #80868b; font-family: monospace; margin-bottom: 24px; }
-    .reload-btn { background: #1a73e8; color: #fff; border: none; padding: 9px 20px; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .ntp-search { width: 100%; max-width: 440px; height: 50px; border-radius: 25px; background: var(--surf); display: flex; align-items: center; padding: 0 16px; gap: 10px; margin-bottom: 14px; flex-shrink: 0; }
+    .ntp-search input { flex: 1; border: none; background: transparent; font-size: 15px; outline: none; color: var(--text); }
 
-    /* Выпадающее меню 3 точки и менеджер вкладок */
-    .menu-drop { position: fixed; top: 48px; right: 10px; width: 220px; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); py: 6px; display: none; flex-direction: column; z-index: 100; border: 1px solid #e8eaed; }
+    .chips-row { display: flex; gap: 10px; width: 100%; max-width: 440px; margin-bottom: 16px; flex-shrink: 0; }
+    .chip-btn { flex: 1; height: 40px; border-radius: 20px; background: var(--surf); border: none; color: var(--text); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+
+    .shortcuts-box { width: 100%; max-width: 440px; background: var(--card); border-radius: 20px; padding: 14px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; flex-shrink: 0; }
+    .sc-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .sc-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--surf); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .sc-name { font-size: 11px; color: var(--sub); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .feed-wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    .feed-card { background: var(--card); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; border: 1px solid var(--border); }
+    .feed-top { display: flex; justify-content: space-between; gap: 12px; }
+    .feed-title { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--text); }
+    .feed-thumb { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; background: var(--surf); flex-shrink: 0; }
+    .feed-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--sub); }
+
+    /* Полное меню 3 точки как на скриншотах */
+    .menu-drop { position: fixed; top: 48px; right: 10px; width: 275px; max-height: 82vh; overflow-y: auto; background: var(--menu); border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.45); display: none; flex-direction: column; z-index: 100; border: 1px solid var(--border); }
     .menu-drop.open { display: flex; }
-    .menu-row { padding: 12px 16px; font-size: 14px; color: #202124; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .menu-row:active { background: #f1f3f4; }
+    .menu-icons-bar { display: flex; justify-content: space-around; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--menu); z-index: 2; }
+    .m-ic { background: none; border: none; color: var(--text); font-size: 18px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .m-ic:disabled { opacity: 0.35; }
+    .menu-row { padding: 12px 16px; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .menu-row:active { background: var(--surf); }
+    .menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
 
-    .tabs-overlay { position: fixed; inset: 0; background: #f1f3f4; z-index: 90; display: none; flex-direction: column; }
-    .tabs-overlay.open { display: flex; }
-    .tabs-top { height: 52px; background: #fff; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dadce0; }
-    .tabs-grid { flex: 1; padding: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; overflow-y: auto; align-content: start; }
-    .tab-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.15); border: 2px solid transparent; display: flex; flex-direction: column; height: 150px; cursor: pointer; }
-    .tab-card.current { border-color: #1a73e8; }
-    .tab-card-head { padding: 8px 10px; background: #e8eaed; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; }
-    .tab-card-body { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #5f6368; padding: 10px; text-align: center; word-break: break-all; }
+    /* Оверлеи (вкладки, настройки, списки) */
+    .overlay { position: fixed; inset: 0; background: var(--bg); z-index: 90; display: none; flex-direction: column; }
+    .overlay.open { display: flex; }
+    .ov-head { height: 54px; background: var(--card); padding: 0 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .ov-body { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .tabs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .tab-card { background: var(--card); border-radius: 14px; overflow: hidden; border: 2px solid var(--border); display: flex; flex-direction: column; height: 145px; cursor: pointer; }
+    .tab-card.current { border-color: var(--accent); }
+    .tab-card-head { padding: 8px 10px; background: var(--surf); display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; }
+    .tab-card-body { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--sub); padding: 10px; text-align: center; word-break: break-all; }
+    .error-page { position: absolute; inset: 0; background: var(--bg); padding: 48px 24px; display: none; flex-direction: column; align-items: flex-start; }
+    .reload-btn { background: var(--accent); color: #fff; border: none; padding: 9px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 16px; }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="chrome-bar">
-    <button class="c-btn" onclick="goHome()" title="На главную">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    </button>
-
-    <div class="omnibox">
+    <button class="c-btn" onclick="goHome()">🏠</button>
+    <div class="omnibox hide-ntp" id="omniboxWrap">
       <span class="vpn-pill" id="vpnPill">VPN</span>
-      <span class="lock-icon" id="lockIcon">🔍</span>
-      <input type="text" class="url-field" id="omniboxInput" placeholder="Введите поисковый запрос или URL" autocomplete="off">
+      <input type="text" class="url-field" id="omniboxInput" placeholder="Запрос или URL" autocomplete="off">
     </div>
-
-    <button class="c-btn" onclick="openTabs()">
-      <div class="tab-counter" id="tabCount">1</div>
-    </button>
-
-    <button class="c-btn" onclick="toggleMenu()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-    </button>
+    <div class="avatar-dot" id="avatarDot">M</div>
+    <button class="c-btn" onclick="openOverlay('tabsOverlay')"><div class="tab-counter" id="tabCount">1</div></button>
+    <button class="c-btn" onclick="toggleMenu()">⋮</button>
   </div>
 
   <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
   <div class="viewport">
-    <!-- Стартовая страница -->
     <div class="ntp" id="ntpScreen">
-      <div class="google-logo">
+      <div class="google-logo" id="ntpLogo">
         <span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span>
       </div>
+
       <div class="ntp-search">
-        <span>🔍</span>
-        <input type="text" id="ntpInput" placeholder="Поиск в Google или ввод URL">
+        <span style="font-weight:800;color:#4285f4;font-size:18px;">G</span>
+        <input type="text" id="ntpInput" placeholder="Запрос в Google или URL">
+        <span style="cursor:pointer;" onclick="voiceSearch()">🎙️</span>
       </div>
-      <div class="shortcuts" id="shortcutsGrid"></div>
+
+      <div class="chips-row">
+        <button class="chip-btn" onclick="openAiMode()">✨ Режим ИИ</button>
+        <button class="chip-btn" onclick="toggleIncognito()">🕵️ Инкогнито</button>
+      </div>
+
+      <div class="shortcuts-box" id="shortcutsGrid"></div>
+      <div class="feed-wrap" id="feedWrap"><div style="text-align:center;color:var(--sub);font-size:12px;">Загрузка ленты 4PDA...</div></div>
     </div>
 
-    <!-- Экран ошибки Chrome -->
     <div class="error-page" id="errorScreen">
-      <div class="dino">🦖</div>
-      <div class="err-title">Не удается получить доступ к сайту</div>
-      <div class="err-desc" id="errText">Веб-страница по этому адресу временно недоступна или перемещена.</div>
-      <div class="err-code" id="errCode">ERR_ADDRESS_UNREACHABLE</div>
+      <div style="font-size:48px;margin-bottom:16px;">🦖</div>
+      <div style="font-size:19px;font-weight:500;margin-bottom:8px;">Не удается получить доступ к сайту</div>
+      <div style="font-size:13px;color:var(--sub);line-height:1.5;" id="errText">Веб-страница временно недоступна.</div>
+      <div style="font-size:11px;color:var(--sub);font-family:monospace;margin-top:12px;" id="errCode">ERR_ADDRESS_UNREACHABLE</div>
       <button class="reload-btn" onclick="reloadCurrent()">Перезагрузить</button>
     </div>
 
-    <!-- Окно рендера сайтов -->
     <iframe class="web-view" id="webView"></iframe>
   </div>
 
-  <!-- Меню 3 точки -->
+  <!-- Меню 3 точки точь-в-точь как на скриншотах -->
   <div class="menu-drop" id="chromeMenu">
-    <div class="menu-row" onclick="createNewTab(); toggleMenu();"><span>Новая вкладка</span><span>+</span></div>
-    <div class="menu-row" onclick="reloadCurrent(); toggleMenu();"><span>Обновить страницу</span><span>↻</span></div>
-    <div class="menu-row" onclick="toggleDesktop(); toggleMenu();"><span>Версия для ПК</span><input type="checkbox" id="deskCheck"></div>
-    <div class="menu-row" onclick="addBookmark(); toggleMenu();"><span>Добавить в закладки</span><span>☆</span></div>
+    <div class="menu-icons-bar">
+      <button class="m-ic" id="btnBack" onclick="goBack(); toggleMenu();" title="Назад">←</button>
+      <button class="m-ic" id="btnFwd" onclick="goForward(); toggleMenu();" title="Вперёд">→</button>
+      <button class="m-ic" onclick="addBookmark(); toggleMenu();" title="В закладки">☆</button>
+      <button class="m-ic" onclick="saveOfflinePage(); toggleMenu();" title="Скачать страницу">⬇</button>
+      <button class="m-ic" onclick="reloadCurrent(); toggleMenu();" title="Обновить">↻</button>
+    </div>
+    <div class="menu-row" onclick="createNewTab(); toggleMenu();"><span>➕</span><span>Новая вкладка</span></div>
+    <div class="menu-row" onclick="toggleIncognito(); toggleMenu();"><span>🕵️</span><span>Новая вкладка инкогнито</span></div>
+    <div class="menu-row" onclick="groupTab(); toggleMenu();"><span>🗂️</span><span>Добавить вкладку в группу</span></div>
+    <div class="menu-sep"></div>
+    <div class="menu-row" onclick="openListOverlay('history'); toggleMenu();"><span>🕒</span><span>История</span></div>
+    <div class="menu-row" onclick="clearBrowserData(); toggleMenu();"><span>🗑️</span><span>Удалить данные о работе в браузере</span></div>
+    <div class="menu-row" onclick="showSiteSettings(); toggleMenu();"><span>🎛️</span><span>Настройки сайта</span></div>
+    <div class="menu-sep"></div>
+    <div class="menu-row" onclick="openListOverlay('downloads'); toggleMenu();"><span>📥</span><span>Скачанные файлы</span></div>
+    <div class="menu-row" onclick="openListOverlay('bookmarks'); toggleMenu();"><span>⭐</span><span>Закладки</span></div>
+    <div class="menu-row" onclick="openListOverlay('recent'); toggleMenu();"><span>📱</span><span>Недавние вкладки</span></div>
+    <div class="menu-sep"></div>
+    <div class="menu-row" onclick="cycleZoom();"><span>🔍</span><span>Масштаб (<span id="zoomLabel">100%</span>)</span></div>
+    <div class="menu-row" onclick="shareUrl(); toggleMenu();"><span>📤</span><span>Поделиться...</span></div>
+    <div class="menu-row" onclick="findInPage(); toggleMenu();"><span>🔎</span><span>Найти на странице</span></div>
+    <div class="menu-row" onclick="translatePage(); toggleMenu();"><span>🌐</span><span>Перевести...</span></div>
+    <div class="menu-row" onclick="toggleReaderMode(); toggleMenu();"><span>📖</span><span>Перейти в Режим чтения</span></div>
+    <div class="menu-row" onclick="createShortcut(); toggleMenu();"><span>📲</span><span>Установить и создать ярлык</span></div>
+    <div class="menu-row" onclick="toggleDesktop(); toggleMenu();"><span>💻</span><span>Версия для ПК</span><input type="checkbox" id="deskCheck" style="margin-left:auto;"></div>
+    <div class="menu-sep"></div>
+    <div class="menu-row" onclick="openOverlay('settingsOverlay'); toggleMenu();"><span>⚙️</span><span>Настройки</span></div>
+    <div class="menu-row" onclick="customizeNtp(); toggleMenu();"><span>✏️</span><span>Настройки новой вкладки</span></div>
+    <div class="menu-row" onclick="showHelp(); toggleMenu();"><span>❓</span><span>Справка/отзыв</span></div>
+  </div>
+    <!-- Окно вкладок -->
+  <div class="overlay" id="tabsOverlay">
+    <div class="ov-head">
+      <button style="background:var(--accent);color:#fff;border:none;padding:7px 14px;border-radius:16px;font-weight:600;" onclick="createNewTab()">+ Новая вкладка</button>
+      <button class="c-btn" onclick="closeOverlays()">✕</button>
+    </div>
+    <div class="ov-body"><div class="tabs-grid" id="tabsGrid"></div></div>
   </div>
 
-  <!-- Менеджер вкладок -->
-  <div class="tabs-overlay" id="tabsOverlay">
-    <div class="tabs-top">
-      <button class="btn" style="background:#1a73e8;color:#fff;border:none;padding:7px 14px;border-radius:16px;font-weight:600;" onclick="createNewTab()">+ Новая вкладка</button>
-      <button class="c-btn" onclick="closeTabs()">✕</button>
+  <!-- Окно Настроек Chrome (переключение Тёмной/Светлой темы) -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="ov-head"><span>Настройки Chrome</span><button class="c-btn" onclick="closeOverlays()">✕</button></div>
+    <div class="ov-body">
+      <div style="background:var(--card);padding:14px;border-radius:14px;border:1px solid var(--border);">
+        <div style="font-weight:600;margin-bottom:10px;">Тема оформления</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="setTheme('light')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#000;font-weight:600;">☀️ Светлая</button>
+          <button onclick="setTheme('dark')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:#1e1f20;color:#fff;font-weight:600;">🌙 Тёмная</button>
+        </div>
+      </div>
+      <div style="background:var(--card);padding:14px;border-radius:14px;border:1px solid var(--border);">
+        <div style="font-weight:600;margin-bottom:6px;">Лента новостей Discover (4PDA)</div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;">
+          <input type="checkbox" id="feedToggle" checked onchange="toggleFeed(this.checked)"> Показывать новости на новой вкладке
+        </label>
+      </div>
     </div>
-    <div class="tabs-grid" id="tabsGrid"></div>
   </div>
-    <script>
-    // Запрещённые внутренние пути твоего сайта, чтобы не ломать иллюзию лаунчера
-    const BLOCKED_PATTERNS = [
-      'minona286.github.io',
-      '/home',
-      '/tom',
-      '/tom2',
-      '/vpn',
-      '/ittg',
-      '/browser',
-      'localhost',
-      '127.0.0.1'
-    ];
+
+  <!-- Универсальное окно для Истории / Закладок / Скачанного -->
+  <div class="overlay" id="listOverlay">
+    <div class="ov-head"><span id="listOvTitle">Список</span><button class="c-btn" onclick="closeOverlays()">✕</button></div>
+    <div class="ov-body" id="listOvBody"></div>
+  </div>
+
+  <script>
+    const SLASH = String.fromCharCode(47);
+    const QMARK = String.fromCharCode(63);
+    const BLOCKED = ['minona286.github.io', SLASH+'home', SLASH+'tom', SLASH+'vpn', SLASH+'ittg', SLASH+'browser', 'localhost'];
 
     const DEFAULT_SHORTCUTS = [
-      { name: 'Википедия', icon: '📚', url: 'https://wikipedia.org' },
-      { name: 'DuckDuckGo', icon: '🦆', url: 'https://duckduckgo.com' },
-      { name: 'Хабр', icon: '💻', url: 'https://habr.com' },
-      { name: 'Example', icon: '🌐', url: 'https://example.com' }
+      { name: 'Google Ge...', icon: '✦', url: ['https:', '', 'https://google.com'].join(SLASH) },
+      { name: 'Википедия', icon: '📚', url: ['https:', '', 'ru.wikipedia.org'].join(SLASH) },
+      { name: '4PDA', icon: '4️⃣', url: ['https:', '', '4pda.to'].join(SLASH) },
+      { name: 'Хабр', icon: '💻', url: ['https:', '', 'habr.com', 'ru', 'all'].join(SLASH) }
     ];
 
-    let tabs = [{ id: 1, title: 'Новая вкладка', url: '' }];
+    let tabs = [{ id: 1, title: 'Новая вкладка', url: '', stack: [''], idx: 0, group: '' }];
     let activeTabId = 1;
-    let desktopMode = false;
+    let desktopMode = false, incognito = false, readerMode = false, zoomPct = 100;
+    let historyList = JSON.parse(localStorage.getItem('chrome_hist') || '[]');
+    let downloadsList = JSON.parse(localStorage.getItem('chrome_dl') || '[]');
+    let closedTabs = [];
 
-    function isBlockedUrl(urlStr) {
-      const low = urlStr.toLowerCase();
-      return BLOCKED_PATTERNS.some(p => low.includes(p));
+    function setTheme(mode) {
+      localStorage.setItem('chrome_theme', mode);
+      document.body.classList.toggle('dark', mode === 'dark');
+    }
+    if (localStorage.getItem('chrome_theme') === 'light') document.body.classList.remove('dark');
+
+    function toggleFeed(show) {
+      document.getElementById('feedWrap').style.display = show ? 'flex' : 'none';
+    }
+        function buildProxyUrls(targetUrl, gw) {
+      const enc = encodeURIComponent(targetUrl);
+      const map = {
+        allorigins: ['https:', '', 'api.allorigins.win', 'raw' + QMARK + 'url=' + enc].join(SLASH),
+        codetabs: ['https:', '', 'https://codetabs.com', 'v1', 'proxy' + QMARK + 'quest=' + enc].join(SLASH),
+        corsproxy: ['https:', '', 'corsproxy.io', QMARK + enc].join(SLASH)
+      };
+      return [...new Set([map[gw] || map.allorigins, map.allorigins, map.codetabs])];
     }
 
-    function getVpnConfig() {
-      try { return JSON.parse(localStorage.getItem('happ_vpn_config') || 'null'); } catch (e) { return null; }
+    async function fetchSmart(targetUrl) {
+      const vpn = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
+      const gw = (vpn && vpn.gateway) ? vpn.gateway : 'allorigins';
+      for (const u of buildProxyUrls(targetUrl, gw)) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt && txt.length > 60) return txt;
+          }
+        } catch (e) {}
+      }
+      throw new Error('Proxy failed');
     }
 
-    function syncVpnIndicator() {
-      const cfg = getVpnConfig();
-      const pill = document.getElementById('vpnPill');
-      if (cfg && cfg.active) pill.classList.add('active');
-      else pill.classList.remove('active');
-    }
-
-    function setProgress(pct) {
-      const bar = document.getElementById('progressFill');
-      bar.style.width = pct + '%';
-      if (pct >= 100) setTimeout(() => { bar.style.width = '0%'; }, 300);
+    async function load4pdaFeed() {
+      const wrap = document.getElementById('feedWrap');
+      const rss = ['https:', '', '4pda.to', 'feed', ''].join(SLASH);
+      try {
+        const xml = await fetchSmart(rss);
+        const doc = new DOMParser().parseFromString(xml, 'text/xml');
+        const items = Array.from(doc.querySelectorAll('item')).slice(0, 6);
+        if (!items.length) throw new Error();
+        wrap.innerHTML = '';
+        items.forEach(it => {
+          const title = it.querySelector('title')?.textContent || 'Новость 4PDA';
+          const link = it.querySelector('link')?.textContent || '';
+          const desc = it.querySelector('description')?.textContent || '';
+          const m = desc.match(/src=["']([^"']+\.(?:jpg|jpeg|png|webp))/i);
+          const card = document.createElement('div');
+          card.className = 'feed-card';
+          card.innerHTML = `<div class="feed-top"><div class="feed-title">${title}</div>${m ? `<img class="feed-thumb" src="${m[1]}" onerror="this.remove()">` : ''}</div><div class="feed-meta"><span>🔵 4PDA • Свежее</span><span>⋮</span></div>`;
+          card.onclick = () => openUrl(link);
+          wrap.appendChild(card);
+        });
+      } catch (e) {
+        wrap.innerHTML = `<div class="feed-card" onclick="openUrl('${['https:', '', '4pda.to'].join(SLASH)}')"><div class="feed-title">4PDA — Главные новости технологий, смартфонов и игр</div><div class="feed-meta"><span>🔵 4PDA • Нажмите, чтобы открыть</span></div></div>`;
+      }
     }
 
     function renderShortcuts() {
@@ -190,99 +308,121 @@
       });
     }
 
-    async function fetchViaTunnel(targetUrl, gateway) {
-      let proxy = `https://corsproxy.io{encodeURIComponent(targetUrl)}`;
-      if (gateway === 'allorigins') proxy = `https://allorigins.win{encodeURIComponent(targetUrl)}`;
-      if (gateway === 'codetabs') proxy = `https://codetabs.com{encodeURIComponent(targetUrl)}`;
-      const res = await fetch(proxy);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.text();
+    function updateNavButtons() {
+      const t = tabs.find(x => x.id === activeTabId);
+      document.getElementById('btnBack').disabled = !t || t.idx <= 0;
+      document.getElementById('btnFwd').disabled = !t || t.idx >= t.stack.length - 1;
     }
-
-    async function openUrl(inputRaw) {
+        async function openUrl(inputRaw, fromHistory = false) {
       let query = (inputRaw || '').trim();
       const tab = tabs.find(t => t.id === activeTabId);
+      const omni = document.getElementById('omniboxWrap');
 
       if (!query) {
         tab.url = ''; tab.title = 'Новая вкладка';
+        if (!fromHistory) { tab.stack = ['']; tab.idx = 0; }
+        omni.classList.add('hide-ntp');
         document.getElementById('omniboxInput').value = '';
-        document.getElementById('lockIcon').textContent = '🔍';
         document.getElementById('ntpScreen').style.display = 'flex';
         document.getElementById('errorScreen').style.display = 'none';
         document.getElementById('webView').style.display = 'none';
+        updateNavButtons();
         return;
       }
 
-      // Проверка на запрещённые внутренние пути лаунчера
-      if (isBlockedUrl(query)) {
-        tab.url = query; tab.title = 'Сайт недоступен';
+      omni.classList.remove('hide-ntp');
+      if (BLOCKED.some(p => query.toLowerCase().includes(p))) {
+        tab.url = query; tab.title = 'Заблокировано';
         document.getElementById('omniboxInput').value = query;
-        document.getElementById('lockIcon').textContent = '⚠️';
         document.getElementById('ntpScreen').style.display = 'none';
         document.getElementById('webView').style.display = 'none';
         document.getElementById('errorScreen').style.display = 'flex';
-        document.getElementById('errText').textContent = `Внутренний узел "${query}" заблокирован политикой безопасности системы.`;
+        document.getElementById('errText').textContent = `Внутренний узел "${query}" заблокирован системой.`;
         document.getElementById('errCode').textContent = 'ERR_BLOCKED_BY_ADMINISTRATOR';
         return;
       }
 
       let finalUrl = query;
       if (!/^https?:\/\//i.test(query)) {
-        if (query.includes('.') && !query.includes(' ')) finalUrl = 'https://' + query;
-        else finalUrl = 'https://duckduckgo.com' + encodeURIComponent(query);
+        if (query.includes('.') && !query.includes(' ')) finalUrl = ['https:', '', query].join(SLASH);
+        else finalUrl = ['https:', '', 'https://duckduckgo.com', 'html' + QMARK + 'q=' + encodeURIComponent(query)].join(SLASH);
       }
 
+      if (!fromHistory) {
+        tab.stack = tab.stack.slice(0, tab.idx + 1);
+        tab.stack.push(finalUrl);
+        tab.idx = tab.stack.length - 1;
+      }
       tab.url = finalUrl;
-      tab.title = finalUrl.replace(/^https?:\/\//, '').split('/')[0];
+      tab.title = finalUrl.replace(/^https?:\/\//, '').split(SLASH)[0];
       document.getElementById('omniboxInput').value = finalUrl;
-      document.getElementById('lockIcon').textContent = '🔒';
       document.getElementById('ntpScreen').style.display = 'none';
       document.getElementById('errorScreen').style.display = 'none';
+      updateNavButtons();
+
+      if (!incognito) {
+        historyList.unshift({ title: tab.title, url: finalUrl });
+        localStorage.setItem('chrome_hist', JSON.stringify(historyList.slice(0, 30)));
+      }
 
       const frame = document.getElementById('webView');
       frame.style.display = 'block';
-      setProgress(35);
+      document.getElementById('progressFill').style.width = '45%';
 
-      const vpn = getVpnConfig();
+      const vpn = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
       if (vpn && vpn.active) {
         try {
-          let html = await fetchViaTunnel(finalUrl, vpn.gateway);
-          setProgress(75);
+          let html = await fetchSmart(finalUrl);
           const u = new URL(finalUrl);
           const base = `<base href="${u.origin}${u.pathname}">`;
-          const hook = `<script>
-            document.addEventListener('click', function(e) {
-              const a = e.target.closest('a');
-              if (a && a.href && a.href.startsWith('http')) {
-                e.preventDefault();
-                window.parent.postMessage({ type: 'CHROME_NAV', url: a.href }, '*');
-              }
-            }, true);
-          <\/script>`;
-          html = html.replace(/<head>/i, `<head>${base}`) + hook;
+          const readerCss = readerMode ? '<style>body{max-width:680px!important;margin:auto!important;padding:20px!important;font-size:18px!important;line-height:1.6!important;background:#181818!important;color:#eee!important;}img,nav,aside,footer{display:none!important;}</style>' : '';
+          const hook = `<script>document.addEventListener('click',function(e){const a=e.target.closest('a');if(a&&a.href&&a.href.startsWith('http')){e.preventDefault();window.parent.postMessage({type:'CHROME_NAV',url:a.href},'*');}},true);<\/script>`;
+          html = html.replace(/<head>/i, `<head>${base}${readerCss}`) + hook;
           frame.removeAttribute('src');
           frame.srcdoc = html;
         } catch (err) {
           frame.style.display = 'none';
           document.getElementById('errorScreen').style.display = 'flex';
-          document.getElementById('errText').textContent = 'Шлюз Happ VPN не смог загрузить страницу. Попробуйте сменить сервер в Happ.';
+          document.getElementById('errText').textContent = 'Шлюз Happ VPN не ответил. Попробуйте сменить сервер в Happ.';
           document.getElementById('errCode').textContent = 'ERR_TUNNEL_CONNECTION_FAILED';
         }
       } else {
         frame.removeAttribute('srcdoc');
         frame.src = finalUrl;
       }
-      setProgress(100);
+      document.getElementById('progressFill').style.width = '100%';
+      setTimeout(() => { document.getElementById('progressFill').style.width = '0%'; }, 300);
     }
 
     function goHome() { openUrl(''); }
-    function reloadCurrent() { const t = tabs.find(x => x.id === activeTabId); openUrl(t ? t.url : ''); }
+    function reloadCurrent() { const t = tabs.find(x => x.id === activeTabId); openUrl(t ? t.url : '', true); }
+    function goBack() { const t = tabs.find(x => x.id === activeTabId); if (t && t.idx > 0) { t.idx--; openUrl(t.stack[t.idx], true); } }
+    function goForward() { const t = tabs.find(x => x.id === activeTabId); if (t && t.idx < t.stack.length - 1) { t.idx++; openUrl(t.stack[t.idx], true); } }
     function toggleMenu() { document.getElementById('chromeMenu').classList.toggle('open'); }
+    function openAiMode() { openUrl(['https:', '', 'https://duckduckgo.com', 'html' + QMARK + 'q=AI+Assistant'].join(SLASH)); }
+    function voiceSearch() { const q = prompt('Голосовой поиск:'); if (q) openUrl(q); }
+    function customizeNtp() { const name = prompt('Добавить свой ярлык (название):'); const u = prompt('URL сайта:'); if (name && u) { const s = JSON.parse(localStorage.getItem('chrome_bookmarks') || 'null') || DEFAULT_SHORTCUTS; s.push({ name, icon: '🌐', url: u }); localStorage.setItem('chrome_bookmarks', JSON.stringify(s.slice(-8))); renderShortcuts(); } }
+    function showHelp() { alert('Google Chrome для Classic OS\nВерсия: 131.0.6778.200 (Android)'); }
+        function toggleIncognito() {
+      incognito = !incognito;
+      document.body.classList.toggle('incognito', incognito);
+      document.getElementById('ntpLogo').innerHTML = incognito ? '<span>Инкогнито</span>' : '<span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span>';
+      document.getElementById('avatarDot').textContent = incognito ? '🕵️' : 'M';
+      goHome();
+    }
 
-    function toggleDesktop() {
-      desktopMode = !desktopMode;
-      document.getElementById('deskCheck').checked = desktopMode;
-      document.getElementById('webView').classList.toggle('desktop-mode', desktopMode);
+    function groupTab() {
+      const g = prompt('Название группы вкладок:', 'Работа');
+      const t = tabs.find(x => x.id === activeTabId);
+      if (t && g) { t.group = g; alert(`Вкладка добавлена в группу «${g}»`); }
+    }
+
+    function saveOfflinePage() {
+      const t = tabs.find(x => x.id === activeTabId);
+      if (!t || !t.url) { alert('Откройте страницу, чтобы скачать её'); return; }
+      downloadsList.unshift({ title: t.title + '.html', url: t.url, date: new Date().toLocaleTimeString() });
+      localStorage.setItem('chrome_dl', JSON.stringify(downloadsList.slice(0, 20)));
+      alert('Страница сохранена в «Скачанные файлы»');
     }
 
     function addBookmark() {
@@ -292,61 +432,105 @@
       saved.push({ name: t.title, icon: '⭐', url: t.url });
       localStorage.setItem('chrome_bookmarks', JSON.stringify(saved.slice(-8)));
       renderShortcuts();
+      alert('Добавлено в закладки');
+    }
+
+    function clearBrowserData() {
+      localStorage.removeItem('chrome_hist');
+      localStorage.removeItem('chrome_dl');
+      historyList = []; downloadsList = [];
+      alert('История, кэш и скачанные файлы удалены');
+    }
+
+    function showSiteSettings() {
+      const t = tabs.find(x => x.id === activeTabId);
+      const vpn = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
+      alert(`Настройки сайта: ${t && t.url ? t.title : 'Новая вкладка'}\nJavaScript: Разрешено\nТуннель Happ VPN: ${vpn && vpn.active ? 'Включён' : 'Отключён'}`);
+    }
+
+    function cycleZoom() {
+      zoomPct = zoomPct === 100 ? 125 : (zoomPct === 125 ? 85 : 100);
+      document.getElementById('zoomLabel').textContent = zoomPct + '%';
+      document.getElementById('webView').style.zoom = zoomPct + '%';
+    }
+
+    function shareUrl() {
+      const t = tabs.find(x => x.id === activeTabId);
+      if (t && t.url && navigator.clipboard) { navigator.clipboard.writeText(t.url); alert('Ссылка скопирована: ' + t.url); }
+    }
+
+    function findInPage() { const w = prompt('Найти на странице:'); if (w) openUrl(['https:', '', 'https://duckduckgo.com', 'html' + QMARK + 'q=' + encodeURIComponent(w)].join(SLASH)); }
+    function translatePage() { const t = tabs.find(x => x.id === activeTabId); if (t && t.url) alert('Перевод страницы на русский выполнен (Google Translate Engine)'); }
+    function toggleReaderMode() { readerMode = !readerMode; reloadCurrent(); }
+    function createShortcut() { addBookmark(); alert('Ярлык добавлен на главный экран новой вкладки'); }
+    function toggleDesktop() { desktopMode = !desktopMode; document.getElementById('deskCheck').checked = desktopMode; document.getElementById('webView').classList.toggle('desktop-mode', desktopMode); }
+
+    function openOverlay(id) { if (id === 'tabsOverlay') renderTabsGrid(); document.getElementById(id).classList.add('open'); }
+    function closeOverlays() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open')); }
+
+    function openListOverlay(type) {
+      const titleEl = document.getElementById('listOvTitle');
+      const body = document.getElementById('listOvBody');
+      body.innerHTML = '';
+      let items = [];
+      if (type === 'history') { titleEl.textContent = 'История'; items = historyList; }
+      if (type === 'downloads') { titleEl.textContent = 'Скачанные файлы'; items = downloadsList; }
+      if (type === 'bookmarks') { titleEl.textContent = 'Закладки'; items = JSON.parse(localStorage.getItem('chrome_bookmarks') || 'null') || DEFAULT_SHORTCUTS; }
+      if (type === 'recent') { titleEl.textContent = 'Недавние вкладки'; items = closedTabs; }
+
+      if (!items.length) { body.innerHTML = '<div style="color:var(--sub);text-align:center;padding:20px;">Список пуст</div>'; }
+      items.forEach(it => {
+        const row = document.createElement('div');
+        row.style.cssText = 'background:var(--card);padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;';
+        row.innerHTML = `<div style="font-weight:600;font-size:13px;">${it.title || it.name}</div><div style="font-size:11px;color:var(--sub);margin-top:2px;">${it.url}</div>`;
+        row.onclick = () => { closeOverlays(); openUrl(it.url); };
+        body.appendChild(row);
+      });
+      openOverlay('listOverlay');
     }
 
     function createNewTab() {
       const newId = Date.now();
-      tabs.push({ id: newId, title: 'Новая вкладка', url: '' });
+      tabs.push({ id: newId, title: 'Новая вкладка', url: '', stack: [''], idx: 0, group: '' });
       activeTabId = newId;
       document.getElementById('tabCount').textContent = tabs.length;
-      closeTabs();
+      closeOverlays();
       goHome();
     }
 
-    function openTabs() {
+    function renderTabsGrid() {
       const grid = document.getElementById('tabsGrid');
       grid.innerHTML = '';
       tabs.forEach(t => {
         const card = document.createElement('div');
         card.className = 'tab-card' + (t.id === activeTabId ? ' current' : '');
-        card.innerHTML = `
-          <div class="tab-card-head">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;">${t.title}</span>
-            <span onclick="closeSingleTab(event, ${t.id})" style="padding:2px 6px;">✕</span>
-          </div>
-          <div class="tab-card-body">${t.url || 'Стартовая страница Google'}</div>
-        `;
-        card.onclick = () => { activeTabId = t.id; closeTabs(); openUrl(t.url); };
+        card.innerHTML = `<div class="tab-card-head"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;">${t.group ? '['+t.group+'] ' : ''}${t.title}</span><span onclick="closeTab(event,${t.id})" style="padding:0 6px;">✕</span></div><div class="tab-card-body">${t.url || 'Новая вкладка Google'}</div>`;
+        card.onclick = () => { activeTabId = t.id; closeOverlays(); openUrl(t.url, true); };
         grid.appendChild(card);
       });
-      document.getElementById('tabsOverlay').classList.add('open');
     }
 
-    function closeSingleTab(e, id) {
+    function closeTab(e, id) {
       e.stopPropagation();
-      if (tabs.length === 1) { goHome(); closeTabs(); return; }
+      const victim = tabs.find(x => x.id === id);
+      if (victim && victim.url) closedTabs.unshift(victim);
+      if (tabs.length === 1) { goHome(); closeOverlays(); return; }
       tabs = tabs.filter(t => t.id !== id);
       if (activeTabId === id) activeTabId = tabs[tabs.length - 1].id;
       document.getElementById('tabCount').textContent = tabs.length;
-      openTabs();
+      renderTabsGrid();
     }
 
-    function closeTabs() { document.getElementById('tabsOverlay').classList.remove('open'); }
+    document.getElementById('omniboxInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); } });
+    document.getElementById('ntpInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); } });
+    window.addEventListener('message', e => { if (e.data && e.data.type === 'CHROME_NAV') openUrl(e.data.url); });
+    setInterval(() => {
+      const cfg = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
+      document.getElementById('vpnPill').classList.toggle('active', !!(cfg && cfg.active));
+    }, 1500);
 
-    document.getElementById('omniboxInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); }
-    });
-    document.getElementById('ntpInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); }
-    });
-
-    window.addEventListener('message', e => {
-      if (e.data && e.data.type === 'CHROME_NAV') openUrl(e.data.url);
-    });
-
-    setInterval(syncVpnIndicator, 1500);
-    syncVpnIndicator();
     renderShortcuts();
+    load4pdaFeed();
   </script>
 </body>
 </html>
