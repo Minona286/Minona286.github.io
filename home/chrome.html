@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chrome</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #fff; color: #202124; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Верхняя панель Chrome */
+    .chrome-bar { display: flex; align-items: center; gap: 6px; padding: 8px 8px; background: #fff; border-bottom: 1px solid #e8eaed; height: 52px; flex-shrink: 0; }
+    .c-btn { background: none; border: none; color: #5f6368; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .c-btn:active { background: #f1f3f4; }
+
+    .omnibox { flex: 1; background: #f1f3f4; height: 36px; border-radius: 18px; display: flex; align-items: center; padding: 0 12px; gap: 6px; transition: 0.2s; }
+    .omnibox:focus-within { background: #fff; box-shadow: 0 1px 6px rgba(32,33,36,0.28); }
+    .vpn-pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; background: #1a73e8; color: #fff; display: none; flex-shrink: 0; }
+    .vpn-pill.active { display: inline-block; }
+    .lock-icon { color: #5f6368; font-size: 13px; flex-shrink: 0; }
+    .url-field { flex: 1; border: none; background: transparent; font-size: 14px; color: #202124; outline: none; width: 100%; }
+
+    .tab-counter { width: 20px; height: 20px; border: 2px solid #5f6368; border-radius: 5px; font-size: 11px; font-weight: 700; color: #5f6368; display: flex; align-items: center; justify-content: center; }
+
+    /* Полоса загрузки */
+    .progress-bar { height: 2px; background: transparent; width: 100%; flex-shrink: 0; }
+    .progress-fill { height: 100%; width: 0%; background: #1a73e8; transition: width 0.3s; }
+
+    /* Рабочая область */
+    .viewport { flex: 1; position: relative; overflow: hidden; background: #fff; }
+    iframe.web-view { width: 100%; height: 100%; border: none; display: none; }
+    iframe.web-view.desktop-mode { width: 1024px; height: 1024px; transform: scale(0.38); transform-origin: 0 0; }
+        /* Стартовая страница New Tab */
+    .ntp { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 20px; overflow-y: auto; }
+    .google-logo { font-size: 44px; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 24px; user-select: none; }
+    .g-b { color: #4285f4; } .g-r { color: #ea4335; } .g-y { color: #fbbc05; } .g-g { color: #34a853; }
+    .ntp-search { width: 100%; max-width: 420px; height: 46px; border-radius: 24px; background: #f1f3f4; display: flex; align-items: center; padding: 0 16px; gap: 10px; margin-bottom: 28px; }
+    .ntp-search input { flex: 1; border: none; background: transparent; font-size: 15px; outline: none; color: #202124; }
+    .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; max-width: 360px; }
+    .sc-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; }
+    .sc-icon { width: 46px; height: 46px; border-radius: 50%; background: #f1f3f4; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .sc-name { font-size: 11px; color: #3c4043; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Экран блокировки внутренних путей (Динозавр Chrome) */
+    .error-page { position: absolute; inset: 0; background: #fff; padding: 48px 28px; display: none; flex-direction: column; align-items: flex-start; }
+    .dino { font-size: 48px; margin-bottom: 18px; filter: grayscale(1); }
+    .err-title { font-size: 20px; font-weight: 500; color: #202124; margin-bottom: 10px; }
+    .err-desc { font-size: 13px; color: #5f6368; line-height: 1.5; margin-bottom: 14px; }
+    .err-code { font-size: 11px; color: #80868b; font-family: monospace; margin-bottom: 24px; }
+    .reload-btn { background: #1a73e8; color: #fff; border: none; padding: 9px 20px; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; }
+
+    /* Выпадающее меню 3 точки и менеджер вкладок */
+    .menu-drop { position: fixed; top: 48px; right: 10px; width: 220px; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); py: 6px; display: none; flex-direction: column; z-index: 100; border: 1px solid #e8eaed; }
+    .menu-drop.open { display: flex; }
+    .menu-row { padding: 12px 16px; font-size: 14px; color: #202124; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .menu-row:active { background: #f1f3f4; }
+
+    .tabs-overlay { position: fixed; inset: 0; background: #f1f3f4; z-index: 90; display: none; flex-direction: column; }
+    .tabs-overlay.open { display: flex; }
+    .tabs-top { height: 52px; background: #fff; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dadce0; }
+    .tabs-grid { flex: 1; padding: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; overflow-y: auto; align-content: start; }
+    .tab-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.15); border: 2px solid transparent; display: flex; flex-direction: column; height: 150px; cursor: pointer; }
+    .tab-card.current { border-color: #1a73e8; }
+    .tab-card-head { padding: 8px 10px; background: #e8eaed; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; }
+    .tab-card-body { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #5f6368; padding: 10px; text-align: center; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="chrome-bar">
+    <button class="c-btn" onclick="goHome()" title="На главную">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
+
+    <div class="omnibox">
+      <span class="vpn-pill" id="vpnPill">VPN</span>
+      <span class="lock-icon" id="lockIcon">🔍</span>
+      <input type="text" class="url-field" id="omniboxInput" placeholder="Введите поисковый запрос или URL" autocomplete="off">
+    </div>
+
+    <button class="c-btn" onclick="openTabs()">
+      <div class="tab-counter" id="tabCount">1</div>
+    </button>
+
+    <button class="c-btn" onclick="toggleMenu()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="viewport">
+    <!-- Стартовая страница -->
+    <div class="ntp" id="ntpScreen">
+      <div class="google-logo">
+        <span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span>
+      </div>
+      <div class="ntp-search">
+        <span>🔍</span>
+        <input type="text" id="ntpInput" placeholder="Поиск в Google или ввод URL">
+      </div>
+      <div class="shortcuts" id="shortcutsGrid"></div>
+    </div>
+
+    <!-- Экран ошибки Chrome -->
+    <div class="error-page" id="errorScreen">
+      <div class="dino">🦖</div>
+      <div class="err-title">Не удается получить доступ к сайту</div>
+      <div class="err-desc" id="errText">Веб-страница по этому адресу временно недоступна или перемещена.</div>
+      <div class="err-code" id="errCode">ERR_ADDRESS_UNREACHABLE</div>
+      <button class="reload-btn" onclick="reloadCurrent()">Перезагрузить</button>
+    </div>
+
+    <!-- Окно рендера сайтов -->
+    <iframe class="web-view" id="webView"></iframe>
+  </div>
+
+  <!-- Меню 3 точки -->
+  <div class="menu-drop" id="chromeMenu">
+    <div class="menu-row" onclick="createNewTab(); toggleMenu();"><span>Новая вкладка</span><span>+</span></div>
+    <div class="menu-row" onclick="reloadCurrent(); toggleMenu();"><span>Обновить страницу</span><span>↻</span></div>
+    <div class="menu-row" onclick="toggleDesktop(); toggleMenu();"><span>Версия для ПК</span><input type="checkbox" id="deskCheck"></div>
+    <div class="menu-row" onclick="addBookmark(); toggleMenu();"><span>Добавить в закладки</span><span>☆</span></div>
+  </div>
+
+  <!-- Менеджер вкладок -->
+  <div class="tabs-overlay" id="tabsOverlay">
+    <div class="tabs-top">
+      <button class="btn" style="background:#1a73e8;color:#fff;border:none;padding:7px 14px;border-radius:16px;font-weight:600;" onclick="createNewTab()">+ Новая вкладка</button>
+      <button class="c-btn" onclick="closeTabs()">✕</button>
+    </div>
+    <div class="tabs-grid" id="tabsGrid"></div>
+  </div>
+    <script>
+    // Запрещённые внутренние пути твоего сайта, чтобы не ломать иллюзию лаунчера
+    const BLOCKED_PATTERNS = [
+      'minona286.github.io',
+      '/home',
+      '/tom',
+      '/tom2',
+      '/vpn',
+      '/ittg',
+      '/browser',
+      'localhost',
+      '127.0.0.1'
+    ];
+
+    const DEFAULT_SHORTCUTS = [
+      { name: 'Википедия', icon: '📚', url: 'https://wikipedia.org' },
+      { name: 'DuckDuckGo', icon: '🦆', url: 'https://duckduckgo.com' },
+      { name: 'Хабр', icon: '💻', url: 'https://habr.com' },
+      { name: 'Example', icon: '🌐', url: 'https://example.com' }
+    ];
+
+    let tabs = [{ id: 1, title: 'Новая вкладка', url: '' }];
+    let activeTabId = 1;
+    let desktopMode = false;
+
+    function isBlockedUrl(urlStr) {
+      const low = urlStr.toLowerCase();
+      return BLOCKED_PATTERNS.some(p => low.includes(p));
+    }
+
+    function getVpnConfig() {
+      try { return JSON.parse(localStorage.getItem('happ_vpn_config') || 'null'); } catch (e) { return null; }
+    }
+
+    function syncVpnIndicator() {
+      const cfg = getVpnConfig();
+      const pill = document.getElementById('vpnPill');
+      if (cfg && cfg.active) pill.classList.add('active');
+      else pill.classList.remove('active');
+    }
+
+    function setProgress(pct) {
+      const bar = document.getElementById('progressFill');
+      bar.style.width = pct + '%';
+      if (pct >= 100) setTimeout(() => { bar.style.width = '0%'; }, 300);
+    }
+
+    function renderShortcuts() {
+      const grid = document.getElementById('shortcutsGrid');
+      const saved = JSON.parse(localStorage.getItem('chrome_bookmarks') || 'null') || DEFAULT_SHORTCUTS;
+      grid.innerHTML = '';
+      saved.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'sc-item';
+        el.innerHTML = `<div class="sc-icon">${s.icon}</div><div class="sc-name">${s.name}</div>`;
+        el.onclick = () => openUrl(s.url);
+        grid.appendChild(el);
+      });
+    }
+
+    async function fetchViaTunnel(targetUrl, gateway) {
+      let proxy = `https://corsproxy.io{encodeURIComponent(targetUrl)}`;
+      if (gateway === 'allorigins') proxy = `https://allorigins.win{encodeURIComponent(targetUrl)}`;
+      if (gateway === 'codetabs') proxy = `https://codetabs.com{encodeURIComponent(targetUrl)}`;
+      const res = await fetch(proxy);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.text();
+    }
+
+    async function openUrl(inputRaw) {
+      let query = (inputRaw || '').trim();
+      const tab = tabs.find(t => t.id === activeTabId);
+
+      if (!query) {
+        tab.url = ''; tab.title = 'Новая вкладка';
+        document.getElementById('omniboxInput').value = '';
+        document.getElementById('lockIcon').textContent = '🔍';
+        document.getElementById('ntpScreen').style.display = 'flex';
+        document.getElementById('errorScreen').style.display = 'none';
+        document.getElementById('webView').style.display = 'none';
+        return;
+      }
+
+      // Проверка на запрещённые внутренние пути лаунчера
+      if (isBlockedUrl(query)) {
+        tab.url = query; tab.title = 'Сайт недоступен';
+        document.getElementById('omniboxInput').value = query;
+        document.getElementById('lockIcon').textContent = '⚠️';
+        document.getElementById('ntpScreen').style.display = 'none';
+        document.getElementById('webView').style.display = 'none';
+        document.getElementById('errorScreen').style.display = 'flex';
+        document.getElementById('errText').textContent = `Внутренний узел "${query}" заблокирован политикой безопасности системы.`;
+        document.getElementById('errCode').textContent = 'ERR_BLOCKED_BY_ADMINISTRATOR';
+        return;
+      }
+
+      let finalUrl = query;
+      if (!/^https?:\/\//i.test(query)) {
+        if (query.includes('.') && !query.includes(' ')) finalUrl = 'https://' + query;
+        else finalUrl = 'https://duckduckgo.com' + encodeURIComponent(query);
+      }
+
+      tab.url = finalUrl;
+      tab.title = finalUrl.replace(/^https?:\/\//, '').split('/')[0];
+      document.getElementById('omniboxInput').value = finalUrl;
+      document.getElementById('lockIcon').textContent = '🔒';
+      document.getElementById('ntpScreen').style.display = 'none';
+      document.getElementById('errorScreen').style.display = 'none';
+
+      const frame = document.getElementById('webView');
+      frame.style.display = 'block';
+      setProgress(35);
+
+      const vpn = getVpnConfig();
+      if (vpn && vpn.active) {
+        try {
+          let html = await fetchViaTunnel(finalUrl, vpn.gateway);
+          setProgress(75);
+          const u = new URL(finalUrl);
+          const base = `<base href="${u.origin}${u.pathname}">`;
+          const hook = `<script>
+            document.addEventListener('click', function(e) {
+              const a = e.target.closest('a');
+              if (a && a.href && a.href.startsWith('http')) {
+                e.preventDefault();
+                window.parent.postMessage({ type: 'CHROME_NAV', url: a.href }, '*');
+              }
+            }, true);
+          <\/script>`;
+          html = html.replace(/<head>/i, `<head>${base}`) + hook;
+          frame.removeAttribute('src');
+          frame.srcdoc = html;
+        } catch (err) {
+          frame.style.display = 'none';
+          document.getElementById('errorScreen').style.display = 'flex';
+          document.getElementById('errText').textContent = 'Шлюз Happ VPN не смог загрузить страницу. Попробуйте сменить сервер в Happ.';
+          document.getElementById('errCode').textContent = 'ERR_TUNNEL_CONNECTION_FAILED';
+        }
+      } else {
+        frame.removeAttribute('srcdoc');
+        frame.src = finalUrl;
+      }
+      setProgress(100);
+    }
+
+    function goHome() { openUrl(''); }
+    function reloadCurrent() { const t = tabs.find(x => x.id === activeTabId); openUrl(t ? t.url : ''); }
+    function toggleMenu() { document.getElementById('chromeMenu').classList.toggle('open'); }
+
+    function toggleDesktop() {
+      desktopMode = !desktopMode;
+      document.getElementById('deskCheck').checked = desktopMode;
+      document.getElementById('webView').classList.toggle('desktop-mode', desktopMode);
+    }
+
+    function addBookmark() {
+      const t = tabs.find(x => x.id === activeTabId);
+      if (!t || !t.url) return;
+      const saved = JSON.parse(localStorage.getItem('chrome_bookmarks') || 'null') || DEFAULT_SHORTCUTS;
+      saved.push({ name: t.title, icon: '⭐', url: t.url });
+      localStorage.setItem('chrome_bookmarks', JSON.stringify(saved.slice(-8)));
+      renderShortcuts();
+    }
+
+    function createNewTab() {
+      const newId = Date.now();
+      tabs.push({ id: newId, title: 'Новая вкладка', url: '' });
+      activeTabId = newId;
+      document.getElementById('tabCount').textContent = tabs.length;
+      closeTabs();
+      goHome();
+    }
+
+    function openTabs() {
+      const grid = document.getElementById('tabsGrid');
+      grid.innerHTML = '';
+      tabs.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'tab-card' + (t.id === activeTabId ? ' current' : '');
+        card.innerHTML = `
+          <div class="tab-card-head">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;">${t.title}</span>
+            <span onclick="closeSingleTab(event, ${t.id})" style="padding:2px 6px;">✕</span>
+          </div>
+          <div class="tab-card-body">${t.url || 'Стартовая страница Google'}</div>
+        `;
+        card.onclick = () => { activeTabId = t.id; closeTabs(); openUrl(t.url); };
+        grid.appendChild(card);
+      });
+      document.getElementById('tabsOverlay').classList.add('open');
+    }
+
+    function closeSingleTab(e, id) {
+      e.stopPropagation();
+      if (tabs.length === 1) { goHome(); closeTabs(); return; }
+      tabs = tabs.filter(t => t.id !== id);
+      if (activeTabId === id) activeTabId = tabs[tabs.length - 1].id;
+      document.getElementById('tabCount').textContent = tabs.length;
+      openTabs();
+    }
+
+    function closeTabs() { document.getElementById('tabsOverlay').classList.remove('open'); }
+
+    document.getElementById('omniboxInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); }
+    });
+    document.getElementById('ntpInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.target.blur(); openUrl(e.target.value); }
+    });
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'CHROME_NAV') openUrl(e.data.url);
+    });
+
+    setInterval(syncVpnIndicator, 1500);
+    syncVpnIndicator();
+    renderShortcuts();
+  </script>
+</body>
+</html>
