@@ -399,11 +399,12 @@
   }
 
   function getAllApps() {
-    const custom = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').map(c => ({
-      id: c.id, title: c.name, dev: 'Custom v' + (c.version || '1.0'),
-      icon: c.icon || 'data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 48 48%22><rect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%2333b5e5%22/><text x=%2224%22 y=%2230%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22%23fff%22>APP</text></svg>',
-      code: c.code, version: c.version || '1.0', defaultInstalled: true, isCustom: true
-    }));
+    const devApps = localStorage.getItem('sys_dev_enabled') === '1' ? [{
+      id: 'terminal', title: 'Терминал', dev: 'DevTools',
+      icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxYjFiMWIiLz48dGV4dCB4PSIyNCIgeT0iMzAiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0Y2FmNTAiPiZndDtfPC90ZXh0Pjwvc3ZnPg==',
+      url: 'terminal.html', defaultInstalled: true, isSystem: true
+    }] : [];
+
     const devApps = localStorage.getItem('sys_dev_enabled') === '1' ? [{
     {
       id: 'terminal', title: 'Терминал', dev: 'DevTools',
