@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cut the Rope HD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #2b1b12; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* Заставки Chillingo и ZeptoLab */
+  .splash { position: fixed; inset: 0; background: #fff; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s; }
+  .splash img { max-width: 85%; max-height: 80%; object-fit: contain; }
+
+  /* HUD в игре */
+  .hud { position: fixed; top: 0; left: 0; right: 0; padding: 10px 14px; display: none; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
+  .hud-stars { display: flex; gap: 6px; background: rgba(45,28,20,0.75); padding: 6px 14px; border-radius: 20px; border: 2px solid #a1887f; font-size: 20px; color: #ffca28; }
+  .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
+  .hud-btn { width: 42px; height: 42px; border-radius: 8px; background: #6d4c41; border: 2px solid #d7ccc8; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #3e2723; }
+  .hud-btn:active { transform: translateY(2px); }
+
+  /* Меню и выбор коробок */
+  .overlay { position: fixed; inset: 0; background: radial-gradient(circle, #5d4037 0%, #2b1b12 100%); z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+  .overlay.show { display: flex; }
+  .logo-img { max-width: 240px; max-height: 110px; object-fit: contain; margin-bottom: 10px; }
+  .box-scroll { display: flex; gap: 14px; overflow-x: auto; width: 100%; max-width: 380px; padding: 10px 6px; scroll-snap-type: x mandatory; }
+  .box-card { flex: 0 0 130px; scroll-snap-align: center; background: rgba(0,0,0,0.35); border: 2px solid #8d6e63; border-radius: 12px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .box-card.active { border-color: #ffca28; background: rgba(255,202,40,0.15); }
+  .box-thumb { width: 96px; height: 96px; background-image: url('assets/boxes.png'); background-size: 300% 300%; border-radius: 8px; }
+  .box-name { font-size: 12px; font-weight: bold; margin-top: 6px; color: #ffe082; }
+
+  .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 290px; margin-top: 12px; }
+  .lvl-card { aspect-ratio: 1; background: #795548; border: 3px solid #a1887f; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 0 #3e2723; }
+  .lvl-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .lvl-num { font-size: 22px; font-weight: bold; }
+  .lvl-stars { font-size: 12px; color: #ffca28; margin-top: 3px; }
+  .big-btn { background: #689f38; color: #fff; border: 3px solid #dcedc8; padding: 11px 24px; font-size: 17px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 #33691e; }
+</style>
+</head>
+
+  <body>
+<!-- Заставка 1: Chillingo -->
+<div class="splash" id="splashChillingo">
+  <img src="assets/chillingo.png" onerror="this.parentElement.style.display='none'">
+</div>
+<!-- Заставка 2: ZeptoLab -->
+<div class="splash" id="splashZepto" style="display:none;">
+  <img src="assets/zeptolab.png" onerror="this.parentElement.style.display='none'">
+</div>
+
+<div class="hud" id="hud">
+  <div class="hud-stars" id="hudStars">☆☆☆</div>
+  <div class="hud-btns">
+    <button class="hud-btn" onclick="restartLevel()">↻</button>
+    <button class="hud-btn" onclick="openMenu()">☰</button>
+  </div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- Главное меню выбора коробки и уровня -->
+<div class="overlay" id="menuOverlay">
+  <img class="logo-img" src="assets/logo.png" alt="Cut the Rope HD" onerror="this.style.display='none'">
+  <div class="box-scroll" id="boxScroll"></div>
+  <div class="level-grid" id="levelGrid"></div>
+</div>
+
+<!-- Экран победы -->
+<div class="overlay" id="winOverlay">
+  <div style="font-size:32px;font-weight:bold;color:#ffca28;text-shadow:0 3px 0 #bf360c;" id="winTitle">ВКУСНЯТИНА!</div>
+  <div style="font-size:38px;color:#ffca28;margin:12px 0;" id="winStars">★★★</div>
+  <div style="display:flex;gap:12px;margin-top:10px;">
+    <button class="big-btn" style="background:#795548;border-color:#d7ccc8;box-shadow:0 4px 0 #3e2723;" onclick="restartLevel()">Заново</button>
+    <button class="big-btn" onclick="nextLevel()">Дальше ➔</button>
+  </div>
+</div>
+
+    <script>
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+
+// Загрузка твоих спрайтшитов
+const sprOmnom = new Image(); sprOmnom.src = 'assets/omnom.png';
+const sprBoxes = new Image(); sprBoxes.src = 'assets/boxes.png';
+
+const BOXES = [
+  { name: 'Картонная', col: 0, row: 0, bg: '#c8965a', wall: '#8d5b2c' },
+  { name: 'Тканевая', col: 1, row: 0, bg: '#4b7399', wall: '#2c4763' },
+  { name: 'Фольга', col: 2, row: 0, bg: '#95a5c6', wall: '#5c6b8a' },
+  { name: 'Волшебная', col: 0, row: 1, bg: '#8db600', wall: '#557000' },
+  { name: 'Игрушечная', col: 1, row: 1, bg: '#c97b36', wall: '#874c18' },
+  { name: 'Металл', col: 2, row: 1, bg: '#4fa3c7', wall: '#286885' },
+  { name: 'Свадебная', col: 0, row: 2, bg: '#cfd8dc', wall: '#90a4ae' },
+  { name: 'Цирковая', col: 1, row: 2, bg: '#e67e22', wall: '#a04000' },
+  { name: 'Мастерская', col: 2, row: 2, bg: '#d9534f', wall: '#962825' }
+];
+let selectedBox = 0;
+
+// Последовательность заставок Chillingo -> ZeptoLab -> Меню
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById('splashChillingo').style.display = 'none';
+    const z = document.getElementById('splashZepto');
+    z.style.display = 'flex';
+    setTimeout(() => {
+      z.style.display = 'none';
+      openMenu();
+    }, 1400);
+  }, 1100);
+};
+      // Остальные твои спрайты по назначению
+const sprLoader = new Image(); sprLoader.src = 'assets/loader.png';
+const sprUi = new Image(); sprUi.src = 'assets/ui.png';
+const sprPromo = new Image(); sprPromo.src = 'assets/promo.png';
+const sprParticles = new Image(); sprParticles.src = 'assets/particles.png';
+
+// Прогресс-бар загрузки (зелёная полоска) поверх ZeptoLab
+const zeptoDiv = document.getElementById('splashZepto');
+zeptoDiv.insertAdjacentHTML('beforeend', `<div style="width:220px;height:18px;border:2px solid #999;border-radius:10px;overflow:hidden;margin-top:12px;background:#ddd;">
+  <div id="zeptoBar" style="width:0%;height:100%;background:url('assets/loader.png') repeat-x;background-size:auto 100%;transition:width 1.2s linear;"></div>
+</div>`);
+setTimeout(() => { const b = document.getElementById('zeptoBar'); if (b) b.style.width = '100%'; }, 1150);
+
+// Промо-баннер Experiments / Time Travel внизу главного меню (как в оригинале)
+document.getElementById('menuOverlay').insertAdjacentHTML('beforeend', `<div style="margin-top:14px;width:100%;max-width:300px;height:68px;border-radius:10px;border:2px solid #a1887f;overflow:hidden;background:url('assets/promo.png') center/cover no-repeat;box-shadow:0 3px 6px rgba(0,0,0,0.4);"></div>`);
+
+// Прогресс звёзд по коробкам и уровням
+let progress = JSON.parse(localStorage.getItem('ctr_hd_progress') || '{}');
+let curLvlIdx = 0;
+
+function openMenu() {
+  running = false;
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('winOverlay').classList.remove('show');
+  document.getElementById('menuOverlay').classList.add('show');
+  renderBoxes();
+  renderLevels();
+}
+
+function renderBoxes() {
+  const wrap = document.getElementById('boxScroll');
+  wrap.innerHTML = BOXES.map((b, i) => {
+    const posX = b.col * 50, posY = b.row * 50;
+    return `<div class="box-card ${i === selectedBox ? 'active' : ''}" onclick="selectBox(${i})">
+      <div class="box-thumb" style="background-position:${posX}% ${posY}%"></div>
+      <div class="box-name">${i + 1}. ${b.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectBox(idx) {
+  selectedBox = idx;
+  renderBoxes();
+  renderLevels();
+}
+
+function renderLevels() {
+  const grid = document.getElementById('levelGrid');
+  grid.style.background = "url('assets/ui.png') 95% 5% / 220% auto no-repeat";
+  grid.style.padding = "14px";
+  grid.style.borderRadius = "14px";
+  grid.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const key = `b${selectedBox}_l${i}`;
+    const prevKey = `b${selectedBox}_l${i - 1}`;
+    const unlocked = i === 0 || (progress[prevKey] && progress[prevKey] > 0);
+    const stars = progress[key] || 0;
+    const card = document.createElement('div');
+    card.className = 'lvl-card' + (unlocked ? '' : ' locked');
+    card.innerHTML = `<div class="lvl-num">${unlocked ? (i + 1) : '🔒'}</div><div class="lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`;
+    if (unlocked) card.onclick = () => startLevel(i);
+    grid.appendChild(card);
+  }
+}
+      const LEVELS = [
+  // Уровень 1: классическая одна верёвка
+  {
+    candy: { x: 0.5, y: 0.35 },
+    omnom: { x: 0.5, y: 0.80 },
+    ropes: [{ ax: 0.5, ay: 0.12, len: 130 }],
+    stars: [{ x: 0.5, y: 0.48 }, { x: 0.5, y: 0.60 }, { x: 0.5, y: 0.71 }],
+    bubbles: [], hooks: [], cushions: []
+  },
+  // Уровень 2: две верёвки и раскачка
+  {
+    candy: { x: 0.5, y: 0.32 },
+    omnom: { x: 0.72, y: 0.80 },
+    ropes: [{ ax: 0.25, ay: 0.14, len: 140 }, { ax: 0.75, ay: 0.14, len: 140 }],
+    stars: [{ x: 0.32, y: 0.46 }, { x: 0.52, y: 0.56 }, { x: 0.68, y: 0.68 }],
+    bubbles: [], hooks: [], cushions: []
+  },
+  // Уровень 3: мыльный пузырь + ловушка-крюк
+  {
+    candy: { x: 0.3, y: 0.55 },
+    omnom: { x: 0.72, y: 0.78 },
+    ropes: [{ ax: 0.3, ay: 0.35, len: 110 }],
+    stars: [{ x: 0.3, y: 0.25 }, { x: 0.52, y: 0.32 }, { x: 0.72, y: 0.55 }],
+    bubbles: [{ x: 0.3, y: 0.55 }],
+    hooks: [{ x: 0.72, y: 0.22, r: 65, len: 120 }],
+    cushions: []
+  },
+  // Уровень 4: подушка-дулка (сдувает леденец вправо)
+  {
+    candy: { x: 0.28, y: 0.35 },
+    omnom: { x: 0.75, y: 0.80 },
+    ropes: [{ ax: 0.28, ay: 0.12, len: 130 }],
+    stars: [{ x: 0.45, y: 0.42 }, { x: 0.60, y: 0.52 }, { x: 0.75, y: 0.66 }],
+    bubbles: [], hooks: [],
+    cushions: [{ x: 0.14, y: 0.42, dirX: 1, dirY: -0.2 }]
+  },
+  // Уровень 5: три верёвки и два пузыря
+  {
+    candy: { x: 0.5, y: 0.65 },
+    omnom: { x: 0.5, y: 0.82 },
+    ropes: [{ ax: 0.22, ay: 0.45, len: 135 }, { ax: 0.78, ay: 0.45, len: 135 }],
+    stars: [{ x: 0.5, y: 0.42 }, { x: 0.5, y: 0.24 }, { x: 0.5, y: 0.68 }],
+    bubbles: [{ x: 0.5, y: 0.65 }],
+    hooks: [], cushions: []
+  },
+  // Уровень 6: комбо из крюков, пузыря и дулки
+  {
+    candy: { x: 0.25, y: 0.62 },
+    omnom: { x: 0.76, y: 0.80 },
+    ropes: [{ ax: 0.25, ay: 0.42, len: 110 }],
+    stars: [{ x: 0.25, y: 0.28 }, { x: 0.55, y: 0.35 }, { x: 0.76, y: 0.60 }],
+    bubbles: [{ x: 0.25, y: 0.62 }],
+    hooks: [{ x: 0.55, y: 0.20, r: 60, len: 115 }],
+    cushions: [{ x: 0.38, y: 0.35, dirX: 1, dirY: 0 }]
+  }
+];
+      let running = false, candy = null, omnom = null, ropes = [], stars = [], bubbles = [], hooks = [], cushions = [], particles = [], slashTrail = [];
+let collectedStars = 0, omnomState = 'idle', animTick = 0, winTimeout = null;
+
+function startLevel(idx) {
+  curLvlIdx = idx;
+  const tpl = LEVELS[idx % LEVELS.length];
+  document.getElementById('menuOverlay').classList.remove('show');
+  document.getElementById('winOverlay').classList.remove('show');
+  document.getElementById('hud').style.display = 'flex';
+  collectedStars = 0;
+  updateHudStars();
+  omnomState = 'idle';
+  particles = [];
+  slashTrail = [];
+
+  candy = { x: tpl.candy.x * W, y: tpl.candy.y * H, vx: 0, vy: 0, r: 22, inBubble: false, eaten: false };
+  omnom = { x: tpl.omnom.x * W, y: tpl.omnom.y * H, w: 92, h: 92 };
+
+  ropes = tpl.ropes.map(r => createRope(r.ax * W, r.ay * H, candy.x, candy.y, r.len));
+  stars = tpl.stars.map(s => ({ x: s.x * W, y: s.y * H, got: false, pulse: Math.random() * 6 }));
+  bubbles = tpl.bubbles.map(b => ({ x: b.x * W, y: b.y * H, r: 32, active: true }));
+  hooks = tpl.hooks.map(h => ({ x: h.x * W, y: h.y * H, r: h.r, len: h.len, triggered: false }));
+  cushions = tpl.cushions.map(c => ({ x: c.x * W, y: c.y * H, dirX: c.dirX, dirY: c.dirY, anim: 0 }));
+
+  running = true;
+  requestAnimationFrame(gameLoop);
+}
+
+function restartLevel() { startLevel(curLvlIdx); }
+function nextLevel() { startLevel((curLvlIdx + 1) % 6); }
+function updateHudStars() { document.getElementById('hudStars').textContent = '★'.repeat(collectedStars) + '☆'.repeat(3 - collectedStars); }
+
+function createRope(ax, ay, bx, by, totalLen) {
+  const segs = 12, pts = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    pts.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, ox: ax + (bx - ax) * t, oy: ay + (by - ay) * t });
+  }
+  return { ax, ay, pts, segLen: totalLen / segs, cut: false, alpha: 1 };
+}
+
+function spawnSmoke(x, y, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2, spd = 1 + Math.random() * 2.5;
+    particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, size: 18 + Math.random() * 14 });
+  }
+}
+      function updatePhysics() {
+  animTick++;
+
+  // Гравитация или подъём в мыльном пузыре
+  if (!candy.eaten) {
+    if (candy.inBubble) {
+      candy.vy -= 0.14;
+      candy.vx *= 0.96;
+      candy.vy *= 0.95;
+    } else {
+      candy.vy += 0.36;
+      candy.vx *= 0.992;
+    }
+    candy.x += candy.vx;
+    candy.y += candy.vy;
+  }
+
+  // Физика верёвок (Verlet)
+  ropes.forEach(r => {
+    if (r.cut) { r.alpha -= 0.04; return; }
+    r.pts[0].x = r.ax; r.pts[0].y = r.ay;
+    if (!candy.eaten) {
+      const last = r.pts[r.pts.length - 1];
+      last.x = candy.x; last.y = candy.y;
+    }
+    for (let i = 1; i < r.pts.length - 1; i++) {
+      const p = r.pts[i], vx = (p.x - p.ox) * 0.98, vy = (p.y - p.oy) * 0.98 + 0.25;
+      p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy;
+    }
+    for (let iter = 0; iter < 6; iter++) {
+      r.pts[0].x = r.ax; r.pts[0].y = r.ay;
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        const p1 = r.pts[i], p2 = r.pts[i + 1];
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, dist = Math.hypot(dx, dy) || 0.001;
+        const diff = (r.segLen - dist) / dist;
+        if (i === 0) { p2.x += dx * diff; p2.y += dy * diff; }
+        else if (i === r.pts.length - 2 && !candy.eaten) {
+          p1.x -= dx * diff * 0.35; p1.y -= dy * diff * 0.35;
+          p2.x += dx * diff * 0.65; p2.y += dy * diff * 0.65;
+          candy.x = p2.x; candy.y = p2.y;
+        } else {
+          p1.x -= dx * diff * 0.5; p1.y -= dy * diff * 0.5;
+          p2.x += dx * diff * 0.5; p2.y += dy * diff * 0.5;
+        }
+      }
+    }
+  });
+  ropes = ropes.filter(r => r.alpha > 0);
+
+  // Авто-крюки
+  hooks.forEach(h => {
+    if (!h.triggered && !candy.eaten && Math.hypot(candy.x - h.x, candy.y - h.y) < h.r) {
+      h.triggered = true;
+      ropes.push(createRope(h.x, h.y, candy.x, candy.y, h.len));
+      spawnSmoke(h.x, h.y, 6);
+    }
+  });
+
+  // Мыльные пузыри
+  bubbles.forEach(b => {
+    if (b.active && !candy.eaten && Math.hypot(candy.x - b.x, candy.y - b.y) < b.r + candy.r) {
+      b.active = false;
+      candy.inBubble = true;
+      spawnSmoke(b.x, b.y, 10);
+    }
+  });
+
+  // Звёзды
+  stars.forEach(s => {
+    s.pulse += 0.08;
+    if (!s.got && !candy.eaten && Math.hypot(candy.x - s.x, candy.y - s.y) < candy.r + 22) {
+      s.got = true;
+      collectedStars++;
+      updateHudStars();
+      spawnSmoke(s.x, s.y, 12);
+    }
+  });
+
+  // Проверка расстояния до Ам-Няма
+  if (!candy.eaten) {
+    const distToOmnom = Math.hypot(candy.x - omnom.x, candy.y - omnom.y);
+    if (distToOmnom < 52) {
+      candy.eaten = true;
+      candy.inBubble = false;
+      omnomState = 'chew';
+      ropes.forEach(r => r.cut = true);
+      spawnSmoke(omnom.x, omnom.y - 10, 14);
+      const key = `b${selectedBox}_l${curLvlIdx}`;
+      if (!progress[key] || collectedStars > progress[key]) {
+        progress[key] = collectedStars;
+        localStorage.setItem('ctr_hd_progress', JSON.stringify(progress));
+      }
+      setTimeout(() => {
+        running = false;
+        document.getElementById('winStars').textContent = '★'.repeat(collectedStars) + '☆'.repeat(3 - collectedStars);
+        document.getElementById('winOverlay').classList.add('show');
+      }, 1100);
+    } else if (distToOmnom < 145) {
+      omnomState = 'open';
+    } else if (omnomState !== 'sad') {
+      omnomState = 'idle';
+    }
+
+    // Вылет за пределы коробки (проигрыш)
+    if (candy.y > H + 60 || candy.y < -80 || candy.x < -60 || candy.x > W + 60) {
+      candy.eaten = true;
+      omnomState = 'sad';
+      setTimeout(() => restartLevel(), 950);
+    }
+  }
+}
+
+function drawScene() {
+  // 1. Фон выбранной коробки из спрайта boxes.png
+  const box = BOXES[selectedBox];
+  ctx.fillStyle = box.bg;
+  ctx.fillRect(0, 0, W, H);
+  if (sprBoxes.complete && sprBoxes.naturalWidth > 0) {
+    const cw = sprBoxes.naturalWidth / 3, ch = sprBoxes.naturalHeight / 3;
+    ctx.globalAlpha = 0.32;
+    ctx.drawImage(sprBoxes, box.col * cw, box.row * ch, cw, ch, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
+  // 2. Авто-крюки (пунктирные круги)
+  hooks.forEach(h => {
+    ctx.save();
+    ctx.strokeStyle = h.triggered ? '#ffca28' : 'rgba(255,255,255,0.5)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#5d4037'; ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 3. Подушки-дулки
+  cushions.forEach(c => {
+    if (c.anim > 0) c.anim -= 0.08;
+    const sc = 1 + Math.sin(c.anim * Math.PI) * 0.25;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.scale(sc, sc);
+    ctx.fillStyle = '#29b6f6'; ctx.strokeStyle = '#01579b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('💨', 0, 0);
+    ctx.restore();
+  });
+
+  // 4. Ам-Ням из спрайтшита omnom.png (сетка 16x15)
+  if (sprOmnom.complete && sprOmnom.naturalWidth > 0) {
+    const fw = sprOmnom.naturalWidth / 16, fh = sprOmnom.naturalHeight / 15;
+    let col = 0, row = 0;
+    if (omnomState === 'idle') { col = 0; row = Math.floor(animTick / 6) % 12; }
+    else if (omnomState === 'open') { col = 1; row = 4 + (Math.floor(animTick / 5) % 8); }
+    else if (omnomState === 'chew') { col = 2; row = Math.floor(animTick / 4) % 10; }
+    else if (omnomState === 'sad') { col = 3; row = 11; }
+    ctx.drawImage(sprOmnom, col * fw, row * fh, fw, fh, omnom.x - omnom.w / 2, omnom.y - omnom.h / 2, omnom.w, omnom.h);
+  } else {
+    ctx.fillStyle = '#7cb342'; ctx.beginPath(); ctx.arc(omnom.x, omnom.y, 36, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Речевое облачко Ам-Няма из assets/ui.png в первые 3 секунды уровня
+  if (animTick < 180 && sprUi.complete && sprUi.naturalWidth > 0) {
+    ctx.drawImage(sprUi, 0, sprUi.naturalHeight * 0.45, sprUi.naturalWidth * 0.45, sprUi.naturalHeight * 0.55, omnom.x - 105, omnom.y - 105, 85, 75);
+      }
+        // 5. Верёвки
+  ropes.forEach(r => {
+    ctx.save();
+    ctx.globalAlpha = r.alpha;
+    ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    r.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#3e2723'; ctx.beginPath(); ctx.arc(r.ax, r.ay, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 6. Звёзды
+  stars.forEach(s => {
+    if (s.got) return;
+    const sc = 1 + Math.sin(s.pulse) * 0.1;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.scale(sc, sc);
+    ctx.fillStyle = '#ffca28'; ctx.strokeStyle = '#e65100'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * 18, -Math.sin((18 + i * 72) * Math.PI / 180) * 18);
+      ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * 8, -Math.sin((54 + i * 72) * Math.PI / 180) * 8);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  });
+
+  // 7. Мыльные пузыри
+  bubbles.forEach(b => {
+    if (!b.active) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.fillStyle = 'rgba(129,212,250,0.3)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  });
+
+  // 8. Леденец (и пузырь вокруг него)
+  if (!candy.eaten) {
+    ctx.save(); ctx.translate(candy.x, candy.y);
+    ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(0, 0, candy.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, candy.r * 0.55, 0, Math.PI * 1.4); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, candy.r, 0, Math.PI * 2); ctx.stroke();
+    if (candy.inBubble) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.fillStyle = 'rgba(129,212,250,0.28)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, candy.r + 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 9. Частицы дымка из assets/particles.png
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.035;
+    if (p.life <= 0) return;
+    ctx.save(); ctx.globalAlpha = p.life;
+    if (sprParticles.complete && sprParticles.naturalWidth > 0) {
+      ctx.drawImage(sprParticles, 0, 0, sprParticles.naturalWidth * 0.35, sprParticles.naturalHeight * 0.35, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    } else {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+  particles = particles.filter(p => p.life > 0);
+
+  // 10. След от лезвия при свайпе
+  if (slashTrail.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    slashTrail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.stroke();
+    ctx.restore();
+  }
+  slashTrail = slashTrail.filter(pt => --pt.life > 0);
+}
+
+function gameLoop() {
+  if (!running) return;
+  updatePhysics();
+  drawScene();
+  requestAnimationFrame(gameLoop);
+}
+
+// --- СЕНСОРНОЕ УПРАВЛЕНИЕ (РЕЗАК, ПУЗЫРИ, ПОДУШКИ) ---
+let isSwiping = false, lastPos = null;
+
+function segIntersect(a, b, c, d) {
+  const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+  return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+}
+
+function handleTap(x, y) {
+  if (candy && candy.inBubble && Math.hypot(x - candy.x, y - candy.y) < candy.r + 22) {
+    candy.inBubble = false;
+    spawnSmoke(candy.x, candy.y, 10);
+    return;
+  }
+  cushions.forEach(c => {
+    if (Math.hypot(x - c.x, y - c.y) < 36) {
+      c.anim = 1;
+      spawnSmoke(c.x + c.dirX * 25, c.y, 6);
+      if (Math.hypot(candy.x - c.x, candy.y - c.y) < 190) {
+        candy.vx += c.dirX * 9;
+        candy.vy += c.dirY * 9;
+      }
+    }
+  });
+}
+
+function onPointerDown(x, y) {
+  if (!running) return;
+  isSwiping = true;
+  lastPos = { x, y };
+  slashTrail.push({ x, y, life: 10 });
+  handleTap(x, y);
+}
+
+function onPointerMove(x, y) {
+  if (!running || !isSwiping || !lastPos) return;
+  const curPos = { x, y };
+  slashTrail.push({ x, y, life: 10 });
+  ropes.forEach(r => {
+    if (r.cut) return;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      if (segIntersect(lastPos, curPos, r.pts[i], r.pts[i + 1])) {
+        r.cut = true;
+        spawnSmoke((r.pts[i].x + r.pts[i + 1].x) / 2, (r.pts[i].y + r.pts[i + 1].y) / 2, 7);
+        break;
+      }
+    }
+  });
+  lastPos = curPos;
+}
+
+canvas.addEventListener('touchstart', e => { const t = e.touches[0]; onPointerDown(t.clientX, t.clientY); }, { passive: true });
+canvas.addEventListener('touchmove', e => { const t = e.touches[0]; onPointerMove(t.clientX, t.clientY); }, { passive: true });
+canvas.addEventListener('touchend', () => { isSwiping = false; lastPos = null; });
+canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+canvas.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', () => { isSwiping = false; lastPos = null; });
+</script>
+</body>
+</html>
