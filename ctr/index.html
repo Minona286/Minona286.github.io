@@ -3,246 +3,327 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Cut the Rope HD</title>
+<title>Cut the Rope</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #2b1b12; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #2b1b12; color: #fff; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Заставки Chillingo и ZeptoLab */
-  .splash { position: fixed; inset: 0; background: #fff; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s; }
-  .splash img { max-width: 85%; max-height: 80%; object-fit: contain; }
+  /* Заставка ZeptoLab */
+  .splash { position: fixed; inset: 0; background: linear-gradient(180deg, #dcdcdc 0%, #ffffff 55%, #ffffff 100%); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .splash-logo { max-width: 78%; max-height: 62%; object-fit: contain; }
+  .loader-wrap { width: 230px; height: 16px; border: 2px solid #bbb; border-radius: 10px; background: #e8e8e8; overflow: hidden; margin-top: 14px; box-shadow: inset 0 2px 3px rgba(0,0,0,0.15); }
+  .loader-fill { width: 0%; height: 100%; background: repeating-linear-gradient(-45deg, #7cb342, #7cb342 10px, #558b2f 10px, #558b2f 20px); transition: width 1.3s linear; }
+
+  /* Общие экраны меню */
+  .screen { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* 1. Главное меню (Картон + Зелёный горошек + Синие полоски) */
+  .menu-main { background: #c5945c; }
+  .menu-top-cardboard { height: 46%; background: linear-gradient(180deg, #b5824a 0%, #cfa068 100%); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cardboard-marks { position: absolute; top: 12px; left: 14px; font-size: 20px; color: rgba(62,39,35,0.45); border: 2px solid rgba(62,39,35,0.35); padding: 2px 6px; border-radius: 4px; }
+  .main-logo { max-width: 240px; max-height: 125px; object-fit: contain; z-index: 2; }
+  .menu-mid-green { flex: 1; background-color: #8ab82d; background-image: radial-gradient(#76a120 18%, transparent 19%), radial-gradient(#76a120 18%, transparent 19%); background-size: 36px 36px; background-position: 0 0, 18px 18px; border-top: 5px dashed #fff; border-bottom: 5px dashed #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; position: relative; }
+  .menu-bot-blue { height: 14%; background: repeating-linear-gradient(90deg, #435378, #435378 14px, #384666 14px, #384666 28px); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #d0d8eb; }
+   /* Оранжевые глянцевые кнопки как в оригинале */
+  .ctr-btn { background: linear-gradient(180deg, #ff7043 0%, #d84315 100%); border: 3px solid #fff; border-radius: 26px; color: #fff; font-size: 22px; font-weight: bold; padding: 10px 48px; box-shadow: 0 4px 0 #7f2206, 0 6px 10px rgba(0,0,0,0.4); cursor: pointer; text-shadow: 0 2px 2px rgba(0,0,0,0.5); }
+  .ctr-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7f2206; }
+  .ctr-round-row { display: flex; gap: 16px; }
+  .ctr-round { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(180deg, #ff7043 0%, #d84315 100%); border: 3px solid #fff; color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #7f2206; cursor: pointer; }
+  .ctr-round:active { transform: translateY(2px); }
+  .back-round { position: absolute; bottom: 16px; left: 16px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(180deg, #ff7043 0%, #bf360c 100%); border: 3px solid #fff; color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #5d1904; cursor: pointer; z-index: 5; }
+
+  /* 2. Выбор сезона (Полки) */
+  .screen-cardboard { background: radial-gradient(circle, #d7a872 0%, #a87640 100%); position: relative; }
+  .shelves-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 16px 20px 60px; }
+  .shelf-row { background: linear-gradient(180deg, #2e5e32 0%, #1d3f20 100%); border: 4px solid #8d5524; border-radius: 10px; padding: 12px; text-align: center; position: relative; box-shadow: 0 8px 0 #5c3310, 0 12px 15px rgba(0,0,0,0.4); }
+  .shelf-title { font-size: 20px; font-weight: bold; color: #fff; text-shadow: 0 2px 2px #000; margin-bottom: 8px; }
+  .play-circle { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(180deg, #ff7043 0%, #d84315 100%); border: 3px solid #fff; color: #fff; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #7f2206; cursor: pointer; }
+
+  /* 3. Выбор коробки */
+  .top-stars-bar { display: flex; justify-content: flex-end; padding: 14px 18px; font-size: 22px; font-weight: bold; text-shadow: 0 2px 3px #000; }
+  .box-carousel { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; }
+  .big-box-card { width: 220px; height: 220px; background: #c5945c; border: 4px solid #5d3a1a; border-radius: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 10px; cursor: pointer; position: relative; }
+  .big-box-title { font-size: 20px; font-weight: bold; color: #fff; text-shadow: -1px -1px 0 #3e2723, 1px -1px 0 #3e2723, -1px 1px 0 #3e2723, 1px 1px 0 #3e2723; text-align: center; }
+  .omnom-hole { width: 68px; height: 68px; border-radius: 50%; background: #1a110b; border: 3px solid #4e342e; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .box-dots { display: flex; justify-content: center; gap: 8px; padding-bottom: 70px; }
+  .b-dot { width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,0.4); border: 1px solid #3e2723; }
+  .b-dot.active { background: #ffca28; transform: scale(1.2); }
+
+  /* 4. Сетка 25 уровней (5x5 как на скриншоте) */
+  .tape-strip { position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; transform: translateX(-50%); background: rgba(255,255,255,0.18); border-left: 1px solid rgba(255,255,255,0.3); border-right: 1px solid rgba(255,255,255,0.3); pointer-events: none; }
+  .grid-25 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 10px 16px 65px; width: 100%; max-width: 380px; margin: auto; z-index: 2; }
+  .lvl-tile { aspect-ratio: 0.9; background: linear-gradient(180deg, #64b5f6 0%, #1e88e5 100%); border: 2px solid #0d47a1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 0 #0d47a1; cursor: pointer; position: relative; }
+  .lvl-tile.locked { background: linear-gradient(180deg, #90a4ae 0%, #607d8b 100%); border-color: #37474f; box-shadow: 0 3px 0 #37474f; opacity: 0.85; }
+  .lvl-tile-num { font-size: 18px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; }
+  .lvl-tile-stars { font-size: 10px; color: #ffeb3b; margin-top: 2px; text-shadow: 0 1px 1px #000; }
 
   /* HUD в игре */
-  .hud { position: fixed; top: 0; left: 0; right: 0; padding: 10px 14px; display: none; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
-  .hud-stars { display: flex; gap: 6px; background: rgba(45,28,20,0.75); padding: 6px 14px; border-radius: 20px; border: 2px solid #a1887f; font-size: 20px; color: #ffca28; }
+  .hud { position: fixed; top: 0; left: 0; right: 0; padding: 10px 14px; display: none; justify-content: space-between; align-items: center; z-index: 30; pointer-events: none; }
+  .hud-stars { background: rgba(45,28,20,0.7); padding: 5px 12px; border-radius: 16px; border: 2px solid #d7ccc8; font-size: 20px; color: #ffca28; }
   .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
-  .hud-btn { width: 42px; height: 42px; border-radius: 8px; background: #6d4c41; border: 2px solid #d7ccc8; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #3e2723; }
-  .hud-btn:active { transform: translateY(2px); }
-
-  /* Меню и выбор коробок */
-  .overlay { position: fixed; inset: 0; background: radial-gradient(circle, #5d4037 0%, #2b1b12 100%); z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
-  .overlay.show { display: flex; }
-  .logo-img { max-width: 240px; max-height: 110px; object-fit: contain; margin-bottom: 10px; }
-  .box-scroll { display: flex; gap: 14px; overflow-x: auto; width: 100%; max-width: 380px; padding: 10px 6px; scroll-snap-type: x mandatory; }
-  .box-card { flex: 0 0 130px; scroll-snap-align: center; background: rgba(0,0,0,0.35); border: 2px solid #8d6e63; border-radius: 12px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .box-card.active { border-color: #ffca28; background: rgba(255,202,40,0.15); }
-  .box-thumb { width: 96px; height: 96px; background-image: url('assets/boxes.png'); background-size: 300% 300%; border-radius: 8px; }
-  .box-name { font-size: 12px; font-weight: bold; margin-top: 6px; color: #ffe082; }
-
-  .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 290px; margin-top: 12px; }
-  .lvl-card { aspect-ratio: 1; background: #795548; border: 3px solid #a1887f; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 0 #3e2723; }
-  .lvl-card.locked { opacity: 0.45; cursor: not-allowed; }
-  .lvl-num { font-size: 22px; font-weight: bold; }
-  .lvl-stars { font-size: 12px; color: #ffca28; margin-top: 3px; }
-  .big-btn { background: #689f38; color: #fff; border: 3px solid #dcedc8; padding: 11px 24px; font-size: 17px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 #33691e; }
+  .hud-btn { width: 40px; height: 40px; border-radius: 8px; background: #6d4c41; border: 2px solid #fff; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
-
-  <body>
-<!-- Заставка 1: Chillingo -->
-<div class="splash" id="splashChillingo">
-  <img src="assets/chillingo.png" onerror="this.parentElement.style.display='none'">
-</div>
-<!-- Заставка 2: ZeptoLab -->
-<div class="splash" id="splashZepto" style="display:none;">
-  <img src="assets/zeptolab.png" onerror="this.parentElement.style.display='none'">
+<body>
+<!-- 0. Заставка ZeptoLab -->
+<div class="splash" id="splashScreen">
+  <img class="splash-logo" src="assets/zeptolab.png" onerror="this.style.display='none'">
+  <div class="loader-wrap"><div class="loader-fill" id="loaderFill"></div></div>
 </div>
 
+<!-- 1. Главное меню -->
+<div class="screen menu-main" id="screenMain">
+  <div class="menu-top-cardboard">
+    <div class="cardboard-marks">☂ ↑↑</div>
+    <img class="main-logo" id="mainLogoImg" src="assets/logo.png" alt="Cut the Rope">
+  </div>
+  <div class="menu-mid-green">
+    <button class="ctr-btn" onclick="showScreen('screenSeasons')">Играть</button>
+    <div class="ctr-round-row">
+      <button class="ctr-round" onclick="alert('Собрано звёзд: ' + getTotalStars())">🏆</button>
+      <button class="ctr-round" onclick="alert('Cut the Rope HD • Classic Edition')">📖</button>
+      <button class="ctr-round" onclick="resetProgress()">⚙️</button>
+    </div>
+  </div>
+  <div class="menu-bot-blue">Cut the Rope • Classic Edition</div>
+</div>
+
+<!-- 2. Выбор сезона -->
+<div class="screen screen-cardboard" id="screenSeasons">
+  <div class="shelves-wrap">
+    <div class="shelf-row">
+      <div class="shelf-title">Сезон 1</div>
+      <button class="play-circle" onclick="openBoxSelect(0)">▶</button>
+    </div>
+    <div class="shelf-row" style="background:linear-gradient(180deg,#1976d2,#0d47a1);">
+      <div class="shelf-title">Сезон 2</div>
+      <button class="play-circle" onclick="openBoxSelect(3)">▶</button>
+    </div>
+    <div class="shelf-row" style="background:linear-gradient(180deg,#689f38,#33691e);">
+      <div class="shelf-title">Сезон 3</div>
+      <button class="play-circle" onclick="openBoxSelect(6)">▶</button>
+    </div>
+  </div>
+  <button class="back-round" onclick="showScreen('screenMain')">⬅</button>
+</div>
+
+<!-- 3. Выбор коробки -->
+<div class="screen screen-cardboard" id="screenBoxes">
+  <div class="top-stars-bar"><span id="totalStarsTxt">0</span> ⭐</div>
+  <div class="box-carousel">
+    <button class="ctr-round" style="width:40px;height:40px;font-size:16px;" onclick="shiftBox(-1)">◀</button>
+    <div class="big-box-card" id="bigBoxCard" onclick="openLevelsGrid()">
+      <div class="big-box-title" id="bigBoxTitle">1. Картонная</div>
+      <div class="omnom-hole"><span style="font-size:34px;">🐸</span></div>
+      <div style="font-size:13px;color:#fff;font-weight:bold;text-shadow:0 1px 2px #000;" id="boxStarsBadge">0 / 75 ⭐</div>
+    </div>
+    <button class="ctr-round" style="width:40px;height:40px;font-size:16px;" onclick="shiftBox(1)">▶</button>
+  </div>
+  <div class="box-dots" id="boxDots"></div>
+  <button class="back-round" onclick="showScreen('screenSeasons')">⬅</button>
+</div>
+
+<!-- 4. Сетка 25 уровней -->
+<div class="screen screen-cardboard" id="screenLevels">
+  <div class="tape-strip"></div>
+  <div class="top-stars-bar"><span id="lvlScreenStars">0</span> ⭐</div>
+  <div class="grid-25" id="grid25"></div>
+  <button class="back-round" onclick="showScreen('screenBoxes')">⬅</button>
+</div>
+
+<!-- 5. Игровой процесс -->
 <div class="hud" id="hud">
   <div class="hud-stars" id="hudStars">☆☆☆</div>
   <div class="hud-btns">
     <button class="hud-btn" onclick="restartLevel()">↻</button>
-    <button class="hud-btn" onclick="openMenu()">☰</button>
+    <button class="hud-btn" onclick="exitToLevels()">☰</button>
   </div>
 </div>
-
 <canvas id="gameCanvas"></canvas>
 
-<!-- Главное меню выбора коробки и уровня -->
-<div class="overlay" id="menuOverlay">
-  <img class="logo-img" src="assets/logo.png" alt="Cut the Rope HD" onerror="this.style.display='none'">
-  <div class="box-scroll" id="boxScroll"></div>
-  <div class="level-grid" id="levelGrid"></div>
-</div>
-
-<!-- Экран победы -->
-<div class="overlay" id="winOverlay">
-  <div style="font-size:32px;font-weight:bold;color:#ffca28;text-shadow:0 3px 0 #bf360c;" id="winTitle">ВКУСНЯТИНА!</div>
-  <div style="font-size:38px;color:#ffca28;margin:12px 0;" id="winStars">★★★</div>
-  <div style="display:flex;gap:12px;margin-top:10px;">
-    <button class="big-btn" style="background:#795548;border-color:#d7ccc8;box-shadow:0 4px 0 #3e2723;" onclick="restartLevel()">Заново</button>
-    <button class="big-btn" onclick="nextLevel()">Дальше ➔</button>
+<!-- Победное окно -->
+<div class="screen" id="screenWin" style="background:rgba(43,27,18,0.92);align-items:center;justify-content:center;text-align:center;padding:20px;">
+  <div style="font-size:34px;font-weight:bold;color:#ffca28;text-shadow:0 3px 0 #bf360c;">ВКУСНЯТИНА!</div>
+  <div style="font-size:42px;color:#ffca28;margin:14px 0;" id="winStars">★★★</div>
+  <div style="display:flex;gap:14px;">
+    <button class="ctr-btn" style="padding:10px 24px;font-size:18px;background:#795548;" onclick="restartLevel()">↻</button>
+    <button class="ctr-btn" style="padding:10px 30px;font-size:18px;" onclick="nextLevel()">Дальше ➔</button>
   </div>
 </div>
-
-    <script>
+<script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 let W, H;
 function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize);
 resize();
 
-// Загрузка твоих спрайтшитов
 const sprOmnom = new Image(); sprOmnom.src = 'assets/omnom.png';
 const sprBoxes = new Image(); sprBoxes.src = 'assets/boxes.png';
-
-const BOXES = [
-  { name: 'Картонная', col: 0, row: 0, bg: '#c8965a', wall: '#8d5b2c' },
-  { name: 'Тканевая', col: 1, row: 0, bg: '#4b7399', wall: '#2c4763' },
-  { name: 'Фольга', col: 2, row: 0, bg: '#95a5c6', wall: '#5c6b8a' },
-  { name: 'Волшебная', col: 0, row: 1, bg: '#8db600', wall: '#557000' },
-  { name: 'Игрушечная', col: 1, row: 1, bg: '#c97b36', wall: '#874c18' },
-  { name: 'Металл', col: 2, row: 1, bg: '#4fa3c7', wall: '#286885' },
-  { name: 'Свадебная', col: 0, row: 2, bg: '#cfd8dc', wall: '#90a4ae' },
-  { name: 'Цирковая', col: 1, row: 2, bg: '#e67e22', wall: '#a04000' },
-  { name: 'Мастерская', col: 2, row: 2, bg: '#d9534f', wall: '#962825' }
-];
-let selectedBox = 0;
-
-// Последовательность заставок Chillingo -> ZeptoLab -> Меню
-window.onload = () => {
-  setTimeout(() => {
-    document.getElementById('splashChillingo').style.display = 'none';
-    const z = document.getElementById('splashZepto');
-    z.style.display = 'flex';
-    setTimeout(() => {
-      z.style.display = 'none';
-      openMenu();
-    }, 1400);
-  }, 1100);
-};
-      // Остальные твои спрайты по назначению
-const sprLoader = new Image(); sprLoader.src = 'assets/loader.png';
-const sprUi = new Image(); sprUi.src = 'assets/ui.png';
-const sprPromo = new Image(); sprPromo.src = 'assets/promo.png';
 const sprParticles = new Image(); sprParticles.src = 'assets/particles.png';
 
-// Прогресс-бар загрузки (зелёная полоска) поверх ZeptoLab
-const zeptoDiv = document.getElementById('splashZepto');
-zeptoDiv.insertAdjacentHTML('beforeend', `<div style="width:220px;height:18px;border:2px solid #999;border-radius:10px;overflow:hidden;margin-top:12px;background:#ddd;">
-  <div id="zeptoBar" style="width:0%;height:100%;background:url('assets/loader.png') repeat-x;background-size:auto 100%;transition:width 1.2s linear;"></div>
-</div>`);
-setTimeout(() => { const b = document.getElementById('zeptoBar'); if (b) b.style.width = '100%'; }, 1150);
+// Автоматически убираем чёрный фон вокруг логотипа Cut the Rope
+(function cleanLogoBg() {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'), cx = c.getContext('2d');
+    c.width = img.width; c.height = img.height;
+    cx.drawImage(img, 0, 0);
+    const id = cx.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] < 28 && d[i + 1] < 28 && d[i + 2] < 28) d[i + 3] = 0;
+    }
+    cx.putImageData(id, 0, 0);
+    document.getElementById('mainLogoImg').src = c.toDataURL();
+  };
+  img.src = 'assets/logo.png';
+})();
 
-// Промо-баннер Experiments / Time Travel внизу главного меню (как в оригинале)
-document.getElementById('menuOverlay').insertAdjacentHTML('beforeend', `<div style="margin-top:14px;width:100%;max-width:300px;height:68px;border-radius:10px;border:2px solid #a1887f;overflow:hidden;background:url('assets/promo.png') center/cover no-repeat;box-shadow:0 3px 6px rgba(0,0,0,0.4);"></div>`);
+// Запуск заставки ZeptoLab
+window.onload = () => {
+  setTimeout(() => { document.getElementById('loaderFill').style.width = '100%'; }, 100);
+  setTimeout(() => {
+    document.getElementById('splashScreen').style.display = 'none';
+    showScreen('screenMain');
+  }, 1500);
+};
 
-// Прогресс звёзд по коробкам и уровням
-let progress = JSON.parse(localStorage.getItem('ctr_hd_progress') || '{}');
-let curLvlIdx = 0;
-
-function openMenu() {
+function showScreen(id) {
   running = false;
   document.getElementById('hud').style.display = 'none';
-  document.getElementById('winOverlay').classList.remove('show');
-  document.getElementById('menuOverlay').classList.add('show');
-  renderBoxes();
-  renderLevels();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+ const BOXES = [
+  { name: '1. Картонная', col: 0, row: 0, bg: '#c5945c', border: '#5d3a1a' },
+  { name: '2. Тканевая', col: 1, row: 0, bg: '#4b7399', border: '#2c4763' },
+  { name: '3. Фольга', col: 2, row: 0, bg: '#95a5c6', border: '#5c6b8a' },
+  { name: '4. Волшебная', col: 0, row: 1, bg: '#8db600', border: '#557000' },
+  { name: '5. Валентинка', col: 1, row: 1, bg: '#c97b36', border: '#874c18' },
+  { name: '6. Игрушечная', col: 2, row: 1, bg: '#4fa3c7', border: '#286885' },
+  { name: '7. Подарочная', col: 0, row: 2, bg: '#cfd8dc', border: '#90a4ae' },
+  { name: '8. Космическая', col: 1, row: 2, bg: '#e67e22', border: '#a04000' },
+  { name: '9. Мастерская', col: 2, row: 2, bg: '#d9534f', border: '#962825' }
+];
+
+let seasonStartBox = 0, selectedBox = 0, curLvlIdx = 0;
+let progress = JSON.parse(localStorage.getItem('ctr_orig_progress') || '{}');
+
+function getTotalStars() {
+  return Object.values(progress).reduce((sum, v) => sum + (v || 0), 0);
 }
 
-function renderBoxes() {
-  const wrap = document.getElementById('boxScroll');
-  wrap.innerHTML = BOXES.map((b, i) => {
-    const posX = b.col * 50, posY = b.row * 50;
-    return `<div class="box-card ${i === selectedBox ? 'active' : ''}" onclick="selectBox(${i})">
-      <div class="box-thumb" style="background-position:${posX}% ${posY}%"></div>
-      <div class="box-name">${i + 1}. ${b.name}</div>
-    </div>`;
-  }).join('');
+function getBoxStars(boxIdx) {
+  let sum = 0;
+  for (let i = 0; i < 25; i++) sum += (progress[`b${boxIdx}_l${i}`] || 0);
+  return sum;
 }
 
-function selectBox(idx) {
-  selectedBox = idx;
-  renderBoxes();
-  renderLevels();
+function resetProgress() {
+  if (confirm('Сбросить все звёзды и пройденные уровни?')) {
+    progress = {};
+    localStorage.setItem('ctr_orig_progress', '{}');
+    alert('Прогресс сброшен');
+  }
 }
 
-function renderLevels() {
-  const grid = document.getElementById('levelGrid');
-  grid.style.background = "url('assets/ui.png') 95% 5% / 220% auto no-repeat";
-  grid.style.padding = "14px";
-  grid.style.borderRadius = "14px";
+function openBoxSelect(startIdx) {
+  seasonStartBox = startIdx;
+  selectedBox = startIdx;
+  updateBoxCard();
+  showScreen('screenBoxes');
+}
+
+function shiftBox(dir) {
+  selectedBox += dir;
+  if (selectedBox < seasonStartBox) selectedBox = seasonStartBox + 2;
+  if (selectedBox > seasonStartBox + 2) selectedBox = seasonStartBox;
+  updateBoxCard();
+}
+
+function updateBoxCard() {
+  const b = BOXES[selectedBox];
+  document.getElementById('totalStarsTxt').textContent = getTotalStars();
+  document.getElementById('bigBoxTitle').textContent = b.name;
+  const card = document.getElementById('bigBoxCard');
+  card.style.background = b.bg;
+  card.style.borderColor = b.border;
+  document.getElementById('boxStarsBadge').textContent = `${getBoxStars(selectedBox)} / 75 ⭐`;
+
+  const dots = document.getElementById('boxDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement('div');
+    d.className = 'b-dot' + (seasonStartBox + i === selectedBox ? ' active' : '');
+    dots.appendChild(d);
+  }
+}
+
+function openLevelsGrid() {
+  document.getElementById('lvlScreenStars').textContent = getTotalStars();
+  const grid = document.getElementById('grid25');
   grid.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 25; i++) {
     const key = `b${selectedBox}_l${i}`;
     const prevKey = `b${selectedBox}_l${i - 1}`;
     const unlocked = i === 0 || (progress[prevKey] && progress[prevKey] > 0);
     const stars = progress[key] || 0;
-    const card = document.createElement('div');
-    card.className = 'lvl-card' + (unlocked ? '' : ' locked');
-    card.innerHTML = `<div class="lvl-num">${unlocked ? (i + 1) : '🔒'}</div><div class="lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`;
-    if (unlocked) card.onclick = () => startLevel(i);
-    grid.appendChild(card);
+    const tile = document.createElement('div');
+    tile.className = 'lvl-tile' + (unlocked ? '' : ' locked');
+    tile.innerHTML = `<div class="lvl-tile-num">${unlocked ? (i + 1) : '🔒'}</div><div class="lvl-tile-stars">${unlocked ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : ''}</div>`;
+    if (unlocked) tile.onclick = () => startLevel(i);
+    grid.appendChild(tile);
   }
-}
-      const LEVELS = [
-  // Уровень 1: классическая одна верёвка
+  showScreen('screenLevels');
+   }
+ const LEVEL_TEMPLATES = [
+  // 1: Прямая верёвка прямо над Ам-Нямом
   {
-    candy: { x: 0.5, y: 0.35 },
-    omnom: { x: 0.5, y: 0.80 },
-    ropes: [{ ax: 0.5, ay: 0.12, len: 130 }],
-    stars: [{ x: 0.5, y: 0.48 }, { x: 0.5, y: 0.60 }, { x: 0.5, y: 0.71 }],
+    candy: { x: 0.5, y: 0.28 }, omnom: { x: 0.5, y: 0.82 },
+    ropes: [{ ax: 0.5, ay: 0.12, len: 120 }],
+    stars: [{ x: 0.5, y: 0.44 }, { x: 0.5, y: 0.56 }, { x: 0.5, y: 0.68 }],
     bubbles: [], hooks: [], cushions: []
   },
-  // Уровень 2: две верёвки и раскачка
+  // 2: Две верёвки
   {
-    candy: { x: 0.5, y: 0.32 },
-    omnom: { x: 0.72, y: 0.80 },
-    ropes: [{ ax: 0.25, ay: 0.14, len: 140 }, { ax: 0.75, ay: 0.14, len: 140 }],
-    stars: [{ x: 0.32, y: 0.46 }, { x: 0.52, y: 0.56 }, { x: 0.68, y: 0.68 }],
+    candy: { x: 0.5, y: 0.30 }, omnom: { x: 0.68, y: 0.82 },
+    ropes: [{ ax: 0.28, ay: 0.14, len: 150 }, { ax: 0.68, ay: 0.14, len: 150 }],
+    stars: [{ x: 0.45, y: 0.44 }, { x: 0.60, y: 0.56 }, { x: 0.68, y: 0.68 }],
     bubbles: [], hooks: [], cushions: []
   },
-  // Уровень 3: мыльный пузырь + ловушка-крюк
+  // 3: Мыльный пузырь
   {
-    candy: { x: 0.3, y: 0.55 },
-    omnom: { x: 0.72, y: 0.78 },
-    ropes: [{ ax: 0.3, ay: 0.35, len: 110 }],
-    stars: [{ x: 0.3, y: 0.25 }, { x: 0.52, y: 0.32 }, { x: 0.72, y: 0.55 }],
-    bubbles: [{ x: 0.3, y: 0.55 }],
-    hooks: [{ x: 0.72, y: 0.22, r: 65, len: 120 }],
-    cushions: []
+    candy: { x: 0.5, y: 0.56 }, omnom: { x: 0.5, y: 0.82 },
+    ropes: [{ ax: 0.5, ay: 0.70, len: 85 }],
+    stars: [{ x: 0.5, y: 0.42 }, { x: 0.5, y: 0.30 }, { x: 0.5, y: 0.18 }],
+    bubbles: [{ x: 0.5, y: 0.56 }], hooks: [], cushions: []
   },
-  // Уровень 4: подушка-дулка (сдувает леденец вправо)
+  // 4: Авто-крюк
   {
-    candy: { x: 0.28, y: 0.35 },
-    omnom: { x: 0.75, y: 0.80 },
-    ropes: [{ ax: 0.28, ay: 0.12, len: 130 }],
-    stars: [{ x: 0.45, y: 0.42 }, { x: 0.60, y: 0.52 }, { x: 0.75, y: 0.66 }],
-    bubbles: [], hooks: [],
-    cushions: [{ x: 0.14, y: 0.42, dirX: 1, dirY: -0.2 }]
+    candy: { x: 0.30, y: 0.30 }, omnom: { x: 0.70, y: 0.82 },
+    ropes: [{ ax: 0.30, ay: 0.12, len: 135 }],
+    stars: [{ x: 0.42, y: 0.38 }, { x: 0.56, y: 0.44 }, { x: 0.70, y: 0.65 }],
+    bubbles: [], hooks: [{ x: 0.70, y: 0.26, r: 95, len: 145 }], cushions: []
   },
-  // Уровень 5: три верёвки и два пузыря
+  // 5: Подушка-дулка
   {
-    candy: { x: 0.5, y: 0.65 },
-    omnom: { x: 0.5, y: 0.82 },
-    ropes: [{ ax: 0.22, ay: 0.45, len: 135 }, { ax: 0.78, ay: 0.45, len: 135 }],
-    stars: [{ x: 0.5, y: 0.42 }, { x: 0.5, y: 0.24 }, { x: 0.5, y: 0.68 }],
-    bubbles: [{ x: 0.5, y: 0.65 }],
-    hooks: [], cushions: []
-  },
-  // Уровень 6: комбо из крюков, пузыря и дулки
-  {
-    candy: { x: 0.25, y: 0.62 },
-    omnom: { x: 0.76, y: 0.80 },
-    ropes: [{ ax: 0.25, ay: 0.42, len: 110 }],
-    stars: [{ x: 0.25, y: 0.28 }, { x: 0.55, y: 0.35 }, { x: 0.76, y: 0.60 }],
-    bubbles: [{ x: 0.25, y: 0.62 }],
-    hooks: [{ x: 0.55, y: 0.20, r: 60, len: 115 }],
-    cushions: [{ x: 0.38, y: 0.35, dirX: 1, dirY: 0 }]
+    candy: { x: 0.32, y: 0.34 }, omnom: { x: 0.72, y: 0.82 },
+    ropes: [{ ax: 0.32, ay: 0.12, len: 145 }],
+    stars: [{ x: 0.48, y: 0.38 }, { x: 0.62, y: 0.45 }, { x: 0.72, y: 0.65 }],
+    bubbles: [], hooks: [], cushions: [{ x: 0.15, y: 0.35, dirX: 1.2, dirY: -0.1 }]
   }
 ];
-      let running = false, candy = null, omnom = null, ropes = [], stars = [], bubbles = [], hooks = [], cushions = [], particles = [], slashTrail = [];
-let collectedStars = 0, omnomState = 'idle', animTick = 0, winTimeout = null;
+ let running = false, candy = null, omnom = null, ropes = [], stars = [], bubbles = [], hooks = [], cushions = [], particles = [], slashTrail = [];
+let collectedStars = 0, omnomState = 'idle', animTick = 0;
 
 function startLevel(idx) {
   curLvlIdx = idx;
-  const tpl = LEVELS[idx % LEVELS.length];
-  document.getElementById('menuOverlay').classList.remove('show');
-  document.getElementById('winOverlay').classList.remove('show');
+  const tpl = LEVEL_TEMPLATES[idx % LEVEL_TEMPLATES.length];
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('hud').style.display = 'flex';
   collectedStars = 0;
-  updateHudStars();
+  document.getElementById('hudStars').textContent = '☆☆☆';
   omnomState = 'idle';
   particles = [];
   slashTrail = [];
@@ -261,8 +342,8 @@ function startLevel(idx) {
 }
 
 function restartLevel() { startLevel(curLvlIdx); }
-function nextLevel() { startLevel((curLvlIdx + 1) % 6); }
-function updateHudStars() { document.getElementById('hudStars').textContent = '★'.repeat(collectedStars) + '☆'.repeat(3 - collectedStars); }
+function nextLevel() { startLevel((curLvlIdx + 1) % 25); }
+function exitToLevels() { openLevelsGrid(); }
 
 function createRope(ax, ay, bx, by, totalLen) {
   const segs = 12, pts = [];
@@ -279,24 +360,16 @@ function spawnSmoke(x, y, count = 8) {
     particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, size: 18 + Math.random() * 14 });
   }
 }
-      function updatePhysics() {
-  animTick++;
 
-  // Гравитация или подъём в мыльном пузыре
+function updatePhysics() {
+  animTick++;
   if (!candy.eaten) {
-    if (candy.inBubble) {
-      candy.vy -= 0.14;
-      candy.vx *= 0.96;
-      candy.vy *= 0.95;
-    } else {
-      candy.vy += 0.36;
-      candy.vx *= 0.992;
-    }
+    if (candy.inBubble) { candy.vy -= 0.14; candy.vx *= 0.96; candy.vy *= 0.95; }
+    else { candy.vy += 0.36; candy.vx *= 0.992; }
     candy.x += candy.vx;
     candy.y += candy.vy;
   }
 
-  // Физика верёвок (Verlet)
   ropes.forEach(r => {
     if (r.cut) { r.alpha -= 0.04; return; }
     r.pts[0].x = r.ax; r.pts[0].y = r.ay;
@@ -316,8 +389,8 @@ function spawnSmoke(x, y, count = 8) {
         const diff = (r.segLen - dist) / dist;
         if (i === 0) { p2.x += dx * diff; p2.y += dy * diff; }
         else if (i === r.pts.length - 2 && !candy.eaten) {
-          p1.x -= dx * diff * 0.35; p1.y -= dy * diff * 0.35;
-          p2.x += dx * diff * 0.65; p2.y += dy * diff * 0.65;
+          p1.x -= dx * diff * 0.2; p1.y -= dy * diff * 0.2;
+          p2.x += dx * diff * 0.8; p2.y += dy * diff * 0.8;
           candy.x = p2.x; candy.y = p2.y;
         } else {
           p1.x -= dx * diff * 0.5; p1.y -= dy * diff * 0.5;
@@ -325,11 +398,14 @@ function spawnSmoke(x, y, count = 8) {
         }
       }
     }
+    // Жёстко фиксируем кончик верёвки ровно в центре конфеты
+    if (!candy.eaten) {
+      r.pts[r.pts.length - 1].x = candy.x;
+      r.pts[r.pts.length - 1].y = candy.y;
+    }
   });
   ropes = ropes.filter(r => r.alpha > 0);
-
-  // Авто-крюки
-  hooks.forEach(h => {
+   hooks.forEach(h => {
     if (!h.triggered && !candy.eaten && Math.hypot(candy.x - h.x, candy.y - h.y) < h.r) {
       h.triggered = true;
       ropes.push(createRope(h.x, h.y, candy.x, candy.y, h.len));
@@ -337,84 +413,66 @@ function spawnSmoke(x, y, count = 8) {
     }
   });
 
-  // Мыльные пузыри
   bubbles.forEach(b => {
     if (b.active && !candy.eaten && Math.hypot(candy.x - b.x, candy.y - b.y) < b.r + candy.r) {
-      b.active = false;
-      candy.inBubble = true;
-      spawnSmoke(b.x, b.y, 10);
+      b.active = false; candy.inBubble = true; spawnSmoke(b.x, b.y, 10);
     }
   });
 
-  // Звёзды
   stars.forEach(s => {
     s.pulse += 0.08;
     if (!s.got && !candy.eaten && Math.hypot(candy.x - s.x, candy.y - s.y) < candy.r + 22) {
-      s.got = true;
-      collectedStars++;
-      updateHudStars();
+      s.got = true; collectedStars++;
+      document.getElementById('hudStars').textContent = '★'.repeat(collectedStars) + '☆'.repeat(3 - collectedStars);
       spawnSmoke(s.x, s.y, 12);
     }
   });
 
-  // Проверка расстояния до Ам-Няма
   if (!candy.eaten) {
-    const distToOmnom = Math.hypot(candy.x - omnom.x, candy.y - omnom.y);
-    if (distToOmnom < 52) {
-      candy.eaten = true;
-      candy.inBubble = false;
-      omnomState = 'chew';
+    const dist = Math.hypot(candy.x - omnom.x, candy.y - omnom.y);
+    if (dist < 52) {
+      candy.eaten = true; candy.inBubble = false; omnomState = 'chew';
       ropes.forEach(r => r.cut = true);
       spawnSmoke(omnom.x, omnom.y - 10, 14);
       const key = `b${selectedBox}_l${curLvlIdx}`;
       if (!progress[key] || collectedStars > progress[key]) {
         progress[key] = collectedStars;
-        localStorage.setItem('ctr_hd_progress', JSON.stringify(progress));
+        localStorage.setItem('ctr_orig_progress', JSON.stringify(progress));
       }
       setTimeout(() => {
         running = false;
+        document.getElementById('hud').style.display = 'none';
         document.getElementById('winStars').textContent = '★'.repeat(collectedStars) + '☆'.repeat(3 - collectedStars);
-        document.getElementById('winOverlay').classList.add('show');
-      }, 1100);
-    } else if (distToOmnom < 145) {
-      omnomState = 'open';
-    } else if (omnomState !== 'sad') {
-      omnomState = 'idle';
-    }
+        document.getElementById('screenWin').classList.add('active');
+      }, 1050);
+    } else if (dist < 145) { omnomState = 'open'; }
+    else if (omnomState !== 'sad') { omnomState = 'idle'; }
 
-    // Вылет за пределы коробки (проигрыш)
     if (candy.y > H + 60 || candy.y < -80 || candy.x < -60 || candy.x > W + 60) {
-      candy.eaten = true;
-      omnomState = 'sad';
-      setTimeout(() => restartLevel(), 950);
+      candy.eaten = true; omnomState = 'sad';
+      setTimeout(() => restartLevel(), 900);
     }
   }
 }
 
 function drawScene() {
-  // 1. Фон выбранной коробки из спрайта boxes.png
   const box = BOXES[selectedBox];
   ctx.fillStyle = box.bg;
   ctx.fillRect(0, 0, W, H);
   if (sprBoxes.complete && sprBoxes.naturalWidth > 0) {
     const cw = sprBoxes.naturalWidth / 3, ch = sprBoxes.naturalHeight / 3;
-    ctx.globalAlpha = 0.32;
-    ctx.drawImage(sprBoxes, box.col * cw, box.row * ch, cw, ch, 0, 0, W, H);
+    const padX = cw * 0.08, padY = ch * 0.05;
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(sprBoxes, box.col * cw + padX, box.row * ch + padY, cw - padX * 2, ch - padY * 2, 0, 0, W, H);
     ctx.globalAlpha = 1;
   }
 
-  // 2. Авто-крюки (пунктирные круги)
   hooks.forEach(h => {
-    ctx.save();
-    ctx.strokeStyle = h.triggered ? '#ffca28' : 'rgba(255,255,255,0.5)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 2;
+    ctx.save(); ctx.strokeStyle = h.triggered ? '#ffca28' : 'rgba(255,255,255,0.55)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#5d4037'; ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = '#5d4037'; ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   });
 
-  // 3. Подушки-дулки
   cushions.forEach(c => {
     if (c.anim > 0) c.anim -= 0.08;
     const sc = 1 + Math.sin(c.anim * Math.PI) * 0.25;
@@ -422,11 +480,9 @@ function drawScene() {
     ctx.fillStyle = '#29b6f6'; ctx.strokeStyle = '#01579b'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('💨', 0, 0);
-    ctx.restore();
+    ctx.fillText('💨', 0, 0); ctx.restore();
   });
 
-  // 4. Ам-Ням из спрайтшита omnom.png (сетка 16x15)
   if (sprOmnom.complete && sprOmnom.naturalWidth > 0) {
     const fw = sprOmnom.naturalWidth / 16, fh = sprOmnom.naturalHeight / 15;
     let col = 0, row = 0;
@@ -435,28 +491,16 @@ function drawScene() {
     else if (omnomState === 'chew') { col = 2; row = Math.floor(animTick / 4) % 10; }
     else if (omnomState === 'sad') { col = 3; row = 11; }
     ctx.drawImage(sprOmnom, col * fw, row * fh, fw, fh, omnom.x - omnom.w / 2, omnom.y - omnom.h / 2, omnom.w, omnom.h);
-  } else {
-    ctx.fillStyle = '#7cb342'; ctx.beginPath(); ctx.arc(omnom.x, omnom.y, 36, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Речевое облачко Ам-Няма из assets/ui.png в первые 3 секунды уровня
-  if (animTick < 180 && sprUi.complete && sprUi.naturalWidth > 0) {
-    ctx.drawImage(sprUi, 0, sprUi.naturalHeight * 0.45, sprUi.naturalWidth * 0.45, sprUi.naturalHeight * 0.55, omnom.x - 105, omnom.y - 105, 85, 75);
-      }
-        // 5. Верёвки
-  ropes.forEach(r => {
-    ctx.save();
-    ctx.globalAlpha = r.alpha;
-    ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath();
-    r.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-    ctx.stroke();
+   ropes.forEach(r => {
+    ctx.save(); ctx.globalAlpha = r.alpha;
+    ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); r.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
     ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#3e2723'; ctx.beginPath(); ctx.arc(r.ax, r.ay, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   });
 
-  // 6. Звёзды
   stars.forEach(s => {
     if (s.got) return;
     const sc = 1 + Math.sin(s.pulse) * 0.1;
@@ -467,25 +511,19 @@ function drawScene() {
       ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * 18, -Math.sin((18 + i * 72) * Math.PI / 180) * 18);
       ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * 8, -Math.sin((54 + i * 72) * Math.PI / 180) * 8);
     }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   });
 
-  // 7. Мыльные пузыри
   bubbles.forEach(b => {
     if (!b.active) return;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.fillStyle = 'rgba(129,212,250,0.3)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.fillStyle = 'rgba(129,212,250,0.3)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
   });
 
-  // 8. Леденец (и пузырь вокруг него)
   if (!candy.eaten) {
     ctx.save(); ctx.translate(candy.x, candy.y);
     ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(0, 0, candy.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(0, 0, candy.r * 0.55, 0, Math.PI * 1.4); ctx.stroke();
+    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, candy.r * 0.55, 0, Math.PI * 1.4); ctx.stroke();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, candy.r, 0, Math.PI * 2); ctx.stroke();
     if (candy.inBubble) {
       ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.fillStyle = 'rgba(129,212,250,0.28)'; ctx.lineWidth = 3;
@@ -494,95 +532,57 @@ function drawScene() {
     ctx.restore();
   }
 
-  // 9. Частицы дымка из assets/particles.png
   particles.forEach(p => {
     p.x += p.vx; p.y += p.vy; p.life -= 0.035;
     if (p.life <= 0) return;
     ctx.save(); ctx.globalAlpha = p.life;
     if (sprParticles.complete && sprParticles.naturalWidth > 0) {
       ctx.drawImage(sprParticles, 0, 0, sprParticles.naturalWidth * 0.35, sprParticles.naturalHeight * 0.35, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.3, 0, Math.PI * 2); ctx.fill();
-    }
+    } else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   });
   particles = particles.filter(p => p.life > 0);
 
-  // 10. След от лезвия при свайпе
   if (slashTrail.length > 1) {
-    ctx.save();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath();
-    slashTrail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-    ctx.stroke();
-    ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); slashTrail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke(); ctx.restore();
   }
   slashTrail = slashTrail.filter(pt => --pt.life > 0);
 }
 
-function gameLoop() {
-  if (!running) return;
-  updatePhysics();
-  drawScene();
-  requestAnimationFrame(gameLoop);
-}
+function gameLoop() { if (!running) return; updatePhysics(); drawScene(); requestAnimationFrame(gameLoop); }
 
-// --- СЕНСОРНОЕ УПРАВЛЕНИЕ (РЕЗАК, ПУЗЫРИ, ПОДУШКИ) ---
 let isSwiping = false, lastPos = null;
-
 function segIntersect(a, b, c, d) {
   const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
   return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
 }
-
 function handleTap(x, y) {
-  if (candy && candy.inBubble && Math.hypot(x - candy.x, y - candy.y) < candy.r + 22) {
-    candy.inBubble = false;
-    spawnSmoke(candy.x, candy.y, 10);
-    return;
-  }
+  if (candy && candy.inBubble && Math.hypot(x - candy.x, y - candy.y) < candy.r + 22) { candy.inBubble = false; spawnSmoke(candy.x, candy.y, 10); return; }
   cushions.forEach(c => {
     if (Math.hypot(x - c.x, y - c.y) < 36) {
-      c.anim = 1;
-      spawnSmoke(c.x + c.dirX * 25, c.y, 6);
-      if (Math.hypot(candy.x - c.x, candy.y - c.y) < 190) {
-        candy.vx += c.dirX * 9;
-        candy.vy += c.dirY * 9;
-      }
+      c.anim = 1; spawnSmoke(c.x + c.dirX * 25, c.y, 6);
+      if (Math.hypot(candy.x - c.x, candy.y - c.y) < 190) { candy.vx += c.dirX * 9; candy.vy += c.dirY * 9; }
     }
   });
 }
-
-function onPointerDown(x, y) {
-  if (!running) return;
-  isSwiping = true;
-  lastPos = { x, y };
-  slashTrail.push({ x, y, life: 10 });
-  handleTap(x, y);
-}
-
-function onPointerMove(x, y) {
+function onDown(x, y) { if (!running) return; isSwiping = true; lastPos = { x, y }; slashTrail.push({ x, y, life: 10 }); handleTap(x, y); }
+function onMove(x, y) {
   if (!running || !isSwiping || !lastPos) return;
-  const curPos = { x, y };
-  slashTrail.push({ x, y, life: 10 });
+  const cur = { x, y }; slashTrail.push({ x, y, life: 10 });
   ropes.forEach(r => {
     if (r.cut) return;
     for (let i = 0; i < r.pts.length - 1; i++) {
-      if (segIntersect(lastPos, curPos, r.pts[i], r.pts[i + 1])) {
-        r.cut = true;
-        spawnSmoke((r.pts[i].x + r.pts[i + 1].x) / 2, (r.pts[i].y + r.pts[i + 1].y) / 2, 7);
-        break;
-      }
+      if (segIntersect(lastPos, cur, r.pts[i], r.pts[i + 1])) { r.cut = true; spawnSmoke((r.pts[i].x + r.pts[i + 1].x) / 2, (r.pts[i].y + r.pts[i + 1].y) / 2, 7); break; }
     }
   });
-  lastPos = curPos;
+  lastPos = cur;
 }
-
-canvas.addEventListener('touchstart', e => { const t = e.touches[0]; onPointerDown(t.clientX, t.clientY); }, { passive: true });
-canvas.addEventListener('touchmove', e => { const t = e.touches[0]; onPointerMove(t.clientX, t.clientY); }, { passive: true });
+canvas.addEventListener('touchstart', e => { const t = e.touches[0]; onDown(t.clientX, t.clientY); }, { passive: true });
+canvas.addEventListener('touchmove', e => { const t = e.touches[0]; onMove(t.clientX, t.clientY); }, { passive: true });
 canvas.addEventListener('touchend', () => { isSwiping = false; lastPos = null; });
-canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
-canvas.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+canvas.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
 window.addEventListener('mouseup', () => { isSwiping = false; lastPos = null; });
 </script>
 </body>
