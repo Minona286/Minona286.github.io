@@ -389,7 +389,7 @@
     { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: 'tom2/', defaultInstalled: true, isSystem: false },
     { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: 'ittg/', defaultInstalled: false, isSystem: false },
     { id: 'phone', title: 'Телефон', dev: 'Minona286', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMyZTdkMzIiLz48cGF0aCBkPSJNMTQgMTFoNnYyIDZsLTMgM2MyIDQgNSA3IDkgOWwzLTNoNnY2YzAgMS0xIDItMiAyLTEyIDAtMjItMTAtMjItMjIgMC0xIDEtMiAyLTJ6IiBmaWxsPSIjZmZmIi8+PC9zdmc+', url: 'phone.html', defaultInstalled: true, isSystem: true },
-    { id: 'files', title: 'Файлы', dev: 'System', icon: 'assets/files.png', url: 'files.html', defaultInstalled: true, isSystem: true }
+    { id: 'files', title: 'Файлы', dev: 'System', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmZmEwMDAiLz48cGF0aCBkPSJNMTAgMTZoMTFsMyA0aDE0djE0SDEweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==', url: 'files.html', defaultInstalled: true, isSystem: true }
   ];
 
   let installedIds = JSON.parse(localStorage.getItem('classic_launcher_installed') || 'null');
@@ -405,9 +405,12 @@
       code: c.code, version: c.version || '1.0', defaultInstalled: true, isCustom: true
     }));
     const devApps = localStorage.getItem('sys_dev_enabled') === '1' ? [{
+    {
       id: 'terminal', title: 'Терминал', dev: 'DevTools',
-      icon: 'data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 48 48%22><rect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%231b1b1b%22/><text x=%2224%22 y=%2230%22 font-size=%2218%22 font-family=%22monospace%22 text-anchor=%22middle%22 fill=%22%234caf50%22>&gt;_</text></svg>',
-      url: '../terminal.html', defaultInstalled: true, isSystem: true
+      icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxYjFiMWIiLz48dGV4dCB4PSIyNCIgeT0iMzAiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0Y2FmNTAiPiZndDtfPC90ZXh0Pjwvc3ZnPg==',
+      url: 'terminal.html', defaultInstalled: true, isSystem: true
+    }
+
     }] : [];
     const activeBase = BASE_APPS.filter(a => installedIds.includes(a.id));
     return [...activeBase, ...custom, ...devApps];
