@@ -9,90 +9,59 @@
   body { background: #000; color: #fff; height: 100dvh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
   .phone-screen { width: 100%; max-width: 430px; height: 100dvh; background: linear-gradient(180deg, #2b86c5 0%, #784ba0 100%); position: relative; display: flex; flex-direction: column; overflow: hidden; }
   .brightness-layer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 999; transition: opacity 0.15s; }
-
-  /* Статус-бар */
   .status-bar { height: 24px; background: rgba(0,0,0,0.45); padding: 0 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; z-index: 10; flex-shrink: 0; }
   .status-right { display: flex; align-items: center; gap: 6px; }
   .bat-icon { display: inline-block; width: 10px; height: 14px; background: #8bc34a; border: 1px solid #fff; border-radius: 1px; }
-   /* Виджеты часов и поиска */
   .widgets-area { padding: 14px 16px 6px; flex-shrink: 0; }
   .clock-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
   .widget-time { font-size: 54px; font-weight: 300; line-height: 1; letter-spacing: -1px; text-shadow: 0 2px 6px rgba(0,0,0,0.3); }
   .widget-date { font-size: 14px; opacity: 0.9; margin-top: 4px; }
-  .weather-box { text-align: right; }
+  .weather-box { text-align: right; cursor: pointer; }
   .weather-temp { font-size: 24px; font-weight: 400; }
-  .weather-os { font-size: 11px; opacity: 0.8; margin-top: 2px; }
-
+  .weather-os { font-size: 11px; opacity: 0.85; margin-top: 2px; }
   .search-bar { background: rgba(255,255,255,0.92); color: #333; border-radius: 4px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; }
   .search-bar span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* Рабочий стол и иконки */
-  .desktop-grid { flex: 1; padding: 12px 14px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 86px; gap: 8px; overflow-y: auto; align-content: start; }
+   .desktop-grid { flex: 1; padding: 12px 14px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 86px; gap: 8px; overflow-y: auto; align-content: start; }
   .app-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; cursor: pointer; padding: 4px; border-radius: 6px; }
   .app-item:active { background: rgba(255,255,255,0.18); }
   .app-item img, .folder-preview { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.35); }
   .app-title { font-size: 11px; line-height: 1.15; text-shadow: 0 1px 3px rgba(0,0,0,0.8); max-width: 72px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-
-  /* Папки */
   .folder-preview { background: rgba(20,20,20,0.75); border: 1px solid rgba(255,255,255,0.3); display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 5px; }
   .folder-preview img { width: 100%; height: 100%; border-radius: 3px; margin: 0; box-shadow: none; }
-   /* Док-бар и навигация */
   .dock-bar { height: 76px; background: rgba(0,0,0,0.35); border-top: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: space-around; align-items: center; padding: 0 6px; flex-shrink: 0; }
   .dock-item { display: flex; flex-direction: column; align-items: center; width: 64px; cursor: pointer; }
   .dock-item img { width: 42px; height: 42px; border-radius: 8px; margin-bottom: 3px; }
   .dock-item span { font-size: 10px; text-shadow: 0 1px 2px #000; text-align: center; }
   .drawer-btn { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
-
   .nav-bar { height: 40px; background: #000; display: flex; justify-content: space-around; align-items: center; flex-shrink: 0; z-index: 50; }
   .nav-btn { flex: 1; height: 100%; background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; }
   .nav-btn:active { background: #222; color: #fff; }
-
-  /* Меню всех приложений (App Drawer) */
   .app-drawer { position: absolute; inset: 24px 0 40px 0; background: rgba(14,14,14,0.96); z-index: 30; display: none; flex-direction: column; }
   .app-drawer.open { display: flex; }
   .drawer-header { padding: 12px 16px; border-bottom: 1px solid #333; font-size: 13px; font-weight: bold; color: #33b5e5; text-transform: uppercase; letter-spacing: 1px; }
   .drawer-grid { flex: 1; padding: 16px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 88px; gap: 10px; overflow-y: auto; align-content: start; }
-
-  /* Всплывающее меню (Папки / Долгое нажатие) */
-  .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
-  .modal-backdrop.open { display: flex; }
-  .modal-box { width: 100%; max-width: 320px; background: #1a1a1a; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
-  .modal-title { padding: 12px 16px; background: #222; border-bottom: 1px solid #333; font-size: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-  .modal-option { padding: 14px 16px; border-bottom: 1px solid #2b2b2b; font-size: 14px; cursor: pointer; }
-  .modal-option:active { background: #2c2c2c; }
-  .folder-grid { padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 260px; overflow-y: auto; }
-   /* Системные окна */
-  .app-window { position: absolute; inset: 24px 0 40px 0; background: #121212; z-index: 40; display: none; flex-direction: column; overflow: hidden; }
+   .app-window { position: absolute; inset: 24px 0 40px 0; background: #121212; z-index: 40; display: none; flex-direction: column; overflow: hidden; }
   .app-window.open { display: flex; }
-  .sys-header { height: 48px; background: #1b1b1b; border-bottom: 1px solid #333; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; flex-shrink: 0; }
+  .sys-header { height: 48px; background: #1b1b1b; border-bottom: 1px solid #333; padding: 0 14px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: bold; flex-shrink: 0; }
   .sys-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-
-  /* Галерея */
-  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; }
-  .gallery-thumb { aspect-ratio: 1; background: #222; position: relative; overflow: hidden; cursor: pointer; }
-  .gallery-thumb img, .gallery-thumb video { width: 100%; height: 100%; object-fit: cover; }
-  .video-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,0.75); font-size: 10px; padding: 2px 5px; border-radius: 3px; }
-  .media-viewer { position: absolute; inset: 0; background: #000; z-index: 70; display: none; flex-direction: column; }
-  .media-viewer.active { display: flex; }
-  .viewer-content { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .viewer-content img, .viewer-content video { max-width: 100%; max-height: 100%; }
-  .viewer-actions { padding: 12px; background: #181818; display: flex; justify-content: space-around; border-top: 1px solid #333; }
-  .viewer-btn { background: #2c2c2c; color: #fff; border: 1px solid #444; padding: 8px 14px; border-radius: 4px; font-size: 13px; cursor: pointer; }
-  .viewer-btn.danger { background: #b71c1c; border-color: #b71c1c; }
-
-  /* Iframe Browser */
-  .browser-bar { background: #1e1e1e; padding: 8px; display: flex; gap: 6px; border-bottom: 1px solid #333; }
-  .browser-bar input { flex: 1; background: #121212; border: 1px solid #444; color: #fff; padding: 7px 10px; border-radius: 3px; font-size: 13px; }
-  .browser-bar button { background: #2b2b2b; color: #fff; border: 1px solid #444; padding: 0 10px; border-radius: 3px; cursor: pointer; }
-  .browser-home { padding: 20px; color: #aaa; font-size: 13px; }
-  .bookmark-btn { display: block; width: 100%; text-align: left; background: #1c1c1c; border: 1px solid #333; color: #fff; padding: 12px; margin-top: 8px; border-radius: 4px; cursor: pointer; }
-
-   /* Классический зелёный Android Market */
-  #market-window { background: #f2f2f2; color: #222; }
+  .sec-lbl { background: #181818; color: #888; font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 9px 16px; border-bottom: 1px solid #2c2c2c; letter-spacing: 0.8px; }
+  .set-item { padding: 14px 16px; border-bottom: 1px solid #2b2b2b; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #141414; }
+  .set-item:active { background: #222; }
+  .set-title { font-size: 15px; color: #fff; }
+  .set-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .toggle { width: 42px; height: 22px; background: #333; border-radius: 11px; position: relative; transition: 0.2s; flex-shrink: 0; }
+  .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: #999; border-radius: 50%; top: 2px; left: 2px; transition: 0.2s; }
+  .toggle.on { background: #1b5e20; }
+  .toggle.on::after { left: 22px; background: #4caf50; }
+  .code-area { flex: 1; width: 100%; background: #0e0e0e; color: #a5d6a7; border: none; padding: 12px; font-family: monospace; font-size: 13px; resize: none; outline: none; user-select: text; }
+  .term-out { flex: 1; padding: 12px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 13px; color: #4caf50; white-space: pre-wrap; word-break: break-word; background: #0c0c0c; }
+  .term-bar { background: #141414; border-top: 1px solid #333; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+  .term-bar input { flex: 1; background: none; border: none; color: #fff; font-family: monospace; font-size: 14px; outline: none; user-select: text; }
+   #market-window { background: #f2f2f2; color: #222; }
   .market-top { background: linear-gradient(180deg, #98c93c 0%, #6ea119 100%); color: #fff; padding: 10px 14px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.25); flex-shrink: 0; }
   .market-brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 500; margin-bottom: 10px; }
   .market-brand img { width: 26px; height: 26px; }
-  .market-tabs { display: flex; justify-content: space-around; }
+  .market-tabs { display: flex; }
   .market-cat { flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; opacity: 0.85; border-bottom: 3px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .market-cat.active { opacity: 1; font-weight: bold; border-bottom-color: #fff; }
   .market-subbar { background: #e6e6e6; color: #333; font-size: 13px; font-weight: bold; padding: 7px 14px; border-bottom: 1px solid #ccc; }
@@ -102,48 +71,61 @@
   .market-info { flex: 1; }
   .market-name { font-size: 16px; font-weight: 500; color: #111; }
   .market-dev { font-size: 12px; color: #666; margin-top: 2px; }
-  .market-actions { display: flex; gap: 6px; align-items: center; }
   .market-btn { background: #f5f5f5; border: 1px solid #bbb; color: #222; padding: 6px 14px; border-radius: 3px; font-size: 13px; cursor: pointer; }
-  .market-btn.del { background: #e53935; border-color: #c62828; color: #fff; padding: 6px 10px; }
-
-  /* Конструктор приложений в Маркете */
+  .market-btn.del { background: #e53935; border-color: #c62828; color: #fff; padding: 6px 10px; margin-left: 4px; }
   .maker-box { padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #f7f7f7; color: #222; }
-  .maker-box input, .maker-box textarea { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 3px; font-size: 13px; font-family: monospace; background: #fff; color: #111; }
-  .maker-box textarea { height: 150px; resize: vertical; }
+  .maker-box input, .maker-box textarea { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 3px; font-size: 13px; font-family: monospace; background: #fff; color: #111; user-select: text; }
+  .maker-box textarea { height: 130px; resize: vertical; }
   .maker-btn { background: #6ea119; color: #fff; border: none; padding: 11px; font-weight: bold; border-radius: 3px; cursor: pointer; font-size: 14px; }
 
-  /* Недавние приложения и уведомления */
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; }
+  .gallery-thumb { aspect-ratio: 1; background: #222; position: relative; overflow: hidden; cursor: pointer; }
+  .gallery-thumb img, .gallery-thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .media-viewer { position: absolute; inset: 0; background: #000; z-index: 70; display: none; flex-direction: column; }
+  .media-viewer.active { display: flex; }
+  .viewer-content { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .viewer-content img, .viewer-content video { max-width: 100%; max-height: 100%; }
+  .viewer-actions { padding: 12px; background: #181818; display: flex; justify-content: space-around; border-top: 1px solid #333; }
+  .viewer-btn { background: #2c2c2c; color: #fff; border: 1px solid #444; padding: 8px 14px; border-radius: 4px; font-size: 13px; cursor: pointer; }
+
+  .browser-bar { background: #1e1e1e; padding: 8px; display: flex; gap: 6px; border-bottom: 1px solid #333; }
+  .browser-bar input { flex: 1; background: #121212; border: 1px solid #444; color: #fff; padding: 7px 10px; border-radius: 3px; font-size: 13px; user-select: text; }
+  .browser-bar button { background: #2b2b2b; color: #fff; border: 1px solid #444; padding: 0 10px; border-radius: 3px; cursor: pointer; }
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 320px; background: #1a1a1a; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
+  .modal-title { padding: 12px 16px; background: #222; border-bottom: 1px solid #333; font-size: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  .modal-option { padding: 14px 16px; border-bottom: 1px solid #2b2b2b; font-size: 14px; cursor: pointer; }
+  .folder-grid { padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 260px; overflow-y: auto; }
   .recents-stack { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .recent-card { background: #1e1e1e; border: 1px solid #333; border-radius: 4px; overflow: hidden; cursor: pointer; }
   .recent-card-head { background: #262626; padding: 8px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
-  .recent-card-body { padding: 16px; display: flex; align-items: center; gap: 12px; color: #aaa; font-size: 13px; }
-  .recent-card-body img { width: 36px; height: 36px; border-radius: 6px; }
+  .egg-overlay { position: fixed; inset: 0; background: #0d0d0d; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .egg-overlay.show { display: flex; }
+  .egg-logo { width: 140px; height: 140px; border-radius: 50%; background: #1e1e1e; border: 3px solid #4caf50; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold; color: #4caf50; margin-bottom: 20px; cursor: pointer; }
   .toast { position: absolute; bottom: 54px; left: 50%; transform: translateX(-50%); background: rgba(30,30,30,0.95); border: 1px solid #444; color: #fff; padding: 8px 16px; border-radius: 4px; font-size: 12px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; }
   .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="phone-screen" id="phone-screen">
+<div class="phone-screen">
   <div class="brightness-layer" id="brightness-layer"></div>
-
-  <!-- Статус-бар -->
   <div class="status-bar">
     <span id="status-operator">RetroNet 3G</span>
     <div class="status-right">
       <span id="status-net">Wi-Fi 89%</span>
-      <span class="bat-icon"></span>
+      <span class="bat-icon" id="bat-icon"></span>
       <span id="status-time">19:52</span>
     </div>
   </div>
 
-  <!-- Виджеты -->
   <div class="widgets-area">
     <div class="clock-row">
       <div>
         <div class="widget-time" id="widget-time">19:52</div>
-        <div class="widget-date" id="widget-date">сб, 12 декабря</div>
+        <div class="widget-date" id="widget-date">вс, 13 декабря</div>
       </div>
-      <div class="weather-box">
+      <div class="weather-box" onclick="openWeatherApp()">
         <div class="weather-temp">+6°C ☁️</div>
         <div class="weather-os">Classic OS</div>
       </div>
@@ -154,13 +136,9 @@
     </div>
   </div>
 
-  <!-- Сетка рабочего стола -->
   <div class="desktop-grid" id="desktop-grid"></div>
-
-  <!-- Точка индикатора страниц -->
   <div style="text-align:center; padding-bottom:6px; opacity:0.8; font-size:10px;">▪</div>
 
-  <!-- Док-бар -->
   <div class="dock-bar">
     <div class="dock-item" onclick="openSystemApp('gallery-window')">
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmZjcwNDMiLz48cmVjdCB4PSIxMCIgeT0iMTIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMTkiIHI9IjMiIGZpbGw9IiNmZmIzMDAiLz48cG9seWdvbiBwb2ludHM9IjEyLDM0IDIyLDIyIDI5LDI5IDMzLDI1IDM2LDM0IiBmaWxsPSIjNGNhZjUwIi8+PC9zdmc+">
@@ -178,68 +156,52 @@
       <img src="assets/market.png">
       <span>Market</span>
     </div>
-    <div class="dock-item" onclick="openPageApp('settings.html', 'Настройки', '')">
+    <div class="dock-item" onclick="openSystemApp('settings-window')">
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiM3ODkwOWMiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==">
       <span>Настройки</span>
     </div>
   </div>
 
-  <!-- Модальное окно (Папки и Контекстное меню) -->
+  <div class="app-drawer" id="app-drawer">
+    <div class="drawer-header">Приложения</div>
+    <div class="drawer-grid" id="drawer-grid"></div>
+  </div>
+
   <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()">
     <div class="modal-box" id="modal-box" onclick="event.stopPropagation()"></div>
   </div>
 
-  <!-- Окно Галереи -->
   <div class="app-window" id="gallery-window">
-    <div class="sys-header">
-      <span>🖼️ Галерея</span>
-      <span id="gallery-count" style="font-size:12px; color:#888;">0 файл(ов)</span>
-    </div>
+    <div class="sys-header"><span>🖼️ Галерея</span><span id="gallery-count" style="font-size:12px;color:#888;margin-left:auto;">0</span></div>
     <div class="sys-body">
-      <div id="gallery-empty" style="text-align:center; color:#777; padding:40px 20px; font-size:13px;">Галерея пуста</div>
+      <div id="gallery-empty" style="text-align:center;color:#777;padding:40px 20px;font-size:13px;">Галерея пуста</div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </div>
   </div>
 
-  <!-- Просмотрщик медиа -->
   <div class="media-viewer" id="media-viewer">
-    <div class="sys-header">
-      <span id="viewer-title" style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Файл</span>
-      <button class="viewer-btn" onclick="closeViewer()">✕</button>
-    </div>
+    <div class="sys-header"><span id="viewer-title" style="font-size:13px;flex:1;">Файл</span><button class="viewer-btn" onclick="closeViewer()">✕</button></div>
     <div class="viewer-content" id="viewer-content"></div>
     <div class="viewer-actions">
       <button class="viewer-btn" onclick="downloadCurrentMedia()">Скачать</button>
-      <button class="viewer-btn danger" onclick="deleteCurrentMedia()">Удалить</button>
+      <button class="viewer-btn" style="background:#b71c1c;" onclick="deleteCurrentMedia()">Удалить</button>
     </div>
   </div>
 
-   <!-- Окно Iframe Browser -->
   <div class="app-window" id="browser-window">
     <div class="browser-bar">
       <button onclick="browserHome()">⌂</button>
-      <input type="text" id="browser-url" placeholder="Введите адрес (URL)..." onkeydown="if(event.key==='Enter') navigateBrowser()">
+      <input type="text" id="browser-url" placeholder="URL..." onkeydown="if(event.key==='Enter') navigateBrowser()">
       <button onclick="navigateBrowser()">➔</button>
       <button onclick="reloadBrowser()">↻</button>
     </div>
-    <div class="sys-body" id="browser-home">
-      <div class="browser-home">
-        <div style="color:#fff; font-weight:bold; margin-bottom:6px;">Быстрые закладки</div>
-        <button class="bookmark-btn" onclick="loadBrowserUrl('phone.html')">📞 Телефон (Звонилка)</button>
-        <button class="bookmark-btn" onclick="loadBrowserUrl('files.html')">📁 Файловый редактор</button>
-        <button class="bookmark-btn" onclick="loadBrowserUrl('terminal.html')">💻 Терминал разработчика</button>
-      </div>
-    </div>
-    <iframe id="browser-frame" style="flex:1; border:none; display:none; background:#fff;" allow="microphone; autoplay"></iframe>
+    <div class="sys-body" id="browser-home" style="padding:20px;color:#aaa;font-size:13px;">Введите адрес сайта сверху</div>
+    <iframe id="browser-frame" style="flex:1;border:none;display:none;background:#fff;" allow="microphone;autoplay"></iframe>
   </div>
 
-  <!-- Окно Android Market -->
   <div class="app-window" id="market-window">
     <div class="market-top">
-      <div class="market-brand">
-        <img src="assets/market.png" onerror="this.style.display='none'">
-        <span>market</span>
-      </div>
+      <div class="market-brand"><img src="assets/market.png" onerror="this.style.display='none'"><span>market</span></div>
       <div class="market-tabs">
         <div class="market-cat active" onclick="setMarketTab('all', this)"><span>🎮</span>Games</div>
         <div class="market-cat" onclick="setMarketTab('installed', this)"><span>📥</span>Downloads</div>
@@ -250,34 +212,106 @@
     <div class="market-list" id="market-list"></div>
   </div>
 
-   <!-- Окно запуска игр и страниц -->
   <div class="app-window" id="game-window">
-    <iframe id="game-frame" style="width:100%; height:100%; border:none; background:#000;" allow="microphone; camera; autoplay"></iframe>
+    <iframe id="game-frame" style="width:100%;height:100%;border:none;background:#000;" allow="microphone;camera;autoplay"></iframe>
   </div>
-
-  <!-- Окно Недавних приложений -->
-  <div class="app-window" id="recents-window">
+    <!-- ВСТРОЕННЫЕ ТЁМНЫЕ НАСТРОЙКИ -->
+  <div class="app-window" id="settings-window">
     <div class="sys-header">
-      <span>□ Недавние</span>
-      <button class="viewer-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllRecents()">Очистить всё</button>
+      <button id="setBackBtn" style="background:none;border:none;color:#fff;font-size:20px;display:none;cursor:pointer;" onclick="setGoMain()">←</button>
+      <span id="setHeaderTitle">Настройки</span>
     </div>
-    <div class="sys-body">
-      <div class="recents-stack" id="recents-stack"></div>
+    <div class="sys-body" id="set-main">
+      <div class="sec-lbl">Беспроводные сети</div>
+      <div class="set-item" onclick="toggleAirplane()"><div><div class="set-title">Режим полёта</div><div class="set-sub">Отключить сеть в статус-баре</div></div><div class="toggle" id="tog-air"></div></div>
+      <div class="sec-lbl">Устройство</div>
+      <div class="set-item" onclick="setOpenSub('set-disp','Экран и звук')"><div><div class="set-title">Экран и звук</div><div class="set-sub">Яркость, системные клики</div></div><span style="color:#666">›</span></div>
+      <div class="set-item" onclick="setOpenSub('set-apps','Приложения и пакеты')"><div><div class="set-title">Приложения и пакеты</div><div class="set-sub">Импорт .rpak (обновление / даунгрейд)</div></div><span style="color:#666">›</span></div>
+      <div class="sec-lbl">Система</div>
+      <div class="set-item" id="devMenuRow" style="display:none;" onclick="setOpenSub('set-dev','Для разработчиков')"><div><div class="set-title">Для разработчиков</div><div class="set-sub">Терминал, отладка</div></div><span style="color:#666">›</span></div>
+      <div class="set-item" onclick="setOpenSub('set-about','О телефоне')"><div><div class="set-title">О телефоне</div><div class="set-sub">Версия Android, номер сборки</div></div><span style="color:#666">›</span></div>
+    </div>
+    <div class="sys-body" id="set-disp" style="display:none;">
+      <div class="set-item"><div><div class="set-title">Яркость экрана</div></div><input type="range" id="brRange" min="30" max="100" value="100" oninput="setBrightness(this.value)"></div>
+      <div class="set-item" onclick="toggleClicks()"><div><div class="set-title">Звук при нажатии</div></div><div class="toggle" id="tog-clk"></div></div>
+    </div>
+    <div class="sys-body" id="set-apps" style="display:none;">
+      <div class="set-item" onclick="document.getElementById('rpakIn').click()"><div><div class="set-title">Импортировать пакет (.rpak)</div><div class="set-sub">Установка поверх (апдейт или даунгрейд)</div></div><span style="color:#33b5e5;font-size:20px;">+</span></div>
+      <input type="file" id="rpakIn" accept=".rpak,.json" style="display:none;" onchange="importRpak(event)">
+      <div class="sec-lbl">Установленные пакеты</div>
+      <div id="setCustomList"></div>
+    </div>
+    <div class="sys-body" id="set-dev" style="display:none;">
+      <div class="set-item" onclick="toggleDevMode()"><div><div class="set-title">Режим разработчика</div><div class="set-sub">Добавляет Терминал на рабочий стол</div></div><div class="toggle" id="tog-dev"></div></div>
+    </div>
+    <div class="sys-body" id="set-about" style="display:none;">
+      <div class="set-item"><div><div class="set-title">Модель</div><div class="set-sub">RetroDroid Classic</div></div></div>
+      <div class="set-item" onclick="tapVer()"><div><div class="set-title">Версия Android</div><div class="set-sub">4.4.4</div></div></div>
+      <div class="set-item" onclick="tapBuild()"><div><div class="set-title">Номер сборки</div><div class="set-sub">KOT49H.2026.12</div></div></div>
     </div>
   </div>
 
-  <!-- Панель навигации -->
+  <!-- LEGACY SETTINGS (Из Play Market в стиле Android 2.3) -->
+  <div class="app-window" id="legacy-settings-window" style="background:#000;">
+    <div class="sys-header" style="background:linear-gradient(180deg,#444,#222);border-bottom:2px solid #8bc34a;"><span>⚙️ Legacy Settings (2.3)</span></div>
+    <div class="sys-body">
+      <div class="set-item" style="background:#000;border-bottom:1px solid #333;" onclick="toggleAirplane()"><div><div class="set-title" style="color:#a4c639;">Беспроводные сети</div><div class="set-sub">Переключить режим полёта</div></div></div>
+      <div class="set-item" style="background:#000;border-bottom:1px solid #333;" onclick="clearGalleryDB()"><div><div class="set-title" style="color:#a4c639;">Память SD-карты</div><div class="set-sub">Очистить медиа из Галереи</div></div></div>
+      <div class="set-item" style="background:#000;border-bottom:1px solid #333;" onclick="alert('Android 2.3.7 Gingerbread • Classic Launcher')"><div><div class="set-title" style="color:#a4c639;">О телефоне (Legacy)</div><div class="set-sub">Версия прошивки 2.3.7</div></div></div>
+    </div>
+  </div>
+
+  <!-- ВСТРОЕННЫЙ ФАЙЛОВЫЙ МЕНЕДЖЕР И РЕДАКТОР КОДА -->
+  <div class="app-window" id="files-window">
+    <div class="sys-header">
+      <button id="fileBackBtn" style="background:none;border:none;color:#fff;font-size:20px;display:none;cursor:pointer;" onclick="fileGoUp()">←</button>
+      <span id="filePathBar" style="color:#33b5e5;font-family:monospace;font-size:14px;">/sdcard</span>
+    </div>
+    <div class="sys-body" id="fileList"></div>
+    <div class="sys-body" id="fileEditor" style="display:none;">
+      <div style="background:#181818;padding:8px 12px;border-bottom:1px solid #333;display:flex;gap:8px;align-items:center;">
+        <span style="font-size:12px;color:#888;">Версия:</span>
+        <input type="text" id="edVer" style="background:#121212;border:1px solid #444;color:#fff;padding:4px 8px;width:80px;user-select:text;">
+        <span id="edName" style="font-size:12px;color:#33b5e5;margin-left:auto;">index.html</span>
+      </div>
+      <textarea class="code-area" id="edCode" spellcheck="false"></textarea>
+      <div style="background:#1b1b1b;padding:10px;border-top:1px solid #333;display:flex;gap:10px;">
+        <button class="viewer-btn" onclick="closeFileEditor()">Закрыть</button>
+        <button class="viewer-btn" id="edSaveBtn" style="flex:1;background:#2e7d32;border-color:#2e7d32;" onclick="saveEditedApp()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВСТРОЕННЫЙ ТЕРМИНАЛ -->
+  <div class="app-window" id="terminal-window">
+    <div class="sys-header"><span>root@retrodroid:/ #</span></div>
+    <div class="term-out" id="termOut"></div>
+    <div class="term-bar">
+      <span style="color:#33b5e5;font-weight:bold;">#</span>
+      <input type="text" id="termIn" placeholder="help, ls, rm, getprop, setprop..." onkeydown="if(event.key==='Enter') runTermCmd()">
+      <button class="viewer-btn" style="padding:5px 10px;" onclick="runTermCmd()">RUN</button>
+    </div>
+  </div>
+
+  <div class="app-window" id="recents-window">
+    <div class="sys-header"><span>□ Недавние</span><button class="viewer-btn" style="margin-left:auto;font-size:12px;padding:5px 10px;" onclick="clearAllRecents()">Очистить</button></div>
+    <div class="sys-body"><div class="recents-stack" id="recents-stack"></div></div>
+  </div>
+
+  <div class="egg-overlay" id="eggOverlay" onclick="this.classList.remove('show')">
+    <div class="egg-logo" onclick="event.stopPropagation();this.style.borderColor='#'+Math.floor(Math.random()*16777215).toString(16)">4.4</div>
+    <div style="font-size:18px;color:#fff;">Android 4.4.4 RetroKitKat</div>
+  </div>
+
   <div class="nav-bar">
     <button class="nav-btn" onclick="handleBack()">◁</button>
     <button class="nav-btn" onclick="minimizeApps()">○</button>
     <button class="nav-btn" onclick="toggleRecents()">□</button>
   </div>
-
   <div class="toast" id="toast"></div>
 </div>
-
- <script>
-  let weatherForecastData = null;
+<script>
+  let weatherData = null;
 
   function updateClock() {
     const now = new Date();
@@ -285,408 +319,360 @@
     document.getElementById('status-time').textContent = t;
     document.getElementById('widget-time').textContent = t;
     const days = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-        const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     document.getElementById('widget-date').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
   }
   setInterval(updateClock, 1000);
   updateClock();
 
-  function initRealBattery() {
-    if (!('getBattery' in navigator)) return;
+  if ('getBattery' in navigator) {
     navigator.getBattery().then(bat => {
-      const updateBat = () => {
+      const upd = () => {
         const lvl = Math.round(bat.level * 100);
-        const chg = bat.charging ? '⚡ ' : '';
-        document.getElementById('status-net').textContent = `Wi-Fi ${chg}${lvl}%`;
-        const icon = document.querySelector('.bat-icon');
-        if (icon) icon.style.background = bat.charging ? '#33b5e5' : (lvl <= 20 ? '#f44336' : '#8bc34a');
+        document.getElementById('status-net').textContent = `Wi-Fi ${bat.charging ? '⚡ ' : ''}${lvl}%`;
+        document.getElementById('bat-icon').style.background = bat.charging ? '#33b5e5' : (lvl <= 20 ? '#f44336' : '#8bc34a');
       };
-      updateBat();
-      bat.addEventListener('levelchange', updateBat);
-      bat.addEventListener('chargingchange', updateBat);
+      upd(); bat.addEventListener('levelchange', upd); bat.addEventListener('chargingchange', upd);
     });
   }
-  initRealBattery();
 
-  function getWeatherIcon(code) {
-    if (code === 0) return '☀️';
-    if (code <= 3) return '⛅';
-    if (code <= 48) return '🌫️';
-    if (code <= 67) return '🌧️';
-    if (code <= 77) return '❄️';
-    if (code <= 82) return '🌦️';
-    return '⛈️';
-  }
+  function getWeatherIcon(c) { return c === 0 ? '☀️' : c <= 3 ? '⛅' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : '⛈️'; }
 
-  async function initRealWeather() {
+  (async function initWeather() {
     try {
-      const geoRes = await fetch('https://ipapi.co');
-      const geo = await geoRes.json();
-      const lat = geo.latitude || 55.75;
-      const lon = geo.longitude || 37.61;
-      const city = geo.city || 'Ваш город';
-      const wUrl = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
-      const wRes = await fetch(wUrl);
-      const wData = await wRes.json();
-      weatherForecastData = { city, current: wData.current, daily: wData.daily };
-      const temp = Math.round(wData.current.temperature_2m);
-      const sign = temp > 0 ? '+' : '';
-      const icon = getWeatherIcon(wData.current.weather_code);
-      const wBox = document.querySelector('.weather-box');
-      if (wBox) {
-        wBox.style.cursor = 'pointer';
-        wBox.onclick = openWeatherApp;
-        wBox.innerHTML = `<div class="weather-temp">${sign}${temp}°C ${icon}</div><div class="weather-os">${city}</div>`;
-      }
-    } catch (e) { console.warn('Погода недоступна'); }
-  }
-  initRealWeather();
+      const g = await (await fetch('https://ipapi.co')).json();
+      const lat = g.latitude || 50.04, lon = g.longitude || 46.88, city = g.city || 'Ваш город';
+      const w = await (await fetch(`https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`)).json();
+      weatherData = { city, current: w.current, daily: w.daily };
+      const temp = Math.round(w.current.temperature_2m);
+      document.querySelector('.weather-box').innerHTML = `<div class="weather-temp">${temp > 0 ? '+' + temp : temp}°C ${getWeatherIcon(w.current.weather_code)}</div><div class="weather-os">${city}</div>`;
+    } catch (e) {}
+  })();
 
-    function openWeatherApp() {
-    if (!weatherForecastData) return showToast('Загрузка данных о погоде...');
-    const { city, current, daily } = weatherForecastData;
-    const sign = Math.round(current.temperature_2m) > 0 ? '+' : '';
-    let daysHtml = '';
+  function openWeatherApp() {
+    if (!weatherData) return showToast('Загрузка погоды...');
+    const { city, current, daily } = weatherData;
+    const t = Math.round(current.temperature_2m);
+    let rows = '';
     for (let i = 0; i < Math.min(5, daily.time.length); i++) {
       const d = new Date(daily.time[i]);
-      const dayName = i === 0 ? 'Сегодня' : d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
-      const maxT = Math.round(daily.temperature_2m_max[i]);
-      const minT = Math.round(daily.temperature_2m_min[i]);
-      daysHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2b2b2b;font-size:14px;">
-        <span>${dayName}</span>
-        <span style="font-size:18px;">${getWeatherIcon(daily.weather_code[i])}</span>
-        <span><b>${maxT > 0 ? '+'+maxT : maxT}°</b> <span style="color:#888;">/ ${minT > 0 ? '+'+minT : minT}°</span></span>
-      </div>`;
+      const name = i === 0 ? 'Сегодня' : d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
+      const mx = Math.round(daily.temperature_2m_max[i]), mn = Math.round(daily.temperature_2m_min[i]);
+      rows += `<div style="display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #2b2b2b;font-size:14px;"><span>${name}</span><span>${getWeatherIcon(daily.weather_code[i])}</span><span><b>${mx > 0 ? '+'+mx : mx}°</b> <span style="color:#888">/ ${mn > 0 ? '+'+mn : mn}°</span></span></div>`;
     }
-    const box = document.getElementById('modal-box');
-    box.innerHTML = `<div class="modal-title" style="background:linear-gradient(180deg,#1e88e5,#1565c0);"><span>${getWeatherIcon(current.weather_code)} Погода • ${city}</span><span style="cursor:pointer;" onclick="closeModal()">✕</span></div>
-      <div style="padding:16px;background:#181818;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;">
-        <div style="font-size:38px;font-weight:300;">${sign}${Math.round(current.temperature_2m)}°C</div>
-        <div style="font-size:12px;color:#aaa;text-align:right;">Влажность: ${current.relative_humidity_2m}%<br>Ветер: ${current.wind_speed_10m} км/ч</div>
-      </div>
-      <div style="max-height:240px;overflow-y:auto;">${daysHtml}</div>`;
+    document.getElementById('modal-box').innerHTML = `<div class="modal-title" style="background:linear-gradient(180deg,#1e88e5,#1565c0);"><span>${getWeatherIcon(current.weather_code)} Погода • ${city}</span><span style="cursor:pointer" onclick="closeModal()">✕</span></div>
+      <div style="padding:14px 16px;background:#181818;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;"><div style="font-size:36px;font-weight:300;">${t > 0 ? '+'+t : t}°C</div><div style="font-size:12px;color:#aaa;text-align:right;">Влажность: ${current.relative_humidity_2m}%<br>Ветер: ${current.wind_speed_10m} км/ч</div></div><div>${rows}</div>`;
     document.getElementById('modal-backdrop').classList.add('open');
   }
 
-  function showToast(text) {
-    const t = document.getElementById('toast');
-    t.textContent = text;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  function applySystemSettings() {
-    const air = localStorage.getItem('sys_airplane') === '1';
-    document.getElementById('status-operator').textContent = air ? '✈️ Режим полёта' : 'RetroNet 3G';
-    const br = parseInt(localStorage.getItem('sys_brightness') || '100', 10);
-    document.getElementById('brightness-layer').style.opacity = ((100 - br) / 100) * 0.75;
-  }
-  window.addEventListener('storage', () => { applySystemSettings(); renderAllApps(); });
-  applySystemSettings();
-
-    const BASE_APPS = [
-    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: 'tom/', defaultInstalled: true, isSystem: false },
-    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: 'tom2/', defaultInstalled: true, isSystem: false },
-    { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: 'ittg/', defaultInstalled: false, isSystem: false },
-    { id: 'phone', title: 'Телефон', dev: 'Minona286', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMyZTdkMzIiLz48cGF0aCBkPSJNMTQgMTFoNnYyIDZsLTMgM2MyIDQgNSA3IDkgOWwzLTNoNnY2YzAgMS0xIDItMiAyLTEyIDAtMjItMTAtMjItMjIgMC0xIDEtMiAyLTJ6IiBmaWxsPSIjZmZmIi8+PC9zdmc+', url: 'phone.html', defaultInstalled: true, isSystem: true },
-    { id: 'files', title: 'Файлы', dev: 'System', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmZmEwMDAiLz48cGF0aCBkPSJNMTAgMTZoMTFsMyA0aDE0djE0SDEweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==', url: 'files.html', defaultInstalled: true, isSystem: true }
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+   const BASE_APPS = [
+    { id: 'tom1', title: 'Talking Tom Cat', dev: 'Outfit7', icon: 'assets/talkingtomcat.png', url: '../tom/', defaultInstalled: true, isSystem: false },
+    { id: 'tom2', title: 'Talking Tom Cat 2', dev: 'Outfit7', icon: 'assets/talkingtomcat2.png', url: '../tom2/', defaultInstalled: true, isSystem: false },
+    { id: 'ittg', title: 'ITT Generator', dev: 'Minona286', icon: 'assets/inthistowngenerator.png', url: '../ittg/', defaultInstalled: false, isSystem: false },
+    { id: 'legacy_set', title: 'Legacy Settings', dev: 'Android 2.3', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMyZTNkMjAiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNhNGM2MzkiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==', sysWin: 'legacy-settings-window', defaultInstalled: false, isSystem: false },
+    { id: 'phone', title: 'Телефон', dev: 'System', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMyZTdkMzIiLz48cGF0aCBkPSJNMTQgMTFoNnYyIDZsLTMgM2MyIDQgNSA3IDkgOWwzLTNoNnY2YzAgMS0xIDItMiAyLTEyIDAtMjItMTAtMjItMjIgMC0xIDEtMiAyLTJ6IiBmaWxsPSIjZmZmIi8+PC9zdmc+', url: 'phone.html', defaultInstalled: true, isSystem: true },
+    { id: 'files', title: 'Файлы', dev: 'System', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmZmEwMDAiLz48cGF0aCBkPSJNMTAgMTZoMTFsMyA0aDE0djE0SDEweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==', sysWin: 'files-window', defaultInstalled: true, isSystem: true }
   ];
 
   let installedIds = JSON.parse(localStorage.getItem('classic_launcher_installed') || 'null');
-  if (!installedIds) {
+  if (!installedIds || !installedIds.length) {
     installedIds = BASE_APPS.filter(a => a.defaultInstalled).map(a => a.id);
     localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
   }
 
   function getAllApps() {
-    const devApps = localStorage.getItem('sys_dev_enabled') === '1' ? [{
+    const custom = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').map(c => ({
+      id: c.id, title: c.name, dev: 'Custom v' + (c.version || '1.0'),
+      icon: c.icon || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMzM2I1ZTUiLz48dGV4dCB4PSIyNCIgeT0iMzAiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPkFQUDwvdGV4dD48L3N2Zz4=',
+      code: c.code, version: c.version || '1.0', isCustom: true
+    }));
+    const dev = localStorage.getItem('sys_dev_enabled') === '1' ? [{
       id: 'terminal', title: 'Терминал', dev: 'DevTools',
       icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxYjFiMWIiLz48dGV4dCB4PSIyNCIgeT0iMzAiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0Y2FmNTAiPiZndDtfPC90ZXh0Pjwvc3ZnPg==',
-      url: 'terminal.html', defaultInstalled: true, isSystem: true
+      sysWin: 'terminal-window', isSystem: true
     }] : [];
-
-    const devApps = localStorage.getItem('sys_dev_enabled') === '1' ? [{
-    {
-      id: 'terminal', title: 'Терминал', dev: 'DevTools',
-      icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxYjFiMWIiLz48dGV4dCB4PSIyNCIgeT0iMzAiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0Y2FmNTAiPiZndDtfPC90ZXh0Pjwvc3ZnPg==',
-      url: 'terminal.html', defaultInstalled: true, isSystem: true
-    }
-
-    }] : [];
-    const activeBase = BASE_APPS.filter(a => installedIds.includes(a.id));
-    return [...activeBase, ...custom, ...devApps];
+    return [...BASE_APPS.filter(a => installedIds.includes(a.id)), ...custom, ...dev];
   }
 
   function getFolders() { return JSON.parse(localStorage.getItem('launcher_folders') || '[]'); }
   function saveFolders(f) { localStorage.setItem('launcher_folders', JSON.stringify(f)); renderAllApps(); }
 
-    function createAppIconEl(app, inFolder = false) {
-    const item = document.createElement('div');
-    item.className = 'app-item';
-    item.innerHTML = `<img src="${app.icon}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 48 48%22><rect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%23546e7a%22/></svg>'"><span class="app-title">${app.title}</span>`;
-    let pressTimer = null, longPressed = false;
-    const startPress = () => { longPressed = false; pressTimer = setTimeout(() => { longPressed = true; openAppContextMenu(app, inFolder); }, 550); };
-    const cancelPress = () => clearTimeout(pressTimer);
-    item.addEventListener('touchstart', startPress, { passive: true });
-    item.addEventListener('touchend', cancelPress);
-    item.addEventListener('mousedown', startPress);
-    item.addEventListener('mouseup', cancelPress);
-    item.onclick = () => { if (!longPressed) { closeModal(); document.getElementById('app-drawer').classList.remove('open'); launchApp(app); } };
-    return item;
+  function createIconEl(app, inFolder) {
+    const el = document.createElement('div');
+    el.className = 'app-item';
+    el.innerHTML = `<img src="${app.icon}"><span class="app-title">${app.title}</span>`;
+    let timer = null, held = false;
+    const start = () => { held = false; timer = setTimeout(() => { held = true; openAppMenu(app, inFolder); }, 550); };
+    const stop = () => clearTimeout(timer);
+    el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchend', stop);
+    el.addEventListener('mousedown', start); el.addEventListener('mouseup', stop);
+    el.onclick = () => { if (!held) { closeModal(); document.getElementById('app-drawer').classList.remove('open'); launchApp(app); } };
+    return el;
   }
 
   function renderAllApps() {
-    const apps = getAllApps();
-    const folders = getFolders();
-    const grid = document.getElementById('desktop-grid');
-    const drawer = document.getElementById('drawer-grid');
-    grid.innerHTML = '';
-    drawer.innerHTML = '';
-
-    apps.forEach(a => drawer.appendChild(createAppIconEl(a, false)));
-
-    const hiddenInFolders = folders.flatMap(f => f.appIds);
-    folders.forEach(folder => {
-      const fApps = folder.appIds.map(id => apps.find(a => a.id === id)).filter(Boolean);
-      const el = document.createElement('div');
-      el.className = 'app-item';
-      const thumbs = fApps.slice(0, 4).map(a => `<img src="${a.icon}">`).join('');
-      el.innerHTML = `<div class="folder-preview">${thumbs}</div><span class="app-title">${folder.name}</span>`;
-      el.onclick = () => openFolderModal(folder);
+    const apps = getAllApps(), folders = getFolders();
+    const grid = document.getElementById('desktop-grid'), drawer = document.getElementById('drawer-grid');
+    grid.innerHTML = ''; drawer.innerHTML = '';
+    apps.forEach(a => drawer.appendChild(createIconEl(a, false)));
+    const hidden = folders.flatMap(f => f.appIds);
+    folders.forEach(f => {
+      const fApps = f.appIds.map(id => apps.find(a => a.id === id)).filter(Boolean);
+      const el = document.createElement('div'); el.className = 'app-item';
+      el.innerHTML = `<div class="folder-preview">${fApps.slice(0, 4).map(a => `<img src="${a.icon}">`).join('')}</div><span class="app-title">${f.name}</span>`;
+      el.onclick = () => openFolderModal(f);
       grid.appendChild(el);
     });
-
-    apps.filter(a => !hiddenInFolders.includes(a.id)).forEach(app => grid.appendChild(createAppIconEl(app, false)));
+    apps.filter(a => !hidden.includes(a.id)).forEach(a => grid.appendChild(createIconEl(a, false)));
   }
 
-  function toggleDrawer() {
-    const d = document.getElementById('app-drawer');
-    d.classList.toggle('open');
-  }
-    function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
-
-  function openFolderModal(folder) {
-    const apps = getAllApps();
-    const box = document.getElementById('modal-box');
-    box.innerHTML = `<div class="modal-title"><span>📁 ${folder.name}</span><span style="cursor:pointer;font-size:13px;color:#e53935;" onclick="deleteFolder('${folder.id}')">Удалить папку</span></div><div class="folder-grid" id="fGrid"></div>`;
-    const fGrid = box.querySelector('#fGrid');
-    folder.appIds.map(id => apps.find(a => a.id === id)).filter(Boolean).forEach(app => fGrid.appendChild(createAppIconEl(app, true)));
+  function toggleDrawer() { document.getElementById('app-drawer').classList.toggle('open'); }
+  function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+  function openFolderModal(f) {
+    const apps = getAllApps(), box = document.getElementById('modal-box');
+    box.innerHTML = `<div class="modal-title"><span>📁 ${f.name}</span><span style="color:#ef5350;font-size:12px;cursor:pointer" onclick="deleteFolder('${f.id}')">Удалить папку</span></div><div class="folder-grid" id="fg"></div>`;
+    f.appIds.map(id => apps.find(a => a.id === id)).filter(Boolean).forEach(a => box.querySelector('#fg').appendChild(createIconEl(a, true)));
     document.getElementById('modal-backdrop').classList.add('open');
   }
-
-  function deleteFolder(fid) {
-    saveFolders(getFolders().filter(f => f.id !== fid));
-    closeModal();
-    showToast('Папка расформирована');
-  }
-
-  function openAppContextMenu(app, inFolder) {
-    const box = document.getElementById('modal-box');
-    let html = `<div class="modal-title"><span>${app.title}</span><span style="cursor:pointer;" onclick="closeModal()">✕</span></div>`;
-    if (inFolder) {
-      html += `<div class="modal-option" onclick="removeFromFolder('${app.id}')">📤 Убрать из папки на стол</div>`;
-    } else {
-      html += `<div class="modal-option" onclick="promptAddToFolder('${app.id}')">📁 Добавить в папку</div>`;
-    }
-    html += `<div class="modal-option" onclick="exportAppAsRpak('${app.id}')">📦 Поделиться файлом (.rpak)</div>`;
-    if (!app.isSystem) {
-      html += `<div class="modal-option" style="color:#ef5350;" onclick="uninstallApp('${app.id}')">🗑️ Удалить приложение</div>`;
-    }
-    box.innerHTML = html;
+  function deleteFolder(id) { saveFolders(getFolders().filter(f => f.id !== id)); closeModal(); }
+  function openAppMenu(app, inFolder) {
+    let h = `<div class="modal-title"><span>${app.title}</span><span style="cursor:pointer" onclick="closeModal()">✕</span></div>`;
+    h += inFolder ? `<div class="modal-option" onclick="removeFromFolder('${app.id}')">📤 Убрать из папки</div>` : `<div class="modal-option" onclick="addToFolder('${app.id}')">📁 В папку</div>`;
+    h += `<div class="modal-option" onclick="exportRpak('${app.id}')">📦 Поделиться файлом (.rpak)</div>`;
+    if (!app.isSystem) h += `<div class="modal-option" style="color:#ef5350" onclick="uninstallApp('${app.id}')">🗑️ Удалить</div>`;
+    document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal-backdrop').classList.add('open');
   }
-
-  function promptAddToFolder(appId) {
-    const folders = getFolders();
-    const name = prompt('Введите название папки (существующей или новой):', folders.length ? folders[0].name : 'Игры');
+  function addToFolder(id) {
+    const folders = getFolders(), name = prompt('Название папки:', folders.length ? folders[0].name : 'Игры');
     if (!name) return;
-    const clean = name.trim();
-    let target = folders.find(f => f.name.toLowerCase() === clean.toLowerCase());
-    if (!target) {
-      target = { id: 'fld_' + Date.now(), name: clean, appIds: [] };
-      folders.push(target);
+    let f = folders.find(x => x.name.toLowerCase() === name.trim().toLowerCase());
+    if (!f) { f = { id: 'f_' + Date.now(), name: name.trim(), appIds: [] }; folders.push(f); }
+    if (!f.appIds.includes(id)) f.appIds.push(id);
+    saveFolders(folders); closeModal();
+  }
+  function removeFromFolder(id) { saveFolders(getFolders().map(f => ({ ...f, appIds: f.appIds.filter(x => x !== id) })).filter(f => f.appIds.length)); closeModal(); }
+  function exportRpak(id) {
+    const a = getAllApps().find(x => x.id === id); if (!a) return;
+    const pkg = { id: a.id, name: a.title, version: a.version || '1.0', icon: a.icon, code: a.code || `<div style="padding:20px;color:#fff;background:#111;">App: ${a.title}</div>` };
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(pkg)], { type: 'application/json' })); link.download = `${a.id}_v${pkg.version}.rpak`; link.click(); closeModal();
+  }
+  function uninstallApp(id) {
+    installedIds = installedIds.filter(x => x !== id); localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
+    localStorage.setItem('custom_installed_apps', JSON.stringify(JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').filter(c => c.id !== id)));
+    removeFromFolder(id); renderAllApps(); renderMarketList(); showToast('Удалено');
+     }
+   // --- ВСТРОЕННЫЕ НАСТРОЙКИ ---
+  let verTaps = 0, buildTaps = 0;
+  function applySettings() {
+    const air = localStorage.getItem('sys_airplane') === '1';
+    document.getElementById('status-operator').textContent = air ? '✈️ Режим полёта' : 'RetroNet 3G';
+    const br = parseInt(localStorage.getItem('sys_brightness') || '100', 10);
+    document.getElementById('brightness-layer').style.opacity = ((100 - br) / 100) * 0.75;
+    document.getElementById('tog-air').classList.toggle('on', air);
+    document.getElementById('tog-clk').classList.toggle('on', localStorage.getItem('sys_clicks') !== '0');
+    document.getElementById('tog-dev').classList.toggle('on', localStorage.getItem('sys_dev_enabled') === '1');
+    document.getElementById('brRange').value = br;
+    if (localStorage.getItem('sys_dev_unlocked') === '1') document.getElementById('devMenuRow').style.display = 'flex';
+  }
+  function setOpenSub(id, title) {
+    ['set-main','set-disp','set-apps','set-dev','set-about'].forEach(x => document.getElementById(x).style.display = 'none');
+    document.getElementById(id).style.display = 'flex';
+    document.getElementById('setHeaderTitle').textContent = title;
+    document.getElementById('setBackBtn').style.display = 'block';
+    if (id === 'set-apps') renderSetApps();
+  }
+  function setGoMain() {
+    ['set-main','set-disp','set-apps','set-dev','set-about'].forEach(x => document.getElementById(x).style.display = 'none');
+    document.getElementById('set-main').style.display = 'flex';
+    document.getElementById('setHeaderTitle').textContent = 'Настройки';
+    document.getElementById('setBackBtn').style.display = 'none';
+  }
+  function toggleAirplane() { localStorage.setItem('sys_airplane', localStorage.getItem('sys_airplane') === '1' ? '0' : '1'); applySettings(); }
+  function setBrightness(v) { localStorage.setItem('sys_brightness', v); applySettings(); }
+  function toggleClicks() { localStorage.setItem('sys_clicks', localStorage.getItem('sys_clicks') === '0' ? '1' : '0'); applySettings(); }
+  function toggleDevMode() { localStorage.setItem('sys_dev_enabled', localStorage.getItem('sys_dev_enabled') === '1' ? '0' : '1'); applySettings(); renderAllApps(); }
+  function tapVer() { if (++verTaps >= 7) { verTaps = 0; document.getElementById('eggOverlay').classList.add('show'); } }
+  function tapBuild() {
+    if (localStorage.getItem('sys_dev_unlocked') === '1') return showToast('Вы уже разработчик');
+    const left = 7 - (++buildTaps);
+    if (left > 0 && left <= 4) showToast(`Осталось шагов: ${left}`);
+    if (buildTaps >= 7) { localStorage.setItem('sys_dev_unlocked', '1'); localStorage.setItem('sys_dev_enabled', '1'); applySettings(); renderAllApps(); showToast('Вы стали разработчиком! Терминал добавлен'); }
+  }
+  function importRpak(e) {
+    const f = e.target.files.item(0); if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const pkg = JSON.parse(r.result);
+        if (!pkg.id || !pkg.name || !pkg.code) return showToast('Повреждённый пакет');
+        const ver = parseFloat(pkg.version || '1.0'), apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]'), idx = apps.findIndex(a => a.id === pkg.id);
+        if (idx !== -1) {
+          const cur = parseFloat(apps[idx].version || '1.0');
+          if (ver === cur && apps[idx].code === pkg.code) return showToast(`Отклонено: ${pkg.name} (v${ver}) уже стоит`);
+          const act = ver < cur ? 'Даунгрейд' : (ver > cur ? 'Обновление' : 'Переустановка');
+          if (!confirm(`${act}: ${pkg.name} (v${cur} → v${ver}). Заменить?`)) return;
+          apps[idx] = { id: pkg.id, name: pkg.name, version: ver, icon: pkg.icon || '', code: pkg.code };
+        } else { apps.push({ id: pkg.id, name: pkg.name, version: ver, icon: pkg.icon || '', code: pkg.code }); }
+        localStorage.setItem('custom_installed_apps', JSON.stringify(apps)); renderSetApps(); renderAllApps(); showToast(`Установлено: ${pkg.name} v${ver}`);
+      } catch (err) { showToast('Ошибка чтения файла'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  }
+  function renderSetApps() {
+    const apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]');
+    document.getElementById('setCustomList').innerHTML = apps.length ? apps.map(a => `<div class="set-item"><div><div class="set-title">${a.name}</div><div class="set-sub">ID: ${a.id} • v${a.version || '1.0'}</div></div></div>`).join('') : '<div style="padding:16px;color:#666;font-size:13px;">Нет кастомных пакетов</div>';
+  }
+
+  // --- ВСТРОЕННЫЙ ФАЙЛОВЫЙ МЕНЕДЖЕР И РЕДАКТОР ---
+  let fPath = '/sdcard', editId = null;
+  function renderFiles() {
+    document.getElementById('filePathBar').textContent = fPath;
+    document.getElementById('fileBackBtn').style.display = fPath === '/sdcard' ? 'none' : 'block';
+    const list = document.getElementById('fileList'); list.innerHTML = '';
+    const add = (ic, nm, sub, fn) => { const d = document.createElement('div'); d.className = 'set-item'; d.innerHTML = `<div style="display:flex;gap:12px;align-items:center;"><span style="font-size:20px;">${ic}</span><div><div class="set-title">${nm}</div><div class="set-sub">${sub}</div></div></div>`; d.onclick = fn; list.appendChild(d); };
+    if (fPath === '/sdcard') {
+      add('📁', 'data', 'Приложения и параметры ОС', () => { fPath = '/sdcard/data'; renderFiles(); });
+      add('📁', 'system', 'Системные модули', () => { fPath = '/sdcard/system'; renderFiles(); });
+    } else if (fPath === '/sdcard/data') {
+      add('📁', 'apps', 'Кастомные приложения (.rpak / Конструктор)', () => { fPath = '/sdcard/data/apps'; renderFiles(); });
+      add('📄', 'build.prop', 'Системные свойства', () => openEditor(null, 'build.prop', 'sys', `ro.model=RetroDroid\nro.android=4.4.4\nsys_dev=${localStorage.getItem('sys_dev_enabled')||'0'}`, false));
+    } else if (fPath === '/sdcard/data/apps') {
+      const apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]');
+      if (!apps.length) return list.innerHTML = '<div style="padding:20px;color:#666;text-align:center;font-size:13px;">Пусто. Создайте приложение в Market</div>';
+      apps.forEach(a => add('📦', `${a.id} (v${a.version||'1.0'})`, `${a.name} • Редактировать код`, () => openEditor(a.id, `${a.id}/index.html`, a.version || '1.0', a.code, true)));
+    } else if (fPath === '/sdcard/system') {
+      add('⚙️', 'Settings.apk', 'Системный модуль', () => showToast('Защищено системой'));
+      add('📞', 'Phone.apk', 'Звонилка (phone.html)', () => showToast('Защищено системой'));
     }
-    if (!target.appIds.includes(appId)) target.appIds.push(appId);
-    saveFolders(folders);
-    closeModal();
-    showToast(`Добавлено в «${clean}»`);
+  }
+  function fileGoUp() { fPath = fPath === '/sdcard/data/apps' ? '/sdcard/data' : '/sdcard'; renderFiles(); }
+  function openEditor(id, name, ver, code, canSave) {
+    editId = id; document.getElementById('edName').textContent = name; document.getElementById('edVer').value = ver; document.getElementById('edCode').value = code;
+    document.getElementById('edSaveBtn').style.display = canSave ? 'block' : 'none';
+    document.getElementById('fileList').style.display = 'none'; document.getElementById('fileEditor').style.display = 'flex';
+  }
+  function closeFileEditor() { document.getElementById('fileEditor').style.display = 'none'; document.getElementById('fileList').style.display = 'flex'; }
+  function saveEditedApp() {
+    if (!editId) return;
+    const apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]'), idx = apps.findIndex(a => a.id === editId);
+    if (idx !== -1) { apps[idx].code = document.getElementById('edCode').value; apps[idx].version = document.getElementById('edVer').value.trim() || '1.0'; localStorage.setItem('custom_installed_apps', JSON.stringify(apps)); renderAllApps(); showToast('Сохранено в ОС!'); closeFileEditor(); renderFiles(); }
   }
 
-  function removeFromFolder(appId) {
-    const folders = getFolders().map(f => ({ ...f, appIds: f.appIds.filter(id => id !== appId) })).filter(f => f.appIds.length > 0);
-    saveFolders(folders);
-    closeModal();
-  }
-
-  function exportAppAsRpak(appId) {
-    const app = getAllApps().find(a => a.id === appId);
-    if (!app) return;
-    const payload = { id: app.id, name: app.title, version: app.version || '1.0', icon: app.icon, code: app.code || `<script>location.href="${app.url}";<\/script>` };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${app.id}_v${payload.version}.rpak`;
-    a.click();
-    closeModal();
-    showToast('Пакет .rpak скачан');
-  }
-
-  function uninstallApp(appId) {
-    installedIds = installedIds.filter(id => id !== appId);
-    localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
-    const custom = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').filter(c => c.id !== appId);
-    localStorage.setItem('custom_installed_apps', JSON.stringify(custom));
-    removeFromFolder(appId);
-    renderAllApps();
-    renderMarketList();
-    showToast('Приложение удалено');
-  }
-    let marketFilter = 'all', marketSearchQuery = '';
-
+  // --- ВСТРОЕННЫЙ ТЕРМИНАЛ ---
+  function tPrint(txt, col = '#4caf50') { const d = document.createElement('div'); d.style.color = col; d.textContent = txt; const o = document.getElementById('termOut'); o.appendChild(d); o.scrollTop = o.scrollHeight; }
+  tPrint('RetroDroid OS Kernel v4.4.4 • Введите help', '#33b5e5');
+  function runTermCmd() {
+    const inp = document.getElementById('termIn'), raw = inp.value.trim(); if (!raw) return;
+    tPrint('# ' + raw, '#fff'); inp.value = '';
+    const a = raw.split(' '), c = a[0].toLowerCase();
+    if (c === 'help') tPrint('Команды: ls, rm <id>, getprop, setprop <k> <v>, clear, exit');
+    else if (c === 'clear') document.getElementById('termOut').innerHTML = '';
+    else if (c === 'ls') {
+      const cust = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]');
+      tPrint('Установлено ID: ' + installedIds.join(', '), '#33b5e5');
+      cust.forEach(x => tPrint(`  [PKG] ${x.id} (v${x.version||'1.0'}) - ${x.name}`));
+    } else if (c === 'rm' && a[1]) { uninstallApp(a[1]); tPrint('Удалено: ' + a[1], '#33b5e5'); }
+    else if (c === 'getprop') tPrint(`sys_airplane=${localStorage.getItem('sys_airplane')||'0'}\nsys_brightness=${localStorage.getItem('sys_brightness')||'100'}\nsys_dev_enabled=${localStorage.getItem('sys_dev_enabled')||'0'}`);
+    else if (c === 'setprop' && a[1] && a[2] !== undefined) { localStorage.setItem(a[1], a[2]); applySettings(); renderAllApps(); tPrint(`${a[1]} = ${a[2]}`, '#33b5e5'); }
+    else if (c === 'exit') { localStorage.setItem('sys_dev_enabled', '0'); applySettings(); renderAllApps(); minimizeApps(); }
+    else tPrint(`sh: ${c}: не найдено`, '#ef5350');
+ }
+   // --- ANDROID MARKET ---
+  let marketFilter = 'all';
   function setMarketTab(tab, el) {
     marketFilter = tab;
     document.querySelectorAll('.market-cat').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
-    const titles = { all: 'Featured', installed: 'Downloads', create: 'Конструктор приложений' };
-    document.getElementById('market-section-title').textContent = titles[tab] || 'Market';
+    document.getElementById('market-section-title').textContent = tab === 'all' ? 'Featured' : (tab === 'installed' ? 'Downloads' : 'Конструктор');
     renderMarketList();
   }
-
-  function toggleMarketSearch() {
-    const q = prompt('Поиск в Market:', marketSearchQuery);
-    if (q !== null) { marketSearchQuery = q.trim().toLowerCase(); renderMarketList(); }
-  }
-
   function renderMarketList() {
     const list = document.getElementById('market-list');
     if (marketFilter === 'create') {
-      list.innerHTML = `<div class="maker-box">
-        <div style="font-weight:bold;font-size:14px;">Сборка своего приложения (.rpak)</div>
-        <input type="text" id="mk-name" placeholder="Название (например: Моя Игра)">
-        <input type="text" id="mk-id" placeholder="Уникальный ID (латиницей, напр: my_game)">
-        <input type="text" id="mk-ver" value="1.0" placeholder="Версия (напр: 1.0)">
-        <input type="file" id="mk-icon-file" accept="image/*">
-        <textarea id="mk-code" placeholder="Вставь сюда HTML/CSS/JS код приложения..."><div style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding-top:40px;"><h2>Привет из моего приложения!</h2><button onclick="alert('Работает!')">Нажми</button></div></textarea>
-        <button class="maker-btn" onclick="buildCustomApp()">Установить на рабочий стол</button>
-      </div>`;
+      list.innerHTML = `<div class="maker-box"><div style="font-weight:bold;">Конструктор приложений</div>
+        <input type="text" id="mk-name" placeholder="Название приложения">
+        <input type="text" id="mk-id" placeholder="Уникальный ID (напр: my_app)">
+        <input type="text" id="mk-ver" value="1.0" placeholder="Версия">
+        <input type="file" id="mk-icon" accept="image/*">
+        <textarea id="mk-code"><div style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding-top:40px;"><h2>Моё приложение</h2><button onclick="alert('OK!')">Кнопка</button></div></textarea>
+        <button class="maker-btn" onclick="buildCustomApp()">Установить в лаунчер</button></div>`;
       return;
     }
-
-    const customList = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').map(c => ({
-      id: c.id, title: c.name, dev: 'Custom v' + (c.version || '1.0'), icon: c.icon, code: c.code, isCustom: true
-    }));
-    const catalog = [...BASE_APPS.filter(a => !a.isSystem), ...customList];
-    const items = catalog.filter(a => {
-      const matchTab = marketFilter === 'installed' ? (installedIds.includes(a.id) || a.isCustom) : true;
-      const matchSearch = !marketSearchQuery || a.title.toLowerCase().includes(marketSearchQuery);
-      return matchTab && matchSearch;
-    });
-
-    list.innerHTML = items.length ? '' : '<div style="padding:30px;text-align:center;color:#777;">Ничего не найдено</div>';
+    const cust = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]').map(c => ({ id: c.id, title: c.name, dev: 'Custom v' + (c.version||'1.0'), icon: c.icon, code: c.code, isCustom: true }));
+    const cat = [...BASE_APPS.filter(a => !a.isSystem), ...cust];
+    const items = marketFilter === 'installed' ? cat.filter(a => installedIds.includes(a.id) || a.isCustom) : cat;
+    list.innerHTML = items.length ? '' : '<div style="padding:30px;text-align:center;color:#777;">Пусто</div>';
     items.forEach(app => {
       const isInst = installedIds.includes(app.id) || app.isCustom;
-      const card = document.createElement('div');
-      card.className = 'market-card';
-      card.innerHTML = `<img src="${app.icon || ''}"><div class="market-info"><div class="market-name">${app.title}</div><div class="market-dev">${app.dev} • Бесплатно</div></div>
-        <div class="market-actions">
-          <button class="market-btn">${isInst ? 'Открыть' : 'Установить'}</button>
-          ${isInst ? '<button class="market-btn del">✕</button>' : ''}
-        </div>`;
+      const card = document.createElement('div'); card.className = 'market-card';
+      card.innerHTML = `<img src="${app.icon || ''}"><div class="market-info"><div class="market-name">${app.title}</div><div class="market-dev">${app.dev}</div></div>
+        <div><button class="market-btn">${isInst ? 'Open' : 'Install'}</button>${isInst ? '<button class="market-btn del">✕</button>' : ''}</div>`;
       card.querySelector('.market-btn').onclick = () => {
-        if (!isInst) {
-          installedIds.push(app.id);
-          localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
-          renderAllApps(); renderMarketList(); showToast(`${app.title} установлено`);
-        } else { launchApp(app); }
+        if (!isInst) { installedIds.push(app.id); localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds)); renderAllApps(); renderMarketList(); showToast(`${app.title} установлено`); }
+        else launchApp(app);
       };
-      const del = card.querySelector('.del');
-      if (del) del.onclick = () => uninstallApp(app.id);
+      const del = card.querySelector('.del'); if (del) del.onclick = () => uninstallApp(app.id);
       list.appendChild(card);
     });
   }
-
   function buildCustomApp() {
-    const name = document.getElementById('mk-name').value.trim();
-    const id = document.getElementById('mk-id').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
-    const version = document.getElementById('mk-ver').value.trim() || '1.0';
-    const code = document.getElementById('mk-code').value;
-    const iconFile = document.getElementById('mk-icon-file').files.item(0);
-    if (!name || !id || !code) return showToast('Заполни название, ID и код');
-
-    const finishSave = (iconData) => {
-      const apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]');
-      const idx = apps.findIndex(a => a.id === id);
-      const entry = { id, name, version, icon: iconData, code };
+    const name = document.getElementById('mk-name').value.trim(), id = document.getElementById('mk-id').value.trim().replace(/[^a-zA-Z0-9_-]/g, ''), ver = document.getElementById('mk-ver').value.trim() || '1.0', code = document.getElementById('mk-code').value;
+    const f = document.getElementById('mk-icon').files.item(0);
+    if (!name || !id || !code) return showToast('Заполни все поля');
+    const save = (ic) => {
+      const apps = JSON.parse(localStorage.getItem('custom_installed_apps') || '[]'), idx = apps.findIndex(a => a.id === id);
+      const entry = { id, name, version: ver, icon: ic, code };
       if (idx !== -1) apps[idx] = entry; else apps.push(entry);
-      localStorage.setItem('custom_installed_apps', JSON.stringify(apps));
-      renderAllApps();
-      showToast(`Приложение «${name}» установлено!`);
+      localStorage.setItem('custom_installed_apps', JSON.stringify(apps)); renderAllApps(); showToast(`«${name}» установлено!`);
     };
-
-    if (iconFile) {
-      const r = new FileReader();
-      r.onload = () => finishSave(r.result);
-      r.readAsDataURL(iconFile);
-    } else { finishSave(''); }
-  }
-    let recentTasks = [], activeGameUrl = '';
-
+    if (f) { const r = new FileReader(); r.onload = () => save(r.result); r.readAsDataURL(f); } else save('');
+ }
+   // --- ЗАПУСК ОКОН И НЕДАВНИЕ ---
+  let recentTasks = [], activeGameUrl = '';
   function launchApp(app) {
-    if (app.code) {
-      const blob = new Blob([app.code], { type: 'text/html' });
-      const blobUrl = URL.createObjectURL(blob);
-      openPageApp(blobUrl, app.title, app.icon);
-    } else if (app.url) {
-      openPageApp(app.url, app.title, app.icon);
-    }
+    if (app.sysWin) return openSystemApp(app.sysWin);
+    if (app.code) return openPageApp(URL.createObjectURL(new Blob([app.code], { type: 'text/html' })), app.title);
+    if (app.url) openPageApp(app.url, app.title);
   }
-
-  function openPageApp(url, title, icon) {
+  function openPageApp(url, title) {
     closeAllApps(false);
-    const win = document.getElementById('game-window');
     const frame = document.getElementById('game-frame');
     recentTasks = recentTasks.filter(t => t.title !== title);
-    recentTasks.unshift({ id: 'task_' + title, winId: 'game-window', url, title, icon });
+    recentTasks.unshift({ winId: 'game-window', url, title });
     if (activeGameUrl !== url) {
       activeGameUrl = url;
       frame.onload = () => attachDownloadInterceptor(frame);
-      const fixedUrl = (!url.startsWith('blob:') && !url.startsWith('http') && !url.startsWith('/') && !location.pathname.endsWith('/')) ? '/home/' + url : url;
-      frame.src = fixedUrl.startsWith('blob:') ? fixedUrl : (fixedUrl + (fixedUrl.includes('?') ? '&' : '?') + 'v=' + Date.now());
-
+      frame.src = url.startsWith('blob:') ? url : (url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now());
     }
-    win.classList.add('open');
+    document.getElementById('game-window').classList.add('open');
   }
-
   function openSystemApp(id) {
     closeAllApps(false);
-    if (id === 'gallery-window') { renderGallery(); recentTasks = recentTasks.filter(t => t.id !== 'gal'); recentTasks.unshift({ id: 'gal', winId: 'gallery-window', title: '🖼️ Галерея' }); }
-    if (id === 'market-window') { renderMarketList(); recentTasks = recentTasks.filter(t => t.id !== 'mkt'); recentTasks.unshift({ id: 'mkt', winId: 'market-window', title: 'Android Market' }); }
+    const names = { 'gallery-window': '🖼️ Галерея', 'market-window': 'Android Market', 'settings-window': '⚙️ Настройки', 'legacy-settings-window': '⚙️ Legacy Settings', 'files-window': '📁 Файлы', 'terminal-window': '💻 Терминал' };
+    if (id === 'gallery-window') renderGallery();
+    if (id === 'market-window') renderMarketList();
+    if (id === 'settings-window') { setGoMain(); applySettings(); }
+    if (id === 'files-window') { closeFileEditor(); renderFiles(); }
+    recentTasks = recentTasks.filter(t => t.winId !== id);
+    recentTasks.unshift({ winId: id, title: names[id] || 'Приложение' });
     document.getElementById(id).classList.add('open');
   }
-
-  function openBrowser() {
-    closeAllApps(false);
-    recentTasks = recentTasks.filter(t => t.id !== 'brw');
-    recentTasks.unshift({ id: 'brw', winId: 'browser-window', title: '🌐 Iframe Browser' });
-    document.getElementById('browser-window').classList.add('open');
-  }
-
+  function openBrowser() { closeAllApps(false); recentTasks = recentTasks.filter(t => t.winId !== 'browser-window'); recentTasks.unshift({ winId: 'browser-window', title: '🌐 Iframe Browser' }); document.getElementById('browser-window').classList.add('open'); }
   function browserHome() { document.getElementById('browser-frame').style.display = 'none'; document.getElementById('browser-frame').src = ''; document.getElementById('browser-home').style.display = 'block'; }
-  function loadBrowserUrl(u) { if (!u.startsWith('http') && !u.startsWith('..')) u = 'https://' + u; document.getElementById('browser-url').value = u; document.getElementById('browser-home').style.display = 'none'; const f = document.getElementById('browser-frame'); f.style.display = 'block'; f.src = u; }
+  function loadBrowserUrl(u) { if (!u.startsWith('http')) u = 'https://' + u; document.getElementById('browser-url').value = u; document.getElementById('browser-home').style.display = 'none'; const f = document.getElementById('browser-frame'); f.style.display = 'block'; f.src = u; }
   function navigateBrowser() { const v = document.getElementById('browser-url').value.trim(); if (v) loadBrowserUrl(v); }
   function reloadBrowser() { const f = document.getElementById('browser-frame'); if (f.src) f.src = f.src; }
 
   function toggleRecents() {
     const r = document.getElementById('recents-window');
     if (r.classList.contains('open')) return r.classList.remove('open');
-    const stack = document.getElementById('recents-stack');
-    stack.innerHTML = recentTasks.length ? recentTasks.map((t, i) => `<div class="recent-card" onclick="restoreTask(${i})"><div class="recent-card-head"><span>${t.title}</span><span onclick="event.stopPropagation();removeTask(${i})">✕</span></div><div class="recent-card-body">Нажмите, чтобы открыть</div></div>`).join('') : '<div style="color:#777;text-align:center;margin-top:40px;">Нет недавних</div>';
+    document.getElementById('recents-stack').innerHTML = recentTasks.length ? recentTasks.map((t, i) => `<div class="recent-card" onclick="restoreTask(${i})"><div class="recent-card-head"><span>${t.title}</span><span onclick="event.stopPropagation();recentTasks.splice(${i},1);toggleRecents();toggleRecents()">✕</span></div></div>`).join('') : '<div style="color:#777;text-align:center;margin-top:40px;">Нет недавних</div>';
     r.classList.add('open');
   }
-  function restoreTask(i) { const t = recentTasks[i]; document.getElementById('recents-window').classList.remove('open'); if (t.winId === 'game-window') openPageApp(t.url, t.title, t.icon); else openSystemApp(t.winId); }
-  function removeTask(i) { recentTasks.splice(i, 1); toggleRecents(); toggleRecents(); }
+  function restoreTask(i) { const t = recentTasks[i]; document.getElementById('recents-window').classList.remove('open'); if (t.winId === 'game-window') openPageApp(t.url, t.title); else openSystemApp(t.winId); }
   function clearAllRecents() { recentTasks = []; activeGameUrl = ''; document.getElementById('game-frame').src = ''; closeAllApps(true); }
-
   function minimizeApps() { document.getElementById('app-drawer').classList.remove('open'); closeModal(); document.querySelectorAll('.app-window').forEach(w => w.classList.remove('open')); }
   function handleBack() {
     if (document.getElementById('app-drawer').classList.contains('open')) return document.getElementById('app-drawer').classList.remove('open');
@@ -695,24 +681,55 @@
     closeAllApps(true);
   }
   function closeAllApps(clear) { document.querySelectorAll('.app-window').forEach(w => w.classList.remove('open')); if (clear) { activeGameUrl = ''; document.getElementById('game-frame').src = ''; } }
-
-  // Галерея IndexedDB
-  let db = null, currentMedia = null, currentUrl = null;
+   // --- ГАЛЕРЕЯ INDEXEDDB И ПОЛНЫЙ ПЕРЕХВАТ ЗАГРУЗОК ---
+  let db = null, curMedia = null, curUrl = null;
   const reqDB = indexedDB.open('ClassicLauncherGallery', 1);
   reqDB.onupgradeneeded = e => e.target.result.createObjectStore('media', { keyPath: 'id', autoIncrement: true });
   reqDB.onsuccess = e => { db = e.target.result; renderGallery(); };
-  function saveToGallery(blob, filename, type) { if (!db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').add({ blob, filename, type, date: Date.now() }); tx.oncomplete = () => { showToast('Сохранено в Галерею'); renderGallery(); }; }
-  function renderGallery() { if (!db) return; db.transaction('media', 'readonly').objectStore('media').getAll().onsuccess = e => { const items = e.target.result.reverse(); document.getElementById('gallery-count').textContent = `${items.length} файл(ов)`; document.getElementById('gallery-empty').style.display = items.length ? 'none' : 'block'; const g = document.getElementById('gallery-grid'); g.innerHTML = ''; items.forEach(it => { const u = URL.createObjectURL(it.blob); const d = document.createElement('div'); d.className = 'gallery-thumb'; d.innerHTML = it.type.startsWith('video/') ? `<video src="${u}" muted></video>` : `<img src="${u}">`; d.onclick = () => { currentMedia = it; currentUrl = u; document.getElementById('viewer-title').textContent = it.filename; document.getElementById('viewer-content').innerHTML = it.type.startsWith('video/') ? `<video src="${u}" controls autoplay></video>` : `<img src="${u}">`; document.getElementById('media-viewer').classList.add('active'); }; g.appendChild(d); }); }; }
+  function saveToGallery(blob, filename, type) { if (!db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').add({ blob, filename, type, date: Date.now() }); tx.oncomplete = () => { showToast('Сохранено в Галерею 🖼️'); renderGallery(); }; }
+  function clearGalleryDB() { if (!db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').clear(); tx.oncomplete = () => { renderGallery(); showToast('Галерея очищена'); }; }
+  function renderGallery() {
+    if (!db) return;
+    db.transaction('media', 'readonly').objectStore('media').getAll().onsuccess = e => {
+      const items = e.target.result.reverse();
+      document.getElementById('gallery-count').textContent = `${items.length} файл(ов)`;
+      document.getElementById('gallery-empty').style.display = items.length ? 'none' : 'block';
+      const g = document.getElementById('gallery-grid'); g.innerHTML = '';
+      items.forEach(it => {
+        const u = URL.createObjectURL(it.blob), d = document.createElement('div'); d.className = 'gallery-thumb';
+        d.innerHTML = it.type.startsWith('video/') ? `<video src="${u}" muted></video>` : `<img src="${u}">`;
+        d.onclick = () => { curMedia = it; curUrl = u; document.getElementById('viewer-title').textContent = it.filename; document.getElementById('viewer-content').innerHTML = it.type.startsWith('video/') ? `<video src="${u}" controls autoplay></video>` : `<img src="${u}">`; document.getElementById('media-viewer').classList.add('active'); };
+        g.appendChild(d);
+      });
+    };
+  }
   function closeViewer() { document.getElementById('media-viewer').classList.remove('active'); }
-  function downloadCurrentMedia() { if (!currentMedia) return; const a = document.createElement('a'); a.href = currentUrl; a.download = currentMedia.filename; a.click(); }
-  function deleteCurrentMedia() { if (!currentMedia || !db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').delete(currentMedia.id); tx.oncomplete = () => { closeViewer(); renderGallery(); }; }
-  function attachDownloadInterceptor(iframe) { try { const doc = iframe.contentDocument || iframe.contentWindow.document; doc.addEventListener('click', async e => { const l = e.target.closest('a[download]'); if (l && l.href) { e.preventDefault(); const b = await (await fetch(l.href)).blob(); saveToGallery(b, l.getAttribute('download') || 'file.png', b.type); } }, true); } catch (e) {} }
+  function downloadCurrentMedia() { if (!curMedia) return; const a = document.createElement('a'); a.href = curUrl; a.download = curMedia.filename; a.click(); }
+  function deleteCurrentMedia() { if (!curMedia || !db) return; const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').delete(curMedia.id); tx.oncomplete = () => { closeViewer(); renderGallery(); }; }
+  function attachDownloadInterceptor(iframe) {
+    try {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.addEventListener('click', async e => {
+        const l = e.target.closest('a[download]');
+        if (l && l.href) { e.preventDefault(); const b = await (await fetch(l.href)).blob(); saveToGallery(b, l.getAttribute('download') || 'file.png', b.type); }
+      }, true);
+      const origCreate = doc.createElement.bind(doc);
+      doc.createElement = function(tag, opts) {
+        const el = origCreate(tag, opts);
+        if (tag.toLowerCase() === 'a') {
+          const origClick = el.click.bind(el);
+          el.click = async function() {
+            if (el.hasAttribute('download') && el.href) { const b = await (await fetch(el.href)).blob(); saveToGallery(b, el.getAttribute('download') || 'capture.png', b.type); return; }
+            origClick();
+          };
+        }
+        return el;
+      };
+    } catch (e) {}
+  }
 
-  localStorage.removeItem('classic_launcher_installed');
-  installedIds = BASE_APPS.filter(a => a.defaultInstalled).map(a => a.id);
-  localStorage.setItem('classic_launcher_installed', JSON.stringify(installedIds));
+  applySettings();
   renderAllApps();
-  
 </script>
 </body>
 </html>
