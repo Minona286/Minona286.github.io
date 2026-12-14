@@ -94,6 +94,10 @@
       </div>
       <div class="row" style="justify-content: space-between;"><button class="gray" id="preview-btn">👁 Тест пути</button><button class="red" id="del-scene-btn">🗑 Удалить</button></div>
     </div>
+   <div style="display:flex;gap:6px;margin:6px 0;">
+  <button id="camToggleBtn" onclick="toggleCameraMode()" style="flex:1;padding:8px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;font-size:12px;">🎥 Вращение камеры: ВКЛ</button>
+  <button onclick="resetCameraView()" style="padding:8px 12px;border-radius:8px;border:none;background:#334155;color:#fff;font-weight:600;font-size:12px;">🎯 Сброс</button>
+   </div>
     <div class="panel" id="tab-ai">
       <div class="hint">Опиши идею ролика в духе «In This Town»:</div>
       <textarea id="ai-prompt" rows="3" placeholder="Например: В этом городе кот украл сосиску..."></textarea>
