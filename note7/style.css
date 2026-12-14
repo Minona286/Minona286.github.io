@@ -1,0 +1,654 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+body {
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Корпус смартфона */
+#phone {
+  width: 360px;
+  height: 680px;
+  background: #000;
+  border-radius: 36px;
+  border: 4px solid #2b3544;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 10px #4a5d75;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#speaker {
+  width: 60px;
+  height: 5px;
+  background: #222;
+  border-radius: 3px;
+  margin: 12px auto 6px;
+}
+
+#brand {
+  text-align: center;
+  color: #7a8ba0;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+/* Экран */
+#screen {
+  flex: 1;
+  margin: 0 10px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #00c6ff 0%, #0072ff 45%, #4a00e0 80%, #8e2de2 100%);
+  transition: filter 0.3s;
+}
+
+/* Навигационная панель */
+#navbar {
+  height: 42px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  color: #8899aa;
+  font-size: 18px;
+}
+
+#home-btn {
+  width: 64px;
+  height: 22px;
+  border: 2px solid #4a5d75;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+#home-btn:active {
+  background: #2b3544;
+}
+
+.nav-icon {
+  cursor: pointer;
+  padding: 5px 15px;
+}
+
+/* Статус-бар */
+#statusbar {
+  height: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  z-index: 20;
+  position: relative;
+}
+
+#hud-timer {
+  background: #d50000;
+  color: #fff;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: none;
+  animation: pulse 0.8s infinite;
+}
+
+#hud-bombs {
+  background: #ff6d00;
+  color: #fff;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Слои экранов */
+.layer {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  flex-direction: column;
+}
+
+.layer.active {
+  display: flex;
+}
+
+/* 1. Первоначальная настройка */
+#setup-screen {
+  background: #f5f7fa;
+  color: #222;
+  padding: 25px 20px;
+  z-index: 30;
+  top: 0;
+  justify-content: space-between;
+}
+
+.setup-title {
+  color: #0072ff;
+  font-size: 22px;
+  font-weight: 300;
+  margin-bottom: 10px;
+}
+
+.setup-sub {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.setup-input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: #0072ff;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 2. Экран блокировки с WhatsApp от Minona286 */
+#lock-screen {
+  padding: 30px 16px;
+  justify-content: space-between;
+  z-index: 25;
+}
+
+.lock-clock {
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.lock-clock h1 {
+  font-size: 56px;
+  font-weight: 200;
+}
+
+.lock-clock p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.wa-notif {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.wa-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #25D366;
+  flex-shrink: 0;
+  border: 2px solid #25D366;
+}
+
+.wa-content {
+  flex: 1;
+}
+
+.wa-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #075E54;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+
+.wa-sender {
+  font-size: 14px;
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 2px;
+}
+
+.wa-text {
+  font-size: 12.5px;
+  color: #333;
+  line-height: 1.35;
+}
+
+.unlock-hint {
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 20px;
+  cursor: pointer;
+}
+/* 3. Рабочий стол */
+#home-screen {
+  padding: 16px;
+  justify-content: space-between;
+}
+
+.note-widget {
+  background: #fff9c4;
+  border-left: 6px solid #fbc02d;
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  color: #333;
+}
+
+.note-widget-header {
+  font-size: 11px;
+  color: #8d6e63;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.note-widget-body {
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  text-align: center;
+}
+
+.app-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  color: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  margin-bottom: 5px;
+  position: relative;
+}
+
+.app-name {
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.dock {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-around;
+}
+
+/* Окна приложений */
+#app-window {
+  background: #fff;
+  z-index: 15;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.app-win-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  font-weight: bold;
+  font-size: 16px;
+  color: #222;
+}
+
+.close-app {
+  background: #eee;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.bomb-task {
+  background: #fff3e0;
+  border: 1px solid #ffb74d;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bomb-task.defused {
+  background: #e8f5e9;
+  border-color: #81c784;
+  opacity: 0.7;
+}
+
+.task-btn {
+  background: #e53935;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.bomb-task.defused .task-btn {
+  background: #43a047;
+  pointer-events: none;
+}
+
+/* Системное предупреждение */
+#alert-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 40;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-box h3 {
+  color: #d50000;
+  margin-bottom: 10px;
+}
+
+.modal-box p {
+  font-size: 13.5px;
+  color: #333;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+/* 4. Кат-сцена взрыва */
+#cutscene-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: none;
+}
+
+#big-red-timer {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  color: #ff1744;
+  font-size: 48px;
+  font-weight: 900;
+  font-family: 'Comic Sans MS', sans-serif;
+  text-shadow: 2px 2px 0 #000;
+  display: none;
+}
+
+#shutdown-bubble {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  color: #000;
+  padding: 28px 20px;
+  border-radius: 50%;
+  width: 250px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 15px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+  display: none;
+}
+
+#crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 52;
+}
+
+#fire-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #ffcc80, #ff6d00);
+  display: none;
+  z-index: 53;
+}
+
+#white-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  display: none;
+  z-index: 54;
+}
+
+/* Надгробие */
+#grave-scene {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  display: none;
+  z-index: 55;
+  overflow: hidden;
+}
+
+.hill {
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 320px;
+  height: 240px;
+  background: #a1662f;
+  transform: rotate(-28deg);
+}
+
+.tombstone {
+  position: absolute;
+  bottom: 80px;
+  right: 15px;
+  width: 175px;
+  height: 230px;
+  background: #9e9e9e;
+  border-radius: 85px 85px 0 0;
+  transform: rotate(-18deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 12px;
+  text-align: center;
+  color: #111;
+  font-weight: bold;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* 5. Постоянный экран смерти */
+#death-lock-screen {
+  position: absolute;
+  inset: 0;
+  background: #0d0d0d;
+  z-index: 60;
+  display: none;
+  overflow: hidden;
+}
+
+.death-banner {
+  position: relative;
+  z-index: 65;
+  background: rgba(183, 28, 28, 0.9);
+  color: #fff;
+  text-align: center;
+  padding: 12px;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.floating-card {
+  position: absolute;
+  width: 170px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+  font-size: 11px;
+  color: #111;
+  animation: floatCard linear infinite;
+}
+
+.floating-card img {
+  width: 100%;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 5px;
+  background: #333;
+}
+
+@keyframes floatCard {
+  0% { transform: translateY(700px) rotate(-8deg); }
+  100% { transform: translateY(-220px) rotate(12deg); }
+}
+
+/* Скрытый замочек */
+#secret-lock-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 70;
+  background: none;
+  border: none;
+  color: #fff;
+  opacity: 0.14;
+  font-size: 18px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+#secret-lock-btn:hover {
+  opacity: 0.5;
+}
+
+#unlock-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 80;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+#unlock-modal input {
+  padding: 10px;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 4px;
+  width: 160px;
+  border-radius: 8px;
+  border: 1px solid #555;
+  background: #222;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+/* Экран победы */
+#win-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(27, 94, 32, 0.95);
+  color: #fff;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.shake {
+  animation: shakeAnim 0.15s infinite;
+}
+
+@keyframes shakeAnim {
+  0% { transform: translate(2px, 1px); }
+  50% { transform: translate(-2px, -2px); }
+  100% { transform: translate(1px, 2px); }
+}
