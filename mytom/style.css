@@ -1,0 +1,87 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+html, body { width: 100%; height: 100%; background: #111; overflow: hidden; font-family: Arial, sans-serif; }
+#game { position: relative; width: 100%; height: 100%; max-width: 480px; margin: 0 auto; background: #000; }
+canvas { display: block; width: 100%; height: 100%; }
+.hidden { display: none !important; }
+
+.top-bar {
+  position: absolute; top: 0; left: 0; width: 100%; height: 64px;
+  background: linear-gradient(180deg, #8e44ad, #5e2a7e);
+  border-bottom: 3px solid #3c1852;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; z-index: 10;
+}
+.top-title { color: #ffe600; font-size: 12px; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+.skin-row { display: flex; gap: 6px; }
+.skin-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff;
+  background: #cfa8db; font-size: 10px; font-weight: bold; cursor: pointer;
+}
+.skin-btn.active { background: #fff; border-color: #ffe600; }
+.ce-btn {
+  width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 2px solid #4cd137;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: bold;
+}
+.ce-btn span { font-size: 8px; color: #44bd32; }
+
+.lvl-ring {
+  position: absolute; top: 76px; left: 12px; width: 58px; height: 58px; border-radius: 50%;
+  background: conic-gradient(#7bed9f 0% 35%, #57606f 35% 100%); padding: 5px; z-index: 10;
+}
+.lvl-num {
+  width: 100%; height: 100%; border-radius: 50%; background: #e8ecf1; border: 2px solid #222;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 900; color: #6c5ce7;
+}
+
+.action-bubble {
+  position: absolute; bottom: 108px; left: 84px; width: 50px; height: 50px; border-radius: 50%;
+  background: #b8e994; border: 3px solid #222; z-index: 10;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer;
+}
+
+.kitchen-ui {
+  position: absolute; bottom: 115px; left: 0; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 10;
+}
+.arrow-btn {
+  width: 36px; height: 44px; background: #a3cb38; border: 2px solid #222;
+  border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer;
+}
+.plates { display: flex; gap: 14px; }
+.plate {
+  width: 68px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid #999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 22px; cursor: pointer; position: relative;
+}
+.plate span {
+  position: absolute; bottom: -14px; background: #fff; border: 1px solid #222;
+  border-radius: 8px; padding: 0 6px; font-size: 11px; font-weight: bold;
+}
+
+.hud {
+  position: absolute; bottom: 12px; left: 0; width: 100%;
+  display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6px; z-index: 10;
+}
+.hud-item { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+.coins {
+  background: #fff; border: 2px solid #222; border-radius: 10px;
+  padding: 1px 6px; font-size: 10px; font-weight: bold;
+}
+.pct {
+  background: #fff; border: 2px solid #222; border-radius: 8px;
+  padding: 1px 5px; font-size: 10px; font-weight: bold;
+}
+.hud-btn {
+  width: 60px; height: 60px; border-radius: 50%; border: 3px solid #222;
+  background: linear-gradient(0deg, #7bed9f 22%, #ff4757 22%);
+  font-size: 26px; cursor: pointer; position: relative;
+}
+.hud-btn.shop { background: #fff; }
+.hud-btn.active { border-color: #fff; box-shadow: 0 0 12px #fff; }
+.badge {
+  position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%;
+  background: #ff3f34; color: #fff; border: 2px solid #fff; font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
