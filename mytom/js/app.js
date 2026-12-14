@@ -2,182 +2,173 @@ const container = document.getElementById('game');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bc456);
 
-const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
-camera.position.set(0, 1.35, 5.2);
-camera.lookAt(0, 1.05, 0);
+const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+camera.position.set(0, 1.32, 5.1);
+camera.lookAt(0, 1.08, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 container.insertBefore(renderer.domElement, container.firstChild);
 
-const ambient = new THREE.AmbientLight(0xffffff, 0.8);
-const dirLight = new THREE.DirectionalLight(0xfff6d6, 0.85);
-dirLight.position.set(-3, 5, 4);
+const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+const dirLight = new THREE.DirectionalLight(0xfff6d6, 0.8);
+dirLight.position.set(-2.5, 5, 4);
 scene.add(ambient, dirLight);
 
 const { rooms, door, lampLight } = window.createRooms(scene);
 
-// Материалы: тёмный матовый силуэт + белые сложные детали
-const blackMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.88 });
-const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x222222 });
+// Материалы прототипа: тёмный силуэт и белые сложные детали
+const blackMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.85 });
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x1a1a1a });
 
-// --- ТОЧНЫЙ СКЕЛЕТ КОТЁНКА ТОМА ПО СЕТКЕ SKETCHFAB ---
 const tom = new THREE.Group();
 scene.add(tom);
 
-// 1. Короткое пухлое туловище (груша)
-const belly = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), blackMat);
-belly.scale.set(1.05, 1.05, 0.92);
-belly.position.set(0, 0.56, 0);
+// 1. ПЛАВНОЕ ТУЛОВИЩЕ + ШЕЯ (единый контур без разрыва)
+const bodyPts = [
+  new THREE.Vector2(0.01, 0.34),
+  new THREE.Vector2(0.28, 0.36),
+  new THREE.Vector2(0.35, 0.52), // пузико
+  new THREE.Vector2(0.30, 0.72),
+  new THREE.Vector2(0.23, 0.88), // грудь
+  new THREE.Vector2(0.17, 1.05), // плавная шея уходит в голову
+  new THREE.Vector2(0.01, 1.08)
+];
+const torso = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 24), blackMat);
+torso.scale.set(1.0, 1.0, 0.88);
+tom.add(torso);
 
-const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.34, 20), blackMat);
-chest.position.set(0, 0.82, 0);
-tom.add(belly, chest);
+// 2. КОРОТКИЕ НОЖКИ И ЛАПКИ (как на сетке Sketchfab)
+[-0.15, 0.15].forEach(x => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.11, 0.28, 16), blackMat);
+  leg.position.set(x, 0.24, 0);
 
-// 2. Короткие ножки и ступни с 3 пальчиками (как на сетке)
-[-0.17, 0.17].forEach((x, idx) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.24, 14), blackMat);
-  leg.position.set(x, 0.22, 0);
-  const foot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), blackMat);
-  foot.scale.set(1.05, 0.55, 1.35);
-  foot.position.set(x, 0.08, 0.08);
+  const foot = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16), blackMat);
+  foot.scale.set(0.95, 0.55, 1.35);
+  foot.position.set(x, 0.08, 0.06);
   tom.add(leg, foot);
 
-  // 3 пальчика на ноге
   for (let t = -1; t <= 1; t++) {
-    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), blackMat);
-    toe.position.set(x + t * 0.045, 0.06, 0.22);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), blackMat);
+    toe.position.set(x + t * 0.042, 0.065, 0.19);
     tom.add(toe);
   }
 });
 
-// 3. Ручки в стороны (A-pose как на референсе) с пальчиками
+// 3. РУЧКИ В СТОРОНЫ (с округлыми плечами без обрубков)
 [-1, 1].forEach(side => {
   const armGroup = new THREE.Group();
-  armGroup.position.set(side * 0.28, 0.86, 0);
-  armGroup.rotation.z = side * -0.45; // слегка опущены из T-pose
+  armGroup.position.set(side * 0.22, 0.85, 0);
+  armGroup.rotation.z = side * -0.42;
 
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.36, 14), blackMat);
-  arm.position.set(side * 0.18, 0, 0);
+  const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), blackMat);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.30, 14), blackMat);
+  arm.position.set(side * 0.15, 0, 0);
   arm.rotation.z = Math.PI / 2;
 
-  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 14), blackMat);
-  palm.scale.set(1.15, 0.7, 1.0);
-  palm.position.set(side * 0.38, 0, 0);
-  armGroup.add(arm, palm);
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), blackMat);
+  palm.scale.set(1.1, 0.75, 1.0);
+  palm.position.set(side * 0.31, 0, 0);
+  armGroup.add(shoulder, arm, palm);
 
-  // Пальчики на лапке
   for (let f = -1; f <= 1; f++) {
-    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.1, 8), blackMat);
-    finger.position.set(side * 0.48, 0, f * 0.035);
-    finger.rotation.z = Math.PI / 2;
+    const finger = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), blackMat);
+    finger.scale.set(1.8, 0.8, 0.8);
+    finger.position.set(side * 0.39, 0, f * 0.032);
     armGroup.add(finger);
   }
   tom.add(armGroup);
 });
 
-// 4. Хвост сзади
-const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, 0.48, 12), blackMat);
-tail.position.set(0.24, 0.38, -0.25);
-tail.rotation.set(-0.5, 0, -0.7);
+// 4. ХВОСТ
+const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.45, 12), blackMat);
+tail.position.set(0.22, 0.42, -0.22);
+tail.rotation.set(-0.45, 0, -0.65);
 tom.add(tail);
 
-// --- 5. ОГРОМНАЯ ГОЛОВА КОТЁНКА ТОМА ---
+// --- 5. ПЛАВНАЯ ГОЛОВА КОТЁНКА ТОМА ---
 const head = new THREE.Group();
-head.position.set(0, 1.42, 0.02);
+head.position.set(0, 1.38, 0.02);
 tom.add(head);
 
-// Черепная коробка
-const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 26), blackMat);
-cranium.scale.set(1.06, 0.96, 0.96);
-cranium.position.set(0, 0.08, -0.02);
+// Единая основа головы (вытянутая по ширине внизу, сужается ко лбу)
+const headPts = [
+  new THREE.Vector2(0.01, -0.34), // подбородок
+  new THREE.Vector2(0.28, -0.30),
+  new THREE.Vector2(0.46, -0.16), // широкие щёки
+  new THREE.Vector2(0.47, -0.02),
+  new THREE.Vector2(0.42, 0.16),  // виски
+  new THREE.Vector2(0.32, 0.32),  // лоб
+  new THREE.Vector2(0.01, 0.40)   // макушка
+];
+const headBase = new THREE.Mesh(new THREE.LatheGeometry(headPts, 28), blackMat);
+headBase.scale.set(1.06, 1.0, 0.94);
+head.add(headBase);
 
-// Широкие пухлые щёки (главная черта сетки baby Tom)
-const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 22, 22), blackMat);
-cheekL.scale.set(1.25, 0.82, 1.05);
-cheekL.position.set(-0.26, -0.14, 0.14);
+// Выступающая мордочка вперёд (объединяет щёки спереди)
+const snout = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), blackMat);
+snout.scale.set(1.25, 0.72, 0.85);
+snout.position.set(0, -0.14, 0.28);
+head.add(snout);
 
-const cheekR = cheekL.clone();
-cheekR.position.x = 0.26;
-
-// Подбородок
-const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), blackMat);
-jaw.scale.set(1.2, 0.65, 0.95);
-jaw.position.set(0, -0.24, 0.18);
-
-// Надбровные дуги (как на wireframe)
-const browL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), blackMat);
-browL.scale.set(1.3, 0.6, 0.8);
-browL.position.set(-0.18, 0.22, 0.36);
-browL.rotation.z = 0.15;
-
-const browR = browL.clone();
-browR.position.x = 0.18;
-browR.rotation.z = -0.15;
-
-head.add(cranium, cheekL, cheekR, jaw, browL, browR);
-
-// Большие заострённые уши с ушными раковинами
-[-0.4, 0.4].forEach((x, i) => {
-  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.44, 16), blackMat);
+// Уши (плавно сидят на голове)
+[-0.34, 0.34].forEach((x, i) => {
+  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.42, 18), blackMat);
   ear.scale.set(1.05, 1.0, 0.55);
-  ear.position.set(x, 0.44, -0.02);
-  ear.rotation.z = i === 0 ? 0.52 : -0.52;
+  ear.position.set(x, 0.38, -0.02);
+  ear.rotation.z = i === 0 ? 0.46 : -0.46;
   head.add(ear);
 });
 
-// --- БЕЛЫЕ ЗАГЛУШКИ СЛОЖНЫХ ЧАСТЕЙ (ГЛАЗА, НОС, РОТ, АКСЕССУАРЫ) ---
-// 1. Большие выразительные глаза (овальные, слегка раскосые)
-const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), whiteMat);
-leftEye.scale.set(1.15, 0.92, 0.45);
-leftEye.position.set(-0.18, 0.06, 0.43);
-leftEye.rotation.y = -0.18;
+// --- БЕЛЫЕ ЗАГЛУШКИ СЛОЖНЫХ ДЕТАЛЕЙ (СТРОГО СИММЕТРИЧНЫЕ) ---
+// 1. Два абсолютно одинаковых глаза
+const eyeGeo = new THREE.SphereGeometry(0.115, 20, 20);
+const leftEye = new THREE.Mesh(eyeGeo, whiteMat);
+leftEye.scale.set(1.05, 1.12, 0.4);
+leftEye.position.set(-0.16, 0.05, 0.41);
+leftEye.rotation.y = -0.15;
 
-const rightEye = leftEye.clone();
-rightEye.position.x = 0.18;
-rightEye.rotation.y = 0.18;
+const rightEye = new THREE.Mesh(eyeGeo, whiteMat);
+rightEye.scale.set(1.05, 1.12, 0.4);
+rightEye.position.set(0.16, 0.05, 0.41);
+rightEye.rotation.y = 0.15;
 head.add(leftEye, rightEye);
 
-// 2. Треугольный носик и линия рта (белые заглушки мимики)
-const nose = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.09, 3), whiteMat);
+// 2. Треугольный носик и аккуратный ротик
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.065, 3), whiteMat);
 nose.rotation.x = Math.PI;
-nose.position.set(0, -0.06, 0.51);
+nose.position.set(0, -0.08, 0.49);
 
-const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.015, 8, 20, Math.PI), whiteMat);
+const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 8, 20, Math.PI), whiteMat);
 mouth.rotation.z = Math.PI;
-mouth.position.set(0, -0.14, 0.48);
+mouth.position.set(0, -0.15, 0.46);
 head.add(nose, mouth);
 
-// 3. Белый монокль
-const monocle = new THREE.Group();
-const ring = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.02, 10, 24), whiteMat);
-ring.position.set(-0.18, 0.06, 0.47);
-monocle.add(ring);
+// 3. Аксессуары (скрыты по умолчанию, включаются кнопками сверху)
+const monocle = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.016, 10, 24), whiteMat);
+monocle.position.set(-0.16, 0.05, 0.44);
+monocle.visible = false;
 head.add(monocle);
 
-// 4. Белый осьминог-шапка на голове
-const hat = new THREE.Group();
-const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), whiteMat);
-dome.position.set(0, 0.62, 0.02);
-hat.add(dome);
-for (let i = 0; i < 4; i++) {
-  const tent = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.24, 10), whiteMat);
-  const a = (i - 1.5) * 0.42;
-  tent.position.set(Math.sin(a) * 0.2, 0.44, 0.2);
-  tent.rotation.set(2.3, 0, a * 0.7);
-  hat.add(tent);
-}
+const hat = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 18), whiteMat);
+hat.position.set(0, 0.48, 0);
+hat.visible = false;
 head.add(hat);
 
 // --- КНОПКИ ВЕРХНЕГО БАННЕРА ---
-document.getElementById('btn-hat').onclick = (e) => {
+const btnHat = document.getElementById('btn-hat');
+const btnMono = document.getElementById('btn-mono');
+btnHat.classList.remove('active');
+btnMono.classList.remove('active');
+
+btnHat.onclick = () => {
   hat.visible = !hat.visible;
-  e.target.classList.toggle('active', hat.visible);
+  btnHat.classList.toggle('active', hat.visible);
 };
-document.getElementById('btn-mono').onclick = (e) => {
+btnMono.onclick = () => {
   monocle.visible = !monocle.visible;
-  e.target.classList.toggle('active', monocle.visible);
+  btnMono.classList.toggle('active', monocle.visible);
 };
 let wire = false;
 document.getElementById('btn-wire').onclick = (e) => {
@@ -232,14 +223,14 @@ bubble.onclick = () => {
     door.visible = !door.visible;
   } else if (currentRoom === 'bedroom') {
     lightOn = !lightOn;
-    ambient.intensity = lightOn ? 0.8 : 0.15;
-    dirLight.intensity = lightOn ? 0.85 : 0.05;
+    ambient.intensity = lightOn ? 0.85 : 0.15;
+    dirLight.intensity = lightOn ? 0.8 : 0.05;
     lampLight.intensity = lightOn ? 1.5 : 0;
   }
 };
 
 let bounce = 0;
-renderer.domElement.addEventListener('pointerdown', () => { bounce = 0.12; });
+renderer.domElement.addEventListener('pointerdown', () => { bounce = 0.1; });
 
 window.addEventListener('resize', () => {
   camera.aspect = container.clientWidth / container.clientHeight;
@@ -252,15 +243,14 @@ function loop() {
   requestAnimationFrame(loop);
   const t = clock.getElapsedTime();
 
-  belly.scale.y = 1.05 + Math.sin(t * 2.5) * 0.025;
-  tail.rotation.z = -0.7 + Math.sin(t * 3.0) * 0.15;
+  torso.scale.y = 1.0 + Math.sin(t * 2.5) * 0.02;
+  tail.rotation.z = -0.65 + Math.sin(t * 3.0) * 0.15;
 
   if (bounce !== 0) {
     head.position.y += bounce;
     bounce -= 0.015;
-    if (head.position.y <= 1.42) { head.position.y = 1.42; bounce = 0; }
+    if (head.position.y <= 1.38) { head.position.y = 1.38; bounce = 0; }
   }
   renderer.render(scene, camera);
 }
 loop();
-               
