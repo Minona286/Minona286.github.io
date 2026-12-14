@@ -255,44 +255,132 @@
       return [...new Set([map[gw] || map.allorigins, map.allorigins, map.codetabs])];
     }
 
-    async function fetchSmart(targetUrl) {
-      const vpn = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
-      const gw = (vpn && vpn.gateway) ? vpn.gateway : 'allorigins';
-      for (const u of buildProxyUrls(targetUrl, gw)) {
-        try {
-          const res = await fetch(u);
-          if (res.ok) {
-            const txt = await res.text();
-            if (txt && txt.length > 60) return txt;
-          }
-        } catch (e) {}
-      }
-      throw new Error('Proxy failed');
+    // 1. Новый сверхстабильный загрузчик (Википедия API + Jina Reader Proxy)
+    async function fetchSmartText(targetUrl) {
+      const jinaUrl = ['https:', '', 'r.jina.ai', targetUrl].join(SLASH);
+      const res = await fetch(jinaUrl);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.text();
     }
 
-    async function load4pdaFeed() {
-      const wrap = document.getElementById('feedWrap');
-      const rss = ['https:', '', '4pda.to', 'feed', ''].join(SLASH);
+    // 2. Живой поиск без iframe (рисует красивую выдачу Google прямо в окне)
+    async function runLiveSearch(query) {
+      const frame = document.getElementById('webView');
+      const api = ['https:', '', 'ru.wikipedia.org', 'w', 'api.php' + QMARK + 'action=query&list=search&srsearch=' + encodeURIComponent(query) + '&format=json&origin=*'].join(SLASH);
       try {
-        const xml = await fetchSmart(rss);
-        const doc = new DOMParser().parseFromString(xml, 'text/xml');
-        const items = Array.from(doc.querySelectorAll('item')).slice(0, 6);
-        if (!items.length) throw new Error();
-        wrap.innerHTML = '';
-        items.forEach(it => {
-          const title = it.querySelector('title')?.textContent || 'Новость 4PDA';
-          const link = it.querySelector('link')?.textContent || '';
-          const desc = it.querySelector('description')?.textContent || '';
-          const m = desc.match(/src=["']([^"']+\.(?:jpg|jpeg|png|webp))/i);
-          const card = document.createElement('div');
-          card.className = 'feed-card';
-          card.innerHTML = `<div class="feed-top"><div class="feed-title">${title}</div>${m ? `<img class="feed-thumb" src="${m[1]}" onerror="this.remove()">` : ''}</div><div class="feed-meta"><span>🔵 4PDA • Свежее</span><span>⋮</span></div>`;
-          card.onclick = () => openUrl(link);
-          wrap.appendChild(card);
-        });
+        const res = await fetch(api);
+        const data = await res.json();
+        const results = data?.query?.search || [];
+        const isDark = document.body.classList.contains('dark') || document.body.classList.contains('incognito');
+        const bg = isDark ? '#131314' : '#ffffff';
+        const fg = isDark ? '#e3e3e3' : '#202124';
+        const linkCol = isDark ? '#8ab4f8' : '#1a0dab';
+
+        let cardsHtml = results.length ? results.map(r => {
+          const pageUrl = ['https:', '', 'ru.wikipedia.org', 'wiki', encodeURIComponent(r.title.replace(/ /g, '_'))].join(SLASH);
+          return `<div style="margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(128,128,128,0.2);">
+            <div style="font-size:12px;color:#006621;margin-bottom:3px;">${pageUrl}</div>
+            <a href="${pageUrl}" style="font-size:18px;color:${linkCol};text-decoration:none;font-weight:500;">${r.title}</a>
+            <div style="font-size:13px;margin-top:5px;line-height:1.45;opacity:0.85;">${r.snippet}...</div>
+          </div>`;
+        }).join('') : `<p>По запросу <b>${query}</b> ничего не найдено.</p>`;
+
+        const hook = `<script>document.addEventListener('click',function(e){const a=e.target.closest('a');if(a&&a.href){e.preventDefault();window.parent.postMessage({type:'CHROME_NAV',url:a.href},'*');}},true);<\/script>`;
+        frame.removeAttribute('src');
+        frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;background:${bg};color:${fg};padding:16px;margin:0;">
+          <div style="font-size:12px;opacity:0.6;margin-bottom:16px;">Результаты поиска по запросу: «${query}»</div>
+          ${cardsHtml}${hook}</body></html>`;
       } catch (e) {
-        wrap.innerHTML = `<div class="feed-card" onclick="openUrl('${['https:', '', '4pda.to'].join(SLASH)}')"><div class="feed-title">4PDA — Главные новости технологий, смартфонов и игр</div><div class="feed-meta"><span>🔵 4PDA • Нажмите, чтобы открыть</span></div></div>`;
+        frame.srcdoc = `<body style="font-family:sans-serif;padding:20px;">Ошибка поиска. Проверьте подключение к сети.</body>`;
       }
+    }
+
+    // 3. Обновлённая функция открытия сайтов и поиска
+    async function openUrl(inputRaw, fromHistory = false) {
+      let query = (inputRaw || '').trim();
+      const tab = tabs.find(t => t.id === activeTabId);
+      const omni = document.getElementById('omniboxWrap');
+
+      if (!query) {
+        tab.url = ''; tab.title = 'Новая вкладка';
+        if (!fromHistory) { tab.stack = ['']; tab.idx = 0; }
+        omni.classList.add('hide-ntp');
+        document.getElementById('omniboxInput').value = '';
+        document.getElementById('ntpScreen').style.display = 'flex';
+        document.getElementById('errorScreen').style.display = 'none';
+        document.getElementById('webView').style.display = 'none';
+        updateNavButtons();
+        return;
+      }
+
+      omni.classList.remove('hide-ntp');
+      if (BLOCKED.some(p => query.toLowerCase().includes(p))) {
+        tab.url = query; tab.title = 'Заблокировано';
+        document.getElementById('omniboxInput').value = query;
+        document.getElementById('ntpScreen').style.display = 'none';
+        document.getElementById('webView').style.display = 'none';
+        document.getElementById('errorScreen').style.display = 'flex';
+        document.getElementById('errText').textContent = `Внутренний узел "${query}" заблокирован системой.`;
+        document.getElementById('errCode').textContent = 'ERR_BLOCKED_BY_ADMINISTRATOR';
+        return;
+      }
+
+      const isUrl = /^https?:\/\//i.test(query) || (query.includes('.') && !query.includes(' '));
+      const finalUrl = isUrl ? (/^https?:\/\//i.test(query) ? query : ['https:', '', query].join(SLASH)) : query;
+
+      if (!fromHistory) {
+        tab.stack = tab.stack.slice(0, tab.idx + 1);
+        tab.stack.push(finalUrl);
+        tab.idx = tab.stack.length - 1;
+      }
+      tab.url = finalUrl;
+      tab.title = isUrl ? finalUrl.replace(/^https?:\/\//, '').split(SLASH)[0] : query;
+      document.getElementById('omniboxInput').value = finalUrl;
+      document.getElementById('ntpScreen').style.display = 'none';
+      document.getElementById('errorScreen').style.display = 'none';
+      updateNavButtons();
+
+      const frame = document.getElementById('webView');
+      frame.style.display = 'block';
+      document.getElementById('progressFill').style.width = '50%';
+
+      if (!isUrl) {
+        await runLiveSearch(query);
+      } else {
+        const vpn = JSON.parse(localStorage.getItem('happ_vpn_config') || 'null');
+        if (vpn && vpn.active) {
+          try {
+            const mdText = await fetchSmartText(finalUrl);
+            const isDark = document.body.classList.contains('dark');
+            const bg = isDark ? '#131314' : '#ffffff';
+            const fg = isDark ? '#e3e3e3' : '#202124';
+            const linkCol = isDark ? '#8ab4f8' : '#1a73e8';
+            // Превращаем Markdown-ответ прокси в аккуратную HTML-страницу с кликабельными ссылками
+            let formatted = mdText
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              .replace(/!\[([^\]]*)\]\((https?:\/\/[^\)]+)\)/g, '<img src="$2" style="max-width:100%;border-radius:10px;margin:10px 0;">')
+              .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, `<a href="$2" style="color:${linkCol};">$1</a>`)
+              .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+              .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+              .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+              .replace(/\n/g, '<br>');
+
+            const hook = `<script>document.addEventListener('click',function(e){const a=e.target.closest('a');if(a&&a.href&&a.href.startsWith('http')){e.preventDefault();window.parent.postMessage({type:'CHROME_NAV',url:a.href},'*');}},true);<\/script>`;
+            frame.removeAttribute('src');
+            frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;background:${bg};color:${fg};padding:16px;line-height:1.55;word-wrap:break-word;">
+              <div style="font-size:11px;padding:6px 10px;background:rgba(59,130,246,0.15);border-radius:8px;margin-bottom:14px;color:${linkCol};">⚡ Загружено через туннель Happ VPN (${finalUrl})</div>
+              ${formatted}${hook}</body></html>`;
+          } catch (err) {
+            frame.removeAttribute('srcdoc');
+            frame.src = finalUrl;
+          }
+        } else {
+          frame.removeAttribute('srcdoc');
+          frame.src = finalUrl;
+        }
+      }
+      document.getElementById('progressFill').style.width = '100%';
+      setTimeout(() => { document.getElementById('progressFill').style.width = '0%'; }, 300);
     }
 
     function renderShortcuts() {
