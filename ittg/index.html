@@ -223,95 +223,70 @@ renderer.setSize(360, 640, false);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 360 / 640, 0.1, 100);
 camera.position.set(0, 3.2, 8.5); camera.lookAt(0, 1.2, 0);
- let camRotateEnabled = true;
-const camTarget = new THREE.Vector3(0, 1.2, 0);
-let camSpherical = {
-  radius: 8.8, // дистанция от центра сцены
-  theta: 0,    // угол по горизонтали (вокруг оси Y, 360 градусов)
-  phi: 1.32    // угол по вертикали (сверху вниз)
-};
+(() => {
+  window.camRotateEnabled = true;
+  const target = new THREE.Vector3(0, 1.2, 0);
+  let sph = { radius: 8.8, theta: 0, phi: 1.32 };
 
-function updateCameraPosition() {
-  // Ограничиваем угол сверху и снизу, чтобы камера не проваливалась под землю
-  camSpherical.phi = Math.max(0.15, Math.min(Math.PI / 2 - 0.04, camSpherical.phi));
-  camSpherical.radius = Math.max(2.5, Math.min(25, camSpherical.radius));
-
-  camera.position.x = camTarget.x + camSpherical.radius * Math.sin(camSpherical.phi) * Math.sin(camSpherical.theta);
-  camera.position.y = camTarget.y + camSpherical.radius * Math.cos(camSpherical.phi);
-  camera.position.z = camTarget.z + camSpherical.radius * Math.sin(camSpherical.phi) * Math.cos(camSpherical.theta);
-  camera.lookAt(camTarget);
-}
-
-function toggleCameraMode() {
-  camRotateEnabled = !camRotateEnabled;
-  const btn = document.getElementById('camToggleBtn');
-  if (btn) {
-    btn.textContent = camRotateEnabled ? '🎥 Вращение камеры: ВКЛ' : '✋ Вращение камеры: ВЫКЛ';
-    btn.style.background = camRotateEnabled ? '#2563eb' : '#475569';
+  function updateCam() {
+    sph.phi = Math.max(0.15, Math.min(Math.PI / 2 - 0.04, sph.phi));
+    sph.radius = Math.max(2.5, Math.min(25, sph.radius));
+    camera.position.x = target.x + sph.radius * Math.sin(sph.phi) * Math.sin(sph.theta);
+    camera.position.y = target.y + sph.radius * Math.cos(sph.phi);
+    camera.position.z = target.z + sph.radius * Math.sin(sph.phi) * Math.cos(sph.theta);
+    camera.lookAt(target);
   }
-}
 
-function resetCameraView() {
-  camSpherical = { radius: 8.8, theta: 0, phi: 1.32 };
-  updateCameraPosition();
-}
+  window.toggleCameraMode = function() {
+    window.camRotateEnabled = !window.camRotateEnabled;
+    const btn = document.getElementById('camToggleBtn');
+    if (btn) {
+      btn.textContent = window.camRotateEnabled ? '🎥 Камера 360°: ВКЛ' : '✋ Камера 360°: ВЫКЛ';
+      btn.style.background = window.camRotateEnabled ? '#2563eb' : '#475569';
+    }
+  };
 
-// Управление пальцем (телефон) и мышью (ПК)
-let isDraggingCam = false, prevX = 0, prevY = 0, pinchDist = 0;
+  window.resetCameraView = function() {
+    sph = { radius: 8.8, theta: 0, phi: 1.32 };
+    updateCam();
+  };
 
-canvas.addEventListener('pointerdown', (e) => {
-  if (!camRotateEnabled) return;
-  isDraggingCam = true;
-  prevX = e.clientX;
-  prevY = e.clientY;
-});
-
-window.addEventListener('pointermove', (e) => {
-  if (!isDraggingCam || !camRotateEnabled) return;
-  const dx = e.clientX - prevX;
-  const dy = e.clientY - prevY;
-  prevX = e.clientX;
-  prevY = e.clientY;
-
-  camSpherical.theta -= dx * 0.012;
-  camSpherical.phi -= dy * 0.012;
-  updateCameraPosition();
-});
-
-window.addEventListener('pointerup', () => { isDraggingCam = false; });
-
-// Зум колёсиком мыши
-canvas.addEventListener('wheel', (e) => {
-  if (!camRotateEnabled) return;
-  e.preventDefault();
-  camSpherical.radius += e.deltaY * 0.01;
-  updateCameraPosition();
-}, { passive: false });
-
-// Зум двумя пальцами (Pinch-to-zoom на телефоне)
-canvas.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 2 && camRotateEnabled) {
-    isDraggingCam = false;
-    pinchDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-  }
-}, { passive: true });
-
-canvas.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 2 && camRotateEnabled) {
-    const newDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    camSpherical.radius += (pinchDist - newDist) * 0.04;
-    pinchDist = newDist;
-    updateCameraPosition();
-  }
-}, { passive: true });
-
-updateCameraPosition();
+  let drag = false, px = 0, py = 0, pDist = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!window.camRotateEnabled) return;
+    drag = true; px = e.clientX; py = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || !window.camRotateEnabled) return;
+    sph.theta -= (e.clientX - px) * 0.012;
+    sph.phi -= (e.clientY - py) * 0.012;
+    px = e.clientX; py = e.clientY;
+    updateCam();
+  });
+  window.addEventListener('pointerup', () => { drag = false; });
+  canvas.addEventListener('wheel', (e) => {
+    if (!window.camRotateEnabled) return;
+    e.preventDefault();
+    sph.radius += e.deltaY * 0.01;
+    updateCam();
+  }, { passive: false });
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2 && window.camRotateEnabled) {
+      drag = false;
+      pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && window.camRotateEnabled) {
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      sph.radius += (pDist - nd) * 0.04;
+      pDist = nd;
+      updateCam();
+    }
+  }, { passive: true });
+  updateCam();
+})();
+ 
  
 scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
