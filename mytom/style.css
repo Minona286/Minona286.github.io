@@ -85,3 +85,10 @@ canvas { display: block; width: 100%; height: 100%; }
   background: #ff3f34; color: #fff; border: 2px solid #fff; font-size: 10px;
   display: flex; align-items: center; justify-content: center;
 }
+#ar-video {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+#game canvas { position: relative; z-index: 1; }
+.ar-btn { display: flex; align-items: center; justify-content: center; }
+.ar-btn.active { border-color: #8ce000; box-shadow: 0 0 12px #8ce000; }
