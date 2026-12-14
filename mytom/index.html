@@ -3,24 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My Talking Tom - Prototype</title>
+  <title>My Talking Tom (2013 HUD)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <div id="game">
+  <!-- Видеопоток для AR-режима -->
+  <video id="ar-video" autoplay playsinline muted class="hidden"></video>
+
+  <!-- Верхний баннер CUSTOMIZE YOUR TOM! -->
   <div class="top-bar">
-    <div class="top-title">PROTOTYPE<br>BUILD</div>
+    <div class="top-title">CUSTOMIZE<br>YOUR TOM!</div>
     <div class="skin-row">
-      <button class="skin-btn active" id="btn-hat">HAT</button>
-      <button class="skin-btn active" id="btn-mono">MONO</button>
-      <button class="skin-btn" id="btn-wire">WIRE</button>
+      <button class="skin-btn" id="btn-skin-blue" title="Синий скин">🐱</button>
+      <button class="skin-btn" id="btn-skin-bw" title="Чёрно-белый">🐼</button>
+      <button class="skin-btn" id="btn-skin-leo" title="Леопард">🐆</button>
+      <button class="skin-btn wire-mini" id="btn-wire" title="Сетка">WIRE</button>
     </div>
     <div class="ce-btn">MY<span>TOM</span></div>
   </div>
 
-  <div class="lvl-ring"><div class="lvl-num">6</div></div>
+  <!-- Левая колонка: Уровень + Звук + Друзья + Кнопка AR по твоему наброску -->
+  <div class="left-hud">
+    <div class="lvl-wrap">
+      <div class="lvl-ring"><div class="lvl-num" id="lvl-num">11</div></div>
+      <div class="lvl-alert">!</div>
+      <button class="sound-btn" id="btn-sound" title="Звук">🔊</button>
+    </div>
+
+    <!-- Удалённая кнопка 1: Два кота -->
+    <button class="circle-btn" id="btn-friends" title="Посещение друзей">
+      <span class="cat-green">🐱</span><span class="cat-black">🐱</span>
+    </button>
+
+    <!-- Вырезанная кнопка 2: AR-режим (по твоему наброску) -->
+    <button class="circle-btn ar-btn" id="btn-ar" title="AR-режим (Камера)">
+      <svg viewBox="0 0 64 64" width="38" height="38">
+        <!-- Голова Тома справа (проекция) -->
+        <path d="M34 22 L37 13 L43 19 Q48 18 52 19 L58 13 L60 23 Q63 29 59 35 Q53 41 47 41 Q40 41 35 35 Q32 29 34 22 Z" fill="#8ce000" stroke="#222" stroke-width="2.5"/>
+        <!-- Телефон слева -->
+        <rect x="10" y="18" width="20" height="32" rx="3" fill="#fff" stroke="#222" stroke-width="3"/>
+        <rect x="13" y="22" width="14" height="22" fill="#dff9fb"/>
+        <!-- Кот внутри экрана телефона -->
+        <circle cx="20" cy="33" r="5" fill="#8ce000"/>
+        <polygon points="15,29 17,24 19,28" fill="#8ce000"/>
+        <polygon points="25,29 23,24 21,28" fill="#8ce000"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Правая колонка: Аватар + Видеозапись -->
+  <div class="right-hud">
+    <button class="avatar-btn" id="btn-profile" title="Профиль Тома">😎</button>
+    <button class="circle-btn" id="btn-video" title="Запись видео">🎞️</button>
+  </div>
+
+  <!-- Всплывающая кнопка действия комнаты -->
   <div class="action-bubble" id="action-bubble">🎮</div>
 
+  <!-- Зелье энергии в спальне -->
+  <div class="potion-bubble hidden" id="potion-bubble">
+    <div class="potion-circle">🧪</div>
+    <div class="potion-price">50 ●</div>
+  </div>
+
+  <!-- Интерфейс кухни -->
   <div class="kitchen-ui hidden" id="kitchen-ui">
     <button class="arrow-btn" id="food-prev">◀</button>
     <div class="plates">
@@ -31,10 +78,11 @@
     <button class="arrow-btn" id="food-next">▶</button>
   </div>
 
+  <!-- Нижний HUD -->
   <div class="hud">
     <div class="hud-item">
-      <div class="coins">99.8M ●</div>
-      <button class="hud-btn shop" id="btn-shop">🛒<span class="badge">20</span></button>
+      <div class="coins" id="coins-val">1,597 ●</div>
+      <button class="hud-btn shop" id="btn-shop">🛒<span class="badge">57</span></button>
     </div>
     <div class="hud-item">
       <div class="pct hidden" id="pct-living">26%</div>
@@ -55,6 +103,7 @@
   </div>
 </div>
 
+<!-- ОСТАВЬ СВОЮ РАБОЧУЮ ССЫЛКУ НА three.min.js В ЭТОЙ СТРОКЕ -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/app.js"></script>
