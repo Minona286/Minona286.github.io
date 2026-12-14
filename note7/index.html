@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Samsung Galaxy Note 7</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<audio id="bgm-nsmb" src="assets/nsmb_hurry.mp3" loop></audio>
+<audio id="sfx-boom" src="assets/boom.mp3"></audio>
+
+<div id="phone">
+  <div id="speaker"></div>
+  <div id="brand">SAMSUNG</div>
+
+  <div id="screen">
+    <!-- Статус-бар -->
+    <div id="statusbar">
+      <span>LTE ▴▴▴▴</span>
+      <div>
+        <span id="hud-bombs">💣 0/10</span>
+        <span id="hud-timer">05:00</span>
+      </div>
+      <span>100% 🔋</span>
+    </div>
+
+    <!-- 1. Фейковая первоначальная настройка -->
+    <div id="setup-screen" class="layer">
+      <div>
+        <div class="setup-title">Добро пожаловать</div>
+        <div class="setup-sub">Настройте ваш новый Samsung Galaxy Note 7 для персонализации системы.</div>
+        <input type="text" id="input-name" class="setup-input" placeholder="Ваше имя (например, Алексей)" maxlength="18">
+        <input type="number" id="input-year" class="setup-input" placeholder="Год рождения (например, 2005)" min="1920" max="2016">
+      </div>
+      <button class="btn-primary" onclick="completeSetup()">Завершить настройку</button>
+    </div>
+        <!-- 2. Экран блокировки с WhatsApp от Minona286 -->
+    <div id="lock-screen" class="layer">
+      <div class="lock-clock">
+        <h1>14:20</h1>
+        <p>Пятница, 2 сентября 2016 г.</p>
+      </div>
+
+      <div class="wa-notif">
+        <img src="assets/bryalok.png" alt="Minona286" class="wa-avatar" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2325D366%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22white%22>🔔</text></svg>'">
+        <div class="wa-content">
+          <div class="wa-header"><span>WhatsApp</span><span>сейчас</span></div>
+          <div class="wa-sender">Minona286</div>
+          <div class="wa-text">Привет! Поздравляю с покупкой нового телефона! Только пожалуйста, не перегревай его, чтобы он дольше жил 🙏</div>
+        </div>
+      </div>
+
+      <div class="unlock-hint" onclick="unlockPhone()">Нажмите для разблокировки</div>
+    </div>
+
+    <!-- 3. Рабочий стол -->
+    <div id="home-screen" class="layer">
+      <div>
+        <div class="note-widget">
+          <div class="note-widget-header">Samsung Notes</div>
+          <div class="note-widget-body">Note 7</div>
+        </div>
+
+        <div class="app-grid">
+          <div class="app-item" onclick="openApp('settings')">
+            <div class="app-icon" style="background:#546e7a;">⚙️</div>
+            <div class="app-name">Настройки</div>
+          </div>
+          <div class="app-item" onclick="openApp('battery')">
+            <div class="app-icon" style="background:#43a047;">🔋</div>
+            <div class="app-name">Батарея</div>
+          </div>
+          <div class="app-item" onclick="openApp('files')">
+            <div class="app-icon" style="background:#ffb300;">📁</div>
+            <div class="app-name">Мои файлы</div>
+          </div>
+          <div class="app-item" onclick="openApp('gallery')">
+            <div class="app-icon" style="background:#ec407a;">🖼️</div>
+            <div class="app-name">Галерея</div>
+          </div>
+          <div class="app-item" onclick="openApp('messages')">
+            <div class="app-icon" style="background:#29b6f6;">💬</div>
+            <div class="app-name">Сообщения</div>
+          </div>
+          <div class="app-item" onclick="openApp('camera')">
+            <div class="app-icon" style="background:#7e57c2;">📷</div>
+            <div class="app-name">Камера</div>
+          </div>
+          <div class="app-item" onclick="openApp('calc')">
+            <div class="app-icon" style="background:#26a69a;">🧮</div>
+            <div class="app-name">Калькулятор</div>
+          </div>
+          <div class="app-item" onclick="openApp('system')">
+            <div class="app-icon" style="background:#ef5350;">🛠️</div>
+            <div class="app-name">ОЗУ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нижний док с иконкой игры -->
+      <div class="dock">
+        <div class="app-item" onclick="openApp('phoneapp')">
+          <div class="app-icon" style="background:#66bb6a;">📞</div>
+          <div class="app-name">Телефон</div>
+        </div>
+        <div class="app-item" onclick="startGameTrigger()">
+          <div class="app-icon" style="background:#d50000;">🔥</div>
+          <div class="app-name">Note 7 Game</div>
+        </div>
+        <div class="app-item" onclick="openApp('notesapp')">
+          <div class="app-icon" style="background:#ffa726;">📝</div>
+          <div class="app-name">Заметки</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Окно открытого приложения -->
+    <div id="app-window" class="layer">
+      <div class="app-win-header">
+        <span id="app-win-title">Приложение</span>
+        <button class="close-app" onclick="closeApp()">✕ Закрыть</button>
+      </div>
+      <div id="app-win-body"></div>
+    </div>
+
+    <!-- Системное окно перегрева -->
+    <div id="alert-modal">
+      <div class="modal-box">
+        <h3>⚠️ КРИТИЧЕСКИЙ ПЕРЕГРЕВ!</h3>
+        <p>Обнаружено 10 очагов замыкания в системе! До детонации аккумулятора осталось <b>05:00</b>. Переройте все приложения и обезвредьте все 10 процессов!</p>
+        <button class="btn-primary" style="background:#d50000;" onclick="beginCountdown()">СПАСАЮ ТЕЛЕФОН!</button>
+      </div>
+    </div>
+
+    <!-- 4. Кат-сцена взрыва -->
+    <div id="cutscene-layer">
+      <div id="big-red-timer">0:05</div>
+      <div id="shutdown-bubble">Телефон перегрелся, экстренное выключение...</div>
+      <svg id="crack-svg" viewBox="0 0 360 600">
+        <polyline points="160,10 190,80 130,150 220,230 140,320 230,410 150,500 185,590" fill="none" stroke="#000" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="fire-flash"></div>
+      <div id="white-flash"></div>
+      <div id="grave-scene">
+        <div class="hill"></div>
+        <div class="tombstone" id="tombstone-text"></div>
+      </div>
+    </div>
+
+    <!-- 5. Постоянный экран смерти + замочек -->
+    <div id="death-lock-screen">
+      <div class="death-banner">УСТРОЙСТВО УНИЧТОЖЕНО В РЕЗУЛЬТАТЕ ВЗРЫВА</div>
+      <div id="floating-container"></div>
+      <button id="secret-lock-btn" onclick="openUnlockModal()" title="Сервисный доступ">🔒</button>
+      <div id="unlock-modal">
+        <p style="color:#fff; margin-bottom:10px; font-size:13px;">Введите сервисный код сброса:</p>
+        <input type="password" id="unlock-code-input" maxlength="8" placeholder="••••">
+        <div style="display:flex; gap:10px;">
+          <button class="close-app" onclick="closeUnlockModal()">Отмена</button>
+          <button class="task-btn" style="background:#0072ff;" onclick="verifySecretCode()">ОК</button>
+        </div>
+        <p id="unlock-error" style="color:#ff5252; font-size:12px; margin-top:8px;"></p>
+      </div>
+    </div>
+
+    <!-- Экран победы -->
+    <div id="win-screen">
+      <div style="font-size:60px; margin-bottom:15px;">❄️🛡️</div>
+      <h2>ТЕЛЕФОН СПАСЁН!</h2>
+      <p style="margin:15px 0; font-size:14px; line-height:1.4;">Вы успели обезвредить все 10 очагов перегрева. Minona286 может вами гордиться — аккумулятор остыл!</p>
+      <button class="btn-primary" style="background:#fff; color:#1b5e20;" onclick="location.reload()">Сыграть ещё раз</button>
+    </div>
+
+  </div><!-- конец #screen -->
+
+  <!-- Кнопки снизу корпуса -->
+  <div id="navbar">
+    <span class="nav-icon" onclick="closeApp()">▢</span>
+    <div id="home-btn" onclick="closeApp()"></div>
+    <span class="nav-icon" onclick="closeApp()">◁</span>
+  </div>
+</div><!-- конец #phone -->
+
+<script src="script.js"></script>
+</body>
+</html>
