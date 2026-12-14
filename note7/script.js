@@ -151,58 +151,102 @@ function triggerLossCutscene() {
   closeApp();
   document.getElementById("hud-timer").style.display = "none";
   document.getElementById("hud-bombs").style.display = "none";
-  const cut = document.getElementById("cutscene-layer"), bigTimer = document.getElementById("big-red-timer");
-  cut.style.display = "block"; bigTimer.style.display = "block";
-  let sec = 5; bigTimer.textContent = `0:0${sec}`;
+  const cut = document.getElementById("cutscene-layer");
+  const bigTimer = document.getElementById("big-red-timer");
+  cut.style.display = "block";
+  bigTimer.style.display = "block";
+
+  let sec = 5;
+  bigTimer.textContent = "0:0" + sec;
+
   const finalTick = setInterval(() => {
     sec--;
-    if (sec >= 1) bigTimer.textContent = `0:0${sec}`;
-    else {
-      clearInterval(finalTick); bigTimer.style.display = "none";
+    if (sec >= 1) {
+      bigTimer.textContent = "0:0" + sec;
+    } else {
+      clearInterval(finalTick);
+      bigTimer.style.display = "none";
       document.getElementById("shutdown-bubble").style.display = "block";
-      setTimeout(() => { document.getElementById("crack-svg").style.display = "block"; document.getElementById("phone").classList.add("shake"); }, 1000);
-      setTimeout(() => { document.getElementById("bgm-nsmb").pause(); document.getElementById("sfx-boom").play().catch(()=>{}); document.getElementById("fire-flash").style.display = "block"; }, 2000);
-      setTimeout(() => { document.getElementById("phone").classList.remove("shake"); document.getElementById("white-flash").style.display = "block"; }, 3000);
+
+      setTimeout(() => {
+        document.getElementById("crack-svg").style.display = "block";
+        document.getElementById("phone").classList.add("shake");
+      }, 1000);
+
+      setTimeout(() => {
+        document.getElementById("bgm-nsmb").pause();
+        document.getElementById("sfx-boom").play().catch(() => {});
+        document.getElementById("fire-flash").style.display = "block";
+      }, 2000);
+
+      setTimeout(() => {
+        document.getElementById("phone").classList.remove("shake");
+        document.getElementById("white-flash").style.display = "block";
+      }, 3000);
+
       setTimeout(() => {
         const uName = escapeHtml(localStorage.getItem("note7_user_name") || "Лёша");
         const uYear = escapeHtml(localStorage.getItem("note7_user_year") || "1998");
-                                document.getElementById("tombstone-top").innerHTML = ${uName}<br>${uYear} - 2016;
-document.getElementById("tombstone-bottom").innerHTML = Умер от:<br>Взрыва<br>телефона<br>R.I.P.;
-document.getElementById("grave-scene").style.display = "block";
-}, 4000);
-setTimeout(() => { localStorage.setItem("note7_exploded", "true"); showDeathLockScreen(); }, 10000);
+        document.getElementById("tombstone-top").innerHTML = uName + "<br>" + uYear + " - 2016";
+        document.getElementById("tombstone-bottom").innerHTML = "Умер от:<br>Взрыва<br>телефона<br>R.I.P.";
+        document.getElementById("grave-scene").style.display = "block";
+      }, 4000);
+
+      setTimeout(() => {
+        localStorage.setItem("note7_exploded", "true");
+        showDeathLockScreen();
+      }, 10000);
+    }
+  }, 1000);
 }
-}, 1000);
-}
+
 function showDeathLockScreen() {
-document.getElementById("cutscene-layer").style.display = "none";
-document.getElementById("death-lock-screen").style.display = "block";
-const newsItems = [
-{ img: "assets/exploded_1.jpg", title: "Samsung отзывает 2,5 млн Galaxy Note 7 из-за взрывов" },
-{ img: "assets/exploded_2.jpg", title: "Авиакомпании запретили провоз Note 7 на борту самолётов" },
-{ img: "assets/exploded_3.jpg", title: "Сгоревший джип во Флориде: причиной стал зарядник Note 7" },
-{ img: "assets/exploded_1.jpg", title: "Официально: Samsung прекращает выпуск Galaxy Note 7" }
-];
-const container = document.getElementById("floating-container");
-container.innerHTML = "";
-newsItems.forEach((item, i) => {
-const card = document.createElement("div");
-card.className = "floating-card";
-card.style.left = ${(i * 45) % 180 + 10}px;
-card.style.animationDuration = ${7 + (i % 4) * 2}s;
-card.style.animationDelay = ${i * 1.6}s;
-card.innerHTML = <img src="${item.img}" onerror="this.style.display='none'"><div><b>BREAKING NEWS (2016):</b> ${item.title}</div>;
-container.appendChild(card);
-});
+  document.getElementById("cutscene-layer").style.display = "none";
+  document.getElementById("death-lock-screen").style.display = "block";
+  const newsItems = [
+    { img: "assets/exploded_1.jpg", title: "Samsung отзывает 2,5 млн Galaxy Note 7 из-за взрывов" },
+    { img: "assets/exploded_2.jpg", title: "Авиакомпании запретили провоз Note 7 на борту самолётов" },
+    { img: "assets/exploded_3.jpg", title: "Сгоревший джип во Флориде: причиной стал зарядник Note 7" },
+    { img: "assets/exploded_1.jpg", title: "Официально: Samsung прекращает выпуск Galaxy Note 7" }
+  ];
+  const container = document.getElementById("floating-container");
+  container.innerHTML = "";
+  newsItems.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "floating-card";
+    card.style.left = ((i * 45) % 180 + 10) + "px";
+    card.style.animationDuration = (7 + (i % 4) * 2) + "s";
+    card.style.animationDelay = (i * 1.6) + "s";
+    card.innerHTML = '<img src="' + item.img + '" onerror="this.style.display=\'none\'"><div><b>BREAKING NEWS (2016):</b> ' + item.title + '</div>';
+    container.appendChild(card);
+  });
 }
-function openUnlockModal() { document.getElementById("unlock-modal").style.display = "flex"; document.getElementById("unlock-code-input").value = ""; document.getElementById("unlock-error").textContent = ""; }
-function closeUnlockModal() { document.getElementById("unlock-modal").style.display = "none"; }
+
+function openUnlockModal() {
+  document.getElementById("unlock-modal").style.display = "flex";
+  document.getElementById("unlock-code-input").value = "";
+  document.getElementById("unlock-error").textContent = "";
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlock-modal").style.display = "none";
+}
+
 async function verifySecretCode() {
-const code = document.getElementById("unlock-code-input").value.trim();
-const data = new TextEncoder().encode(SALT + code);
-const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-if (hashHex === SECRET_HASH) { localStorage.removeItem("note7_exploded"); location.reload(); }
-else document.getElementById("unlock-error").textContent = "Неверный код доступа";
+  const code = document.getElementById("unlock-code-input").value.trim();
+  const data = new TextEncoder().encode(SALT + code);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+  if (hashHex === SECRET_HASH) {
+    localStorage.removeItem("note7_exploded");
+    location.reload();
+  } else {
+    document.getElementById("unlock-error").textContent = "Неверный код доступа";
+  }
 }
-function escapeHtml(str) { const d = document.createElement("div"); d.textContent = str; return d.innerHTML; }
+
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
