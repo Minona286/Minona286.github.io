@@ -145,3 +145,23 @@ canvas { display: block; width: 100%; height: 100%; }
 }
 #game canvas { position: relative; z-index: 1; }
 .ar-btn.active { border-color: #8ce000; box-shadow: 0 0 12px #8ce000; }
+/* Экран загрузки (3 сплэша) */
+#splash-screen {
+  position: absolute; inset: 0; background: #fff; z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.4s ease;
+}
+#splash-screen img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Нижний рекламный баннер */
+.bottom-ad {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 50px;
+  background: #000; z-index: 15; border-top: 2px solid #222;
+}
+.bottom-ad img { width: 100%; height: 100%; object-fit: fill; display: block; }
+
+/* Сдвигаем HUD и пузыри выше рекламного баннера */
+.hud { bottom: 56px !important; }
+.action-bubble { bottom: 148px !important; }
+.potion-bubble { bottom: 142px !important; }
+.kitchen-ui { bottom: 154px !important; }
