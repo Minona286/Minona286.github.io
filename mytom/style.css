@@ -92,3 +92,56 @@ canvas { display: block; width: 100%; height: 100%; }
 #game canvas { position: relative; z-index: 1; }
 .ar-btn { display: flex; align-items: center; justify-content: center; }
 .ar-btn.active { border-color: #8ce000; box-shadow: 0 0 12px #8ce000; }
+/* Левый и правый блоки HUD (вырезанные кнопки 2013) */
+.left-hud {
+  position: absolute; top: 76px; left: 12px;
+  display: flex; flex-direction: column; gap: 12px; z-index: 10;
+}
+.lvl-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
+.lvl-wrap .lvl-ring { position: static; }
+
+.lvl-alert {
+  position: absolute; top: -2px; left: 44px; width: 20px; height: 20px; border-radius: 50%;
+  background: #eb2f06; color: #fff; border: 2px solid #fff; font-size: 12px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+}
+.sound-btn {
+  width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #222;
+  font-size: 14px; cursor: pointer;
+}
+
+.right-hud {
+  position: absolute; top: 78px; right: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 10;
+}
+.avatar-btn {
+  width: 56px; height: 52px; border-radius: 16px; background: #7f8fa6; border: 3px solid #222;
+  font-size: 28px; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+.circle-btn {
+  width: 54px; height: 54px; border-radius: 50%; background: #f5f6fa; border: 3px solid #222;
+  font-size: 24px; cursor: pointer; position: relative; box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+.cat-green { position: absolute; top: 5px; right: 7px; font-size: 17px; filter: hue-rotate(80deg); }
+.cat-black { position: absolute; bottom: 5px; left: 7px; font-size: 17px; filter: grayscale(1) brightness(0.3); }
+
+.potion-bubble {
+  position: absolute; bottom: 102px; right: 16px; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; z-index: 10; cursor: pointer;
+}
+.potion-circle {
+  width: 46px; height: 46px; border-radius: 50%; background: #f5f6fa; border: 2px solid #222;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.potion-price {
+  background: #fff; border: 2px solid #222; border-radius: 10px;
+  padding: 0 6px; font-size: 10px; font-weight: bold;
+}
+
+#ar-video {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+#game canvas { position: relative; z-index: 1; }
+.ar-btn.active { border-color: #8ce000; box-shadow: 0 0 12px #8ce000; }
