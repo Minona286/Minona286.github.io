@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Talking Tom - Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="game">
+  <div class="top-bar">
+    <div class="top-title">PROTOTYPE<br>BUILD</div>
+    <div class="skin-row">
+      <button class="skin-btn active" id="btn-hat">HAT</button>
+      <button class="skin-btn active" id="btn-mono">MONO</button>
+      <button class="skin-btn" id="btn-wire">WIRE</button>
+    </div>
+    <div class="ce-btn">MY<span>TOM</span></div>
+  </div>
+
+  <div class="lvl-ring"><div class="lvl-num">6</div></div>
+
+  <!-- Всплывающая кнопка над активной комнатой -->
+  <div class="action-bubble" id="action-bubble">🎮</div>
+
+  <!-- Стрелки и тарелки на кухне -->
+  <div class="kitchen-ui hidden" id="kitchen-ui">
+    <button class="arrow-btn" id="food-prev">◀</button>
+    <div class="plates">
+      <div class="plate" data-food="max">🧪<span>91</span></div>
+      <div class="plate" data-food="hunger">🍶<span>89</span></div>
+      <div class="plate" data-food="burn">🔥<span>102</span></div>
+    </div>
+    <button class="arrow-btn" id="food-next">▶</button>
+  </div>
+
+  <!-- Нижний HUD -->
+  <div class="hud">
+    <div class="hud-item">
+      <div class="coins">99.8M ●</div>
+      <button class="hud-btn shop" id="btn-shop">🛒<span class="badge">20</span></button>
+    </div>
+    <div class="hud-item">
+      <div class="pct hidden" id="pct-living">26%</div>
+      <button class="hud-btn active" data-room="living">😊</button>
+    </div>
+    <div class="hud-item">
+      <div class="pct hidden" id="pct-kitchen">0%</div>
+      <button class="hud-btn" data-room="kitchen">🍴</button>
+    </div>
+    <div class="hud-item">
+      <div class="pct hidden" id="pct-bathroom">18%</div>
+      <button class="hud-btn" data-room="bathroom">🚽</button>
+    </div>
+    <div class="hud-item">
+      <div class="pct hidden" id="pct-bedroom">1%</div>
+      <button class="hud-btn" data-room="bedroom">🌙</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com"></script>
+<script src="js/rooms.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
