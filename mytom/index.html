@@ -76,6 +76,34 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+  (function() {
+    const el = document.getElementById('splash-screen');
+    const img = document.getElementById('splash-img');
+    if (!el || !img) return;
+    const list = [
+      'assets/ui/splash_o7.png',
+      'assets/ui/splash_ttf.png',
+      'assets/ui/splash_mtt.png'
+    ];
+    let i = 0;
+    const close = () => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
+    };
+    const next = () => {
+      i++;
+      if (i < list.length) {
+        img.src = list[i];
+        setTimeout(next, 1400);
+      } else {
+        close();
+      }
+    };
+    el.onclick = close;
+    setTimeout(next, 1400);
+  })();
+      </script>
 <script src="js/hud.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/app.js"></script>
