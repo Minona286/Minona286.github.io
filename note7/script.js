@@ -53,7 +53,7 @@ function markDefused(id, appKey) {
     clearInterval(timerInterval); gameRunning = false;
     document.getElementById("bgm-nsmb").pause();
     document.getElementById("screen").style.filter = "none";
-    startSubwayWinGame();
+    document.getElementById("win-screen").style.display = "flex";
   }
 }
 
