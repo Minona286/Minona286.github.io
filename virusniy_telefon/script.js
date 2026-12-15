@@ -171,42 +171,54 @@ function openVirusScreen() {
   document.getElementById("app-window").classList.add("active");
 
   if (currentLevel === 1) {
-    titleEl.textContent = "CS_Wallhack_Aim.apk";
-    body.innerHTML = `<div style="text-align:center;padding:15px;">${getIconHtml(1)}<h3 style="margin:10px 0;">Читы активированы!</h3>
-      <p style="font-size:12px;color:#555;">В фоне загружен пакет <b>System_Update.apk</b>. Удалите оба файла через «Мои файлы»!</p></div>`;
+    titleEl.textContent = "CS:GO Cheat Menu v4.2";
+    body.innerHTML = `<div style="background:#1c1e26;color:#fff;padding:14px;border-radius:10px;font-size:13px;">
+      <div style="color:#ff9800;font-weight:bold;margin-bottom:10px;">🎯 PRIVAT HACK INJECTED</div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333;"><span>Wallhack (ESP)</span><input type="checkbox" checked></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333;"><span>Aimbot FOV 180°</span><input type="checkbox" checked></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Skinchanger (Dragon Lore)</span><input type="checkbox" checked></div>
+      <div style="margin-top:14px;font-size:11px;color:#81c784;font-family:monospace;">[LOG] Пакет System_Update.apk распакован в /Download</div>
+    </div>`;
   } else if (currentLevel === 2) {
-    titleEl.textContent = "Telegram Premium";
-    body.innerHTML = `<div style="background:#0088cc;color:#fff;padding:14px;border-radius:10px;text-align:center;">
-      <div style="font-size:36px;">✈️⭐</div><b>Поздравляем! Вам доступен Premium!</b>
-      <p style="font-size:11.5px;margin:8px 0;">Нажмите кнопку ниже для подтверждения...</p>
-      <button class="action-btn" style="background:#fff;color:#0088cc;" onclick="levelState.progress+=35;tickLevel()">Активировать бесплатно</button>
-    </div><p style="font-size:11px;color:#d50000;margin-top:8px;">⚠️ В фоне вирус захватил права администратора! Срочно отзовите их в Настройках и удалите вирус!</p>`;
+    titleEl.textContent = "Telegram";
+    body.innerHTML = `<div style="background:#0088cc;color:#fff;padding:10px;border-radius:8px 8px 0 0;font-weight:bold;">✈️ Telegram <span style="font-size:10px;background:#ffd54f;color:#000;padding:2px 5px;border-radius:4px;">PREMIUM</span></div>
+      <div style="border:1px solid #ddd;border-top:none;padding:10px;border-radius:0 0 8px 8px;background:#fff;">
+        <div style="padding:8px;background:#e3f2fd;border-radius:8px;font-size:12px;margin-bottom:8px;"><b>Telegram Service:</b> Ваш аккаунт выбран для бесплатного подключения Telegram Premium на 1 год!</div>
+        <button class="action-btn" style="width:100%;background:#0088cc;" onclick="levelState.progress+=35;tickLevel()">Активировать подписку</button>
+      </div>`;
   } else if (currentLevel === 3) {
-    titleEl.textContent = "Switch 2 Ransomware";
-    body.innerHTML = `<div style="background:#b71c1c;color:#fff;padding:14px;border-radius:10px;text-align:center;">
-      <div style="font-size:34px;">🔒🎮</div><b>ВАШИ ФАЙЛЫ ЗАШИФРОВАНЫ!</b>
-      <p style="font-size:11.5px;margin:8px 0;">Переведите 4 BTC или найдите ключ дешифровки в коде через <b>Decompiler</b>!</p>
-      <input id="ransom-input" placeholder="Введите 4-значный ключ" style="padding:8px;border-radius:6px;border:none;text-align:center;width:160px;margin-bottom:8px;"><br>
-      <button class="action-btn" style="background:#00e676;color:#000;" onclick="checkRansomKey()">Расшифровать</button>
+    titleEl.textContent = "SYSTEM LOCKED";
+    body.innerHTML = `<div style="background:#8e0000;color:#fff;padding:16px;border-radius:10px;text-align:center;">
+      <div style="font-size:40px;">☠️🔒</div><h3 style="margin:6px 0;">ALL FILES ENCRYPTED!</h3>
+      <p style="font-size:11.5px;margin-bottom:10px;">Все ваши фото, документы и базы зашифрованы алгоритмом AES-256. Отправьте <b>4.00 BTC</b> на адрес <code>1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2</code> или введите ключ:</p>
+      <input id="ransom-input" placeholder="XXXX" maxlength="4" style="padding:8px;border-radius:6px;border:none;text-align:center;width:130px;font-size:16px;letter-spacing:3px;margin-bottom:8px;"><br>
+      <button class="action-btn" style="background:#fff;color:#8e0000;" onclick="checkRansomKey()">DECRYPT</button>
     </div>`;
   } else if (currentLevel === 4) {
-    titleEl.textContent = "Virtual Master Pro";
-    body.innerHTML = `<div style="background:#311b92;color:#fff;padding:16px;border-radius:10px;text-align:center;">
-      <div style="font-size:36px;">🧊⚡</div><b>РАБОЧИЙ СТОЛ ЗАХВАЧЕН!</b>
-      <p style="font-size:12px;margin:8px 0;">Все ярлыки перенаправляют сюда. Используйте верхнюю шторку или кнопку ▢ снизу!</p>
+    titleEl.textContent = "Virtual Master (Android 7.1)";
+    body.innerHTML = `<div style="background:#1a103c;color:#fff;padding:14px;border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><b>🧊 Виртуальная среда #1</b><span style="font-size:10px;background:#00e676;color:#000;padding:2px 6px;border-radius:4px;">RUNNING</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:11px;">
+        <div style="background:#2d1b69;padding:10px;border-radius:8px;">⚙️<br>Настройки ВМ</div>
+        <div style="background:#2d1b69;padding:10px;border-radius:8px;">📁<br>Файлы ВМ</div>
+        <div style="background:#2d1b69;padding:10px;border-radius:8px;">➕<br>Добавить ROM</div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:#b388ff;text-align:center;">Режим полного захвата лаунчера активен</div>
     </div>`;
   } else if (currentLevel === 5) {
     titleEl.textContent = "Five Nights at Freddy's 2";
     if (!levelState.fnafStarted) {
-      body.innerHTML = `<div style="background:#111;color:#fff;padding:20px;border-radius:10px;text-align:center;">
-        <div style="font-size:46px;">🐻🎩</div><h3>FNAF 2 REMASTERED</h3>
-        <p style="font-size:12px;color:#aaa;margin:10px 0;">Нажмите «Играть», чтобы запустить меню...</p>
-        <button class="action-btn" onclick="startFnafTimer()">▶ ИГРАТЬ</button>
+      body.innerHTML = `<div style="background:#0a0a0a;color:#fff;padding:22px 14px;border-radius:10px;text-align:center;">
+        <div style="font-size:50px;">🐻🎩</div><h3 style="letter-spacing:1px;">FIVE NIGHTS AT FREDDY'S 2</h3>
+        <div style="margin:16px 0;display:flex;flex-direction:column;gap:8px;">
+          <button class="action-btn" style="background:#222;border:1px solid #555;" onclick="startFnafTimer()">&gt;&gt; New Game</button>
+          <button class="action-btn" style="background:#222;border:1px solid #555;" onclick="startFnafTimer()">&gt;&gt; Continue (Night 5)</button>
+        </div>
       </div>`;
     } else {
-      body.innerHTML = `<div style="background:#3e2723;color:#ff5252;padding:20px;border-radius:10px;text-align:center;">
-        <div style="font-size:48px;">🐻⚠️</div><b>ЗАПУЩЕНО ФОРМАТИРОВАНИЕ!</b>
-        <p style="font-size:12px;color:#fff;margin:8px 0;">Осталось <b>${levelState.timeLeft} сек</b>! Быстро в Настройки -> Заморозить!</p>
+      body.innerHTML = `<div style="background:#000;color:#ff1744;padding:24px 14px;border-radius:10px;text-align:center;font-family:monospace;">
+        <div style="font-size:54px;">🐰⚠️</div><h3>IT'S ME</h3>
+        <p style="font-size:12px;color:#ccc;margin:8px 0;">CRITICAL SYSTEM WIPE IN <b>${levelState.timeLeft}s</b>...</p>
       </div>`;
     }
   }
