@@ -11,7 +11,7 @@ window.onload = () => {
 
   if (Math.random() < 0.01) {
     localStorage.setItem("note7_portal_found", "true");
-    document.getElementById("portal-screen").style.display = "flex";
+    openGalaxyPortal();
     return;
   }
 
@@ -19,13 +19,60 @@ window.onload = () => {
   showLayer(localStorage.getItem("note7_user_name") ? "lock-screen" : "setup-screen");
 };
 
-function closePortal() {
-  document.getElementById("portal-screen").style.display = "none";
-  const pIcon = document.getElementById("portal-app-icon");
-  if (pIcon) pIcon.style.display = "flex";
-  if (localStorage.getItem("note7_exploded") === "true") return showDeathLockScreen();
-  showLayer(localStorage.getItem("note7_user_name") ? "lock-screen" : "setup-screen");
+function openGalaxyPortal() {
+  const screen = document.getElementById("portal-screen");
+  const canvas = document.getElementById("galaxy-portal");
+  screen.style.display = "flex";
+  const ctx = canvas.getContext("2d");
+  let t = 0, collapsing = false, collapseScale = 1;
+
+  setTimeout(() => {
+    collapsing = true;
+    setTimeout(() => location.reload(), 650);
+  }, 10000);
+
+  function drawGalaxy() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.fillRect(0, 0, 280, 280);
+    t += 0.03;
+
+    if (collapsing) collapseScale = Math.max(0, collapseScale - 0.045);
+    const pulse = (1 + Math.sin(t * 1.8) * 0.12) * collapseScale;
+
+    ctx.save();
+    ctx.translate(140, 140);
+    ctx.scale(pulse, pulse);
+
+    const arms = 3 + Math.floor(Math.sin(t * 0.4) + 1.5);
+    for (let i = 0; i < 110; i++) {
+      const angle = i * 0.22 + t * (i % 2 === 0 ? 1.2 : -0.8);
+      const radius = (i / 110) * 115 + Math.sin(t * 2 + i * 0.3) * 6;
+      const armOffset = (i % arms) * ((Math.PI * 2) / arms);
+      const x = Math.cos(angle + armOffset) * radius;
+      const y = Math.sin(angle + armOffset) * radius * 0.72;
+      const hue = (210 + i * 1.4 + Math.sin(t) * 45) % 360;
+
+      ctx.fillStyle = `hsl(${hue}, 90%, ${65 - (i / 110) * 30}%)`;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1.2, 3.2 - (i / 110) * 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+    core.addColorStop(0, "#ffffff");
+    core.addColorStop(0.4, "#80d8ff");
+    core.addColorStop(1, "transparent");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    if (collapseScale > 0) requestAnimationFrame(drawGalaxy);
+  }
+  drawGalaxy();
 }
+
 
 function showLayer(id) {
   document.querySelectorAll(".layer").forEach(el => el.classList.remove("active"));
