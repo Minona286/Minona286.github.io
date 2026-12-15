@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kenny Simulator</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  body { background: #1a1a1a; color: #fff; font-family: 'Comic Sans MS', 'Courier New', sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+
+  #menu-screen {
+    position: fixed; inset: 0; background: linear-gradient(#6ec6ff 0%, #6ec6ff 45%, #1b6b3a 45%, #1b6b3a 75%, #ffffff 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 30px 20px 50px; z-index: 10;
+  }
+  .mountains {
+    position: absolute; top: 15%; left: 0; right: 0; height: 35%; pointer-events: none;
+    background: linear-gradient(135deg, #fff 15%, transparent 15%) -50px 0, linear-gradient(225deg, #fff 15%, transparent 15%) -50px 0,
+                linear-gradient(135deg, #15572f 35%, transparent 35%), linear-gradient(225deg, #15572f 35%, transparent 35%);
+    background-size: 220px 100%; background-repeat: repeat-x; z-index: -1;
+  }
+  #bloated-kenny-wrap { position: relative; margin-top: 20px; cursor: pointer; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; }
+  #bloated-body {
+    width: 260px; height: 240px; background: #ff6a00; border-radius: 52% 48% 50% 50% / 55% 55% 45% 45%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    box-shadow: inset -12px -12px 0 rgba(0,0,0,0.12), 0 8px 20px rgba(0,0,0,0.25); border: 4px solid #d95300; position: relative;
+  }
+  #bloated-body h1 { font-size: 28px; font-weight: 900; color: #fff; text-shadow: 3px 3px 0 #000; line-height: 1.1; }
+  #kenny-tiny-head {
+    position: absolute; top: -36px; right: 42px; width: 56px; height: 56px; background: #ff6a00;
+    border-radius: 50%; border: 3px solid #000; display: flex; align-items: center; justify-content: center;
+  }
+  #kenny-tiny-face { width: 36px; height: 36px; background: #6b3e1b; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  #kenny-tiny-skin { width: 24px; height: 22px; background: #f7cfa8; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 1px; }
+  .eye { width: 10px; height: 12px; background: #fff; border-radius: 50%; border: 1px solid #000; position: relative; }
+  .eye::after { content: ''; width: 3px; height: 3px; background: #000; border-radius: 50%; position: absolute; top: 4px; left: 3px; }
+  .hand { position: absolute; width: 16px; height: 16px; background: #6b3e1b; border-radius: 50%; border: 2px solid #000; }
+  .hand.l { top: -8px; left: 85px; } .hand.r { top: 14px; right: 26px; }
+  #secret-banner { display: none; background: #ff0055; color: #fff; padding: 10px 16px; border: 3px solid #000; font-weight: bold; text-align: center; box-shadow: 4px 4px 0 #000; }
+
+  #hood-start-btn {
+    width: 240px; height: 96px; background: #ff6a00; border: 4px solid #000; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; box-shadow: 0 6px 0 #000;
+  }
+  .hood-inner { width: 170px; height: 64px; background: #6b3e1b; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .hood-skin { width: 65px; height: 64px; background: #f7cfa8; position: absolute; }
+  .hood-eye { width: 42px; height: 48px; background: #fff; border-radius: 50%; position: absolute; }
+  .hood-eye.l { left: 24px; } .hood-eye.r { right: 24px; }
+  #hood-start-btn span { position: relative; z-index: 2; font-size: 32px; font-weight: 900; color: #444; text-shadow: 1px 1px 0 #fff; letter-spacing: 3px; }
+
+  /* ЭКРАН ВЫБОРА УРОВНЕЙ ПО СКЕТЧУ */
+  #levels-screen {
+    position: fixed; inset: 0; background: #fff; color: #000; display: none;
+    flex-direction: column; padding: 18px 16px; z-index: 15;
+  }
+  .lvl-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  #btn-back-menu {
+    width: 50px; height: 50px; border: 4px solid #000; border-radius: 50%; background: #fff;
+    font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .lvl-title-box {
+    flex: 1; border: 4px solid #000; text-align: center; font-size: 26px; font-weight: 900; padding: 6px; letter-spacing: 3px;
+  }
+  .tabs-bar {
+    display: flex; border: 4px solid #000; border-radius: 26px; overflow: hidden; margin-bottom: 18px; flex-shrink: 0;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 4px; text-align: center; font-size: 22px; font-weight: 900; cursor: pointer;
+    background: #fff; border-right: 4px solid #000;
+  }
+  .tab-btn:last-child { border-right: none; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .tab-btn.active { background: #ff8c00; }
+
+  #levels-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px 4px 14px;
+  }
+  .lvl-card {
+    border: 4px solid #000; border-radius: 8px 18px 14px 6px; padding: 16px 14px; font-size: 18px; font-weight: bold;
+    background: #fff; cursor: pointer; box-shadow: 3px 3px 0 #000; transition: transform 0.1s;
+  }
+  .lvl-card:nth-child(odd) { transform: rotate(-1deg); }
+  .lvl-card:nth-child(even) { transform: rotate(0.8deg); }
+  .lvl-card:active { background: #ffedd5; }
+  .lvl-card.locked { color: #888; border-color: #555; box-shadow: 2px 2px 0 #555; }
+
+  #btn-secret-tab {
+    margin-top: 10px; align-self: flex-start; border: 4px solid #000; border-radius: 6px 14px 8px 10px;
+    padding: 8px 22px; font-size: 22px; font-weight: 900; background: #fff; cursor: pointer; box-shadow: 3px 3px 0 #000;
+  }
+  #btn-secret-tab.active { background: #ff0055; color: #fff; }
+</style>
+</head>
+<body>
+<style>
+  #death-screen {
+    position: fixed; inset: 0; background: rgba(15, 0, 0, 0.92); display: none;
+    flex-direction: column; align-items: center; justify-content: center; z-index: 25; padding: 20px; text-align: center;
+  }
+  #death-title { font-size: 26px; color: #ff3b3b; font-weight: 900; margin-bottom: 8px; }
+  #death-reason { font-size: 15px; color: #ffd166; margin-bottom: 22px; max-width: 340px; }
+  #pill-restart-btn {
+    background: #1e293b; border: 3px solid #38bdf8; border-radius: 16px; padding: 16px 24px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .glass-anim {
+    width: 60px; height: 76px; border: 4px solid #bae6fd; border-top: none; border-radius: 0 0 12px 12px;
+    background: linear-gradient(transparent 30%, rgba(56, 189, 248, 0.5) 30%); display: flex; align-items: center; justify-content: center;
+  }
+  .tablet { width: 32px; height: 14px; background: #fff; border-radius: 10px; border: 2px solid #94a3b8; animation: fizz 0.6s infinite alternate; }
+  @keyframes fizz { from { transform: translateY(-16px) rotate(-10deg); } to { transform: translateY(14px) rotate(10deg); } }
+
+  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: none; justify-content: space-between; align-items: center; z-index: 5; }
+  .hud-box { background: rgba(0,0,0,0.8); border: 2px solid #fff; padding: 6px 10px; font-size: 12px; font-weight: bold; }
+  #btn-exit-lvl { pointer-events: auto; cursor: pointer; background: #ef4444; }
+  #controls { position: fixed; bottom: 18px; left: 18px; right: 18px; display: none; justify-content: space-between; z-index: 5; }
+  .ctrl-group { display: flex; gap: 12px; }
+  .btn-ctrl { width: 64px; height: 64px; background: rgba(0,0,0,0.45); border: 3px solid #fff; border-radius: 50%; color: #fff; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+</style>
+
+<div id="menu-screen">
+  <div class="mountains"></div>
+  <div id="bloated-kenny-wrap">
+    <div id="bloated-body">
+      <div class="hand l"></div>
+      <div id="kenny-tiny-head"><div id="kenny-tiny-face"><div id="kenny-tiny-skin"><div class="eye"></div><div class="eye"></div></div></div></div>
+      <div class="hand r"></div>
+      <h1>KENNY<br>SIMULATOR</h1>
+    </div>
+  </div>
+  <div id="secret-banner">💥 КЕННИ ЛОПНУЛ!<br>Секретный уровень «Шарики!» открыт!</div>
+  <div id="hood-start-btn">
+    <div class="hood-inner"><div class="hood-eye l"></div><div class="hood-skin"></div><div class="hood-eye r"></div><span>START</span></div>
+  </div>
+</div>
+
+<div id="levels-screen">
+  <div class="lvl-header">
+    <div id="btn-back-menu">←</div>
+    <div class="lvl-title-box">УРОВНИ</div>
+  </div>
+  <div class="tabs-bar">
+    <div class="tab-btn active" data-tab="2d">2D</div>
+    <div class="tab-btn" data-tab="3d">3D</div>
+    <div class="tab-btn" data-tab="extra">EXTRA</div>
+  </div>
+  <div id="levels-list"></div>
+  <button id="btn-secret-tab">SECRET</button>
+</div>
+
+<div id="death-screen">
+  <div id="death-title">ОНИ УБИЛИ КЕННИ! СВОЛОЧИ!</div>
+  <div id="death-reason">Причина смерти</div>
+  <button id="pill-restart-btn">
+    <div class="glass-anim"><div class="tablet"></div></div>
+    <span style="color:#fff; font-weight:bold; font-size:14px;">ВЫПИТЬ ТАБЛЕТКУ С СОДОЙ (РЕСТАРТ)</span>
+  </button>
+</div>
+
+<div id="hud">
+  <div class="hud-box" id="hud-title">Уровень 1</div>
+  <div class="hud-box" id="grav-indicator">ВНИЗ</div>
+  <div class="hud-box" id="btn-exit-lvl">МЕНЮ</div>
+</div>
+
+<div id="controls">
+  <div class="ctrl-group"><div class="btn-ctrl" id="btn-left">◀</div><div class="btn-ctrl" id="btn-right">▶</div></div>
+  <div class="btn-ctrl" id="btn-jump">▲</div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  if (type === 'bloat') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(110 + bloatClicks * 30, now); gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(now); osc.stop(now + 0.15); }
+  else if (type === 'pop') { osc.type = 'square'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(35, now + 0.4); gain.gain.setValueAtTime(0.4, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4); osc.start(now); osc.stop(now + 0.4); }
+  else if (type === 'jump') { osc.type = 'triangle'; osc.frequency.setValueAtTime(260, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.12); gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12); osc.start(now); osc.stop(now + 0.12); }
+  else if (type === 'fizz') { osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.exponentialRampToValueAtTime(1200, now + 0.35); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35); osc.start(now); osc.stop(now + 0.35); }
+  else if (type === 'die') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(50, now + 0.5); gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
+}
+
+let bloatClicks = 0;
+let secretBalloonsUnlocked = localStorage.getItem('kenny_secret_balloons') === '1';
+const bloatedWrap = document.getElementById('bloated-kenny-wrap');
+const secretBanner = document.getElementById('secret-banner');
+
+if (secretBalloonsUnlocked) { secretBanner.style.display = 'block'; secretBanner.innerHTML = '🎈 Секретный уровень «Шарики!» открыт!'; }
+
+bloatedWrap.addEventListener('click', () => {
+  if (secretBalloonsUnlocked) return;
+  bloatClicks++; playSound('bloat');
+  bloatedWrap.style.transform = `scale(${1 + bloatClicks * 0.08}) rotate(${bloatClicks % 2 === 0 ? 3 : -3}deg)`;
+  if (bloatClicks >= 5) {
+    playSound('pop'); secretBalloonsUnlocked = true; localStorage.setItem('kenny_secret_balloons', '1');
+    document.getElementById('bloated-body').style.background = '#ff2a2a';
+    document.getElementById('bloated-body').innerHTML = '💥 БАБАХ!';
+    secretBanner.style.display = 'block';
+  }
+});
+
+// Список 15 обычных + 5 секретных уровней
+const LEVELS_DATA = {
+  '2d': [
+    { id: 1, title: 'Прогулка до магазина - дело опасное', ready: true },
+    { id: 2, title: 'Остановка школьного автобуса', ready: false },
+    { id: 3, title: 'Котлеты в школьной столовой', ready: false },
+    { id: 4, title: 'Замёрзший пруд Старка', ready: false },
+    { id: 5, title: 'Побег от снежного кома', ready: false }
+  ],
+  '3d': [
+    { id: 6, title: '3D: Прогулка по Саус Парку', ready: false },
+    { id: 7, title: '3D: Супермаркет Уолл-Март', ready: false },
+    { id: 8, title: '3D: Ночной лес и Свинмедвед', ready: false },
+    { id: 9, title: '3D: Крыша начальной школы', ready: false },
+    { id: 10, title: '3D: Безумное шоссе', ready: false }
+  ],
+  'extra': [
+    { id: 11, title: '2D/3D: Сдвиг измерений', ready: false },
+    { id: 12, title: '2D/3D: Дом Картмана', ready: false },
+    { id: 13, title: '2D/3D: Лаборатория Мефесто', ready: false },
+    { id: 14, title: '2D/3D: Стройка века', ready: false },
+    { id: 15, title: '2D/3D: Финал сезона', ready: false }
+  ],
+  'secret': [
+    { id: 16, title: '🎈 Шарики! (Секретный)', ready: false, unlockKey: 'kenny_secret_balloons' },
+    { id: 17, title: '??? Секрет #2 (Внутри желудка)', ready: false },
+    { id: 18, title: '??? Секрет #3 (Ад Сатаны)', ready: false },
+    { id: 19, title: '??? Секрет #4 (Воображляндия)', ready: false },
+    { id: 20, title: '??? Секрет #5 (Мистерион)', ready: false }
+  ]
+};
+
+let currentTab = '2d';
+function renderLevels(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('btn-secret-tab').classList.toggle('active', tab === 'secret');
+
+  const list = document.getElementById('levels-list');
+  list.innerHTML = '';
+  LEVELS_DATA[tab].forEach(lvl => {
+    const card = document.createElement('div');
+    const isUnlocked = !lvl.unlockKey || localStorage.getItem(lvl.unlockKey) === '1';
+    card.className = 'lvl-card' + (lvl.ready && isUnlocked ? '' : ' locked');
+    card.textContent = isUnlocked ? lvl.title : '🔒 ' + lvl.title;
+    card.onclick = () => {
+      if (!isUnlocked) { alert('Лопни раздутого Кенни в главном меню, чтобы открыть этот уровень!'); return; }
+      if (!lvl.ready) { alert('Этот уровень в разработке! Пока доступен Уровень 1.'); return; }
+      startLevel1();
+    };
+    list.appendChild(card);
+  });
+}
+
+document.getElementById('hood-start-btn').onclick = () => {
+  document.getElementById('menu-screen').style.display = 'none';
+  document.getElementById('levels-screen').style.display = 'flex';
+  renderLevels('2d');
+};
+document.getElementById('btn-back-menu').onclick = () => {
+  document.getElementById('levels-screen').style.display = 'none';
+  document.getElementById('menu-screen').style.display = 'flex';
+};
+document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => renderLevels(btn.dataset.tab));
+document.getElementById('btn-secret-tab').onclick = () => renderLevels('secret');
+  let gameRunning = false, camera = { x: 0, y: 0 };
+const keys = { left: false, right: false, jump: false };
+const kenny = { x: 110, y: 520, w: 26, h: 36, vx: 0, vy: 0, speed: 4.2, jumpPower: 10.5, grounded: false, gravDir: 1, alive: true };
+let levelState = {};
+
+function initLevel1() {
+  kenny.x = 110; kenny.y = 520; kenny.vx = 0; kenny.vy = 0; kenny.gravDir = 1; kenny.alive = true; kenny.grounded = false;
+  levelState = {
+    platforms: [
+      { x: 0, y: 560, w: 360, h: 200, type: 'ground' },
+      { x: 40, y: 450, w: 120, h: 110, type: 'house' },
+      { x: 360, y: 630, w: 160, h: 130, type: 'soda' },
+      { x: 520, y: 560, w: 480, h: 200, type: 'ground' },
+      { x: 140, y: 310, w: 580, h: 22, type: 'sticky_ceil' },
+      { x: 140, y: 180, w: 680, h: 20, type: 'upper_floor' },
+      { x: 720, y: 200, w: 28, h: 132, type: 'sticky_wall' },
+      { x: 100, y: 60, w: 1050, h: 24, type: 'top_floor' },
+      { x: 960, y: -50, w: 150, h: 110, type: 'shop' }
+    ],
+    coin1: { x: 95, y: 410, r: 16, taken: false, targetX: 160, targetY: 135 },
+    coin2: { x: 785, y: 145, r: 16, taken: false, targetX: 160, targetY: 15 },
+    monster: { x: 640, y: 470, w: 95, h: 90 },
+    bubbles: [
+      { x: 440, startY: 610, y: 610, r: 14, timer: 0, active: false, vy: -2.8, minY: 340, maxY: 620 },
+      { x: 550, startY: 205, y: 205, r: 14, timer: 1.5, active: false, vy: 2.5, minY: 200, maxY: 325 }
+    ],
+    popSpike: { x: 145, y: 292, w: 24, h: 18, triggered: false },
+    snakeSpikes: Array.from({ length: 10 }, (_, i) => ({ x: 240 + i * 38, y: 180, w: 24, h: 20, phase: i * 0.45 })),
+    yellowZone: { x: 250, y: -20, w: 170, h: 80 },
+    speaker: { x: 295, y: -180, w: 80, h: 95, triggered: false, vy: 0 }
+  };
+  document.getElementById('grav-indicator').textContent = 'ВНИЗ';
+}
+
+function startLevel1() {
+  document.getElementById('levels-screen').style.display = 'none';
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('controls').style.display = 'flex';
+  document.getElementById('hud-title').textContent = '1. Прогулка до магазина';
+  initLevel1(); gameRunning = true;
+}
+
+function exitToLevels() {
+  gameRunning = false;
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  document.getElementById('death-screen').style.display = 'none';
+  document.getElementById('levels-screen').style.display = 'flex';
+  renderLevels(currentTab);
+}
+document.getElementById('btn-exit-lvl').onclick = exitToLevels;
+
+function die(reason) {
+  if (!kenny.alive) return;
+  kenny.alive = false; playSound('die');
+  document.getElementById('death-reason').textContent = reason;
+  document.getElementById('death-screen').style.display = 'flex';
+}
+document.getElementById('pill-restart-btn').onclick = () => {
+  playSound('fizz'); document.getElementById('death-screen').style.display = 'none'; initLevel1();
+};
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = true;
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+});
+['btn-left', 'btn-right', 'btn-jump'].forEach((id, idx) => {
+  const k = ['left', 'right', 'jump'][idx], el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
+  el.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+});
+
+function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+function update(dt) {
+  if (!gameRunning || !kenny.alive) return;
+  kenny.vx = keys.left ? -kenny.speed : (keys.right ? kenny.speed : kenny.vx * 0.75);
+  if (keys.jump && kenny.grounded) { kenny.vy = -kenny.jumpPower * kenny.gravDir; kenny.grounded = false; playSound('jump'); }
+  kenny.vy = Math.max(-13, Math.min(13, kenny.vy + 0.52 * kenny.gravDir));
+  kenny.x += kenny.vx; kenny.y += kenny.vy; kenny.grounded = false;
+
+  for (const p of levelState.platforms) {
+    if (p.type === 'house' || p.type === 'shop' || p.type === 'soda') continue;
+    if (hit(kenny, p)) {
+      if (kenny.gravDir === 1) {
+        if (kenny.vy > 0 && kenny.y + kenny.h - kenny.vy <= p.y + 10) { kenny.y = p.y - kenny.h; kenny.vy = 0; kenny.grounded = true; }
+        else if (kenny.vy < 0 && kenny.y - kenny.vy >= p.y + p.h - 10) {
+          if (p.type === 'sticky_ceil') { kenny.gravDir = -1; document.getElementById('grav-indicator').textContent = 'ПОТОЛОК'; }
+          kenny.y = p.y + p.h; kenny.vy = 0; kenny.grounded = (p.type === 'sticky_ceil');
+        }
+      } else {
+        if (kenny.vy < 0 && kenny.y - kenny.vy >= p.y + p.h - 10) { kenny.y = p.y + p.h; kenny.vy = 0; kenny.grounded = true; }
+        else if (kenny.vy > 0 && kenny.y + kenny.h - kenny.vy <= p.y + 10) { kenny.y = p.y - kenny.h; kenny.vy = 0; kenny.grounded = true; }
+      }
+    }
+  }
+  const house = levelState.platforms[1];
+  if (kenny.vy > 0 && kenny.x + kenny.w > house.x && kenny.x < house.x + house.w && kenny.y + kenny.h >= house.y && kenny.y + kenny.h - kenny.vy <= house.y + 10) {
+    kenny.y = house.y - kenny.h; kenny.vy = 0; kenny.grounded = true;
+  }
+  for (const c of [levelState.coin1, levelState.coin2]) {
+    if (!c.taken && Math.hypot(kenny.x + 13 - c.x, kenny.y + 18 - c.y) < 30) {
+      c.taken = true; kenny.x = c.targetX; kenny.y = c.targetY; kenny.vy = 0; kenny.gravDir = 1;
+      document.getElementById('grav-indicator').textContent = 'ВНИЗ'; playSound('jump');
+    }
+  }
+  if (hit(kenny, levelState.monster)) die('Кенни съел монстр! Телепортируйся через монету на крыше.');
+  if (hit(kenny, levelState.platforms[2])) die('Кенни упал в газировку и расплавился!');
+
+  for (const b of levelState.bubbles) {
+    b.timer += dt;
+    if (!b.active && b.timer >= 3.0) { b.active = true; b.timer = 0; b.y = b.startY; }
+    if (b.active) {
+      b.y += b.vy;
+      if (Math.hypot(kenny.x + 13 - b.x, kenny.y + 18 - b.y) < b.r + 14) { kenny.gravDir = 1; kenny.x = 425; kenny.y = 580; }
+      if (b.y < b.minY || b.y > b.maxY) b.active = false;
+    }
+  }
+  const ps = levelState.popSpike;
+  if (Math.abs(kenny.x - ps.x) < 75 && Math.abs(kenny.y - ps.y) < 60) ps.triggered = true;
+  if (ps.triggered && hit(kenny, ps)) die('Резко вылез скрытый шип!');
+
+  const t = performance.now() / 1000;
+  for (const s of levelState.snakeSpikes) {
+    const h = Math.max(0, (Math.sin(t * 4.5 - s.phase) - 0.2) * 24);
+    if (h > 6 && hit(kenny, { x: s.x, y: s.y - h, w: s.w, h })) die('Кенни напоролся на змейку шипов!');
+  }
+  if (hit(kenny, levelState.yellowZone)) levelState.speaker.triggered = true;
+  if (levelState.speaker.triggered) {
+    levelState.speaker.vy += 0.7; levelState.speaker.y += levelState.speaker.vy;
+    if (hit(kenny, levelState.speaker)) die('Колонка рухнула на Кенни в жёлтой зоне!');
+  }
+  if (hit(kenny, levelState.platforms[8])) { alert('🎉 ПОБЕДА! Кенни дошёл до МАГАЗА!'); exitToLevels(); }
+  if (kenny.y > 800 || kenny.y < -350) die('Кенни улетел за пределы карты!');
+
+  camera.x += (kenny.x - canvas.width / 2 - camera.x) * 0.12;
+  camera.y += (kenny.y - canvas.height / 2 - camera.y) * 0.12;
+}
+
+function draw() {
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!gameRunning) return;
+
+  ctx.save(); ctx.translate(-camera.x, -camera.y);
+  for (const p of levelState.platforms) {
+    if (p.type === 'house' || p.type === 'shop') {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+      ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = '#000'; ctx.font = 'bold 24px Courier New'; ctx.fillText(p.type === 'house' ? 'ДОМ' : 'МАГАЗ', p.x + 24, p.y + 62);
+    } else if (p.type === 'soda') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(p.x, p.y, p.w, p.h); }
+    else {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(p.x, p.y, p.w, p.h);
+      if (p.type === 'sticky_ceil') { ctx.fillStyle = '#d946ef'; ctx.fillRect(p.x, p.y + p.h - 6, p.w, 8); }
+      if (p.type === 'sticky_wall') { ctx.fillStyle = '#d946ef'; ctx.fillRect(p.x - 4, p.y, 8, p.h); }
+    }
+  }
+  const yz = levelState.yellowZone; ctx.fillStyle = 'rgba(250, 204, 21, 0.65)'; ctx.fillRect(yz.x, yz.y, yz.w, yz.h);
+  const sp = levelState.speaker;
+  ctx.save(); ctx.translate(sp.x + sp.w/2, sp.y + sp.h/2); ctx.rotate(-0.2);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+  ctx.fillRect(-sp.w/2, -sp.h/2, sp.w, sp.h); ctx.strokeRect(-sp.w/2, -sp.h/2, sp.w, sp.h);
+  ctx.beginPath(); ctx.arc(0, -18, 16, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 18, 22, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  for (const c of [levelState.coin1, levelState.coin2]) {
+    if (!c.taken) { ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+  }
+  for (const b of levelState.bubbles) {
+    if (b.active) { ctx.fillStyle = 'rgba(56, 189, 248, 0.85)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+  }
+  const ps = levelState.popSpike;
+  if (ps.triggered) { ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(ps.x, ps.y + ps.h); ctx.lineTo(ps.x + ps.w/2, ps.y); ctx.lineTo(ps.x + ps.w, ps.y + ps.h); ctx.fill(); }
+
+  const t = performance.now() / 1000; ctx.fillStyle = '#ef4444';
+  for (const s of levelState.snakeSpikes) {
+    const h = Math.max(0, (Math.sin(t * 4.5 - s.phase) - 0.2) * 24);
+      if (h > 1) {
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + s.w/2, s.y - h);
+      ctx.lineTo(s.x + s.w, s.y);
+      ctx.fill();
+    }
+  }
+
+  const m = levelState.monster;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(m.x + 45, m.y + 45, 42, 0.2 * Math.PI, 1.8 * Math.PI);
+  ctx.lineTo(m.x + 45, m.y + 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(m.x + 55, m.y + 22, 7, 0, Math.PI*2); ctx.stroke();
+
+  if (kenny.alive) {
+    ctx.save();
+    ctx.translate(kenny.x + 13, kenny.y + 18);
+    if (kenny.gravDir === -1) ctx.scale(1, -1);
+    ctx.fillStyle = '#ff6a00'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-13, -18, 26, 36, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6b3e1b'; ctx.beginPath(); ctx.arc(0, -6, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#f7cfa8'; ctx.beginPath(); ctx.arc(0, -6, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-4, -8, 3, 4); ctx.fillRect(1, -8, 3, 4);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  update((now - lastTime) / 1000);
+  lastTime = now;
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
