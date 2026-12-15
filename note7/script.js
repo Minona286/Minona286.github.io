@@ -3,12 +3,29 @@ const SALT = "note7_minona286_";
 let gameRunning = false, timeLeft = 150, timerInterval = null, defusedSet = new Set();
 let dialNumber = "", calcExpr = "", camFlashOn = true, camRecording = true;
 let brightnessVal = 100, wifiOn = true, btOn = true, ramSaverOn = false;
-let chromeTabsOpen = false, chromeMenuOpen = false, viewingPhoto = null;
-
 window.onload = () => {
+  if (localStorage.getItem("note7_portal_found") === "true") {
+    const pIcon = document.getElementById("portal-app-icon");
+    if (pIcon) pIcon.style.display = "flex";
+  }
+
+  if (Math.random() < 0.01) {
+    localStorage.setItem("note7_portal_found", "true");
+    document.getElementById("portal-screen").style.display = "flex";
+    return;
+  }
+
   if (localStorage.getItem("note7_exploded") === "true") return showDeathLockScreen();
   showLayer(localStorage.getItem("note7_user_name") ? "lock-screen" : "setup-screen");
 };
+
+function closePortal() {
+  document.getElementById("portal-screen").style.display = "none";
+  const pIcon = document.getElementById("portal-app-icon");
+  if (pIcon) pIcon.style.display = "flex";
+  if (localStorage.getItem("note7_exploded") === "true") return showDeathLockScreen();
+  showLayer(localStorage.getItem("note7_user_name") ? "lock-screen" : "setup-screen");
+}
 
 function showLayer(id) {
   document.querySelectorAll(".layer").forEach(el => el.classList.remove("active"));
