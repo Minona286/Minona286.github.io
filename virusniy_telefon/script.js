@@ -12,12 +12,13 @@ const SITES = {
 };
 
 const LEVELS = [
-  { id: 1, site: 1, name: "CS_Wallhack_Aim.apk", desc: "Троян-дроппер: кидает скрытое обновление в файлы" },
-  { id: 2, site: 1, name: "Telegram_Premium_Free.apk", desc: "Фейковый ТГ: тихо захватывает права админа" },
-  { id: 3, site: 1, name: "Switch_2_Emulator.apk", desc: "Шифровальщик: требует 4 BTC, ключ спрятан в коде" },
-  { id: 4, site: 1, name: "Virtual_Master_Pro.apk", desc: "Перехватчик: блокирует нажатия на рабочем столе" },
-  { id: 5, site: 1, name: "FNAF_2_Remastered.apk", desc: "Вайпер: стирает телефон за 10 сек после запуска!" }
+  { id: 1, site: 1, name: "CS_Wallhack_Aim.apk", desc: "Бесплатный ВХ и Аимбот без бана + автообновление баз!" },
+  { id: 2, site: 1, name: "Telegram_Premium_Free.apk", desc: "Мод официального клиента: вечный Premium и скрытие онлайна." },
+  { id: 3, site: 1, name: "Switch_2_Emulator.apk", desc: "Слитый ранний билд эмулятора Nintendo Switch 2 (60 FPS)." },
+  { id: 4, site: 1, name: "Virtual_Master_Pro.apk", desc: "Второй рабочий стол Android для запуска любых игр в окне." },
+  { id: 5, site: 1, name: "FNAF_2_Remastered.apk", desc: "Фанатский ремастер FNAF 2 на движке Unreal с RTX-графикой!" }
 ];
+
 
 window.onload = () => {
   updateProgress();
