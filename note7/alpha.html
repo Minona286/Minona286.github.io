@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Note 7 — Alpha v0.1</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
+    body { background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    #phone { width: 360px; height: 680px; background: #000; border-radius: 36px; border: 4px solid #333; display: flex; flex-direction: column; overflow: hidden; }
+    #screen { flex: 1; margin: 12px 10px; border-radius: 6px; background: linear-gradient(160deg, #00c6ff, #4a00e0); position: relative; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    .top { display: flex; justify-content: space-between; background: rgba(0,0,0,0.4); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+    .note { background: #fff9c4; color: #222; padding: 14px; border-radius: 8px; font-weight: bold; font-size: 20px; border-left: 5px solid #fbc02d; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow-y: auto; max-height: 360px; }
+    .card { background: rgba(255,255,255,0.92); color: #111; padding: 10px; border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card.ok { background: #c8e6c9; opacity: 0.7; }
+    button { background: #d50000; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .card.ok button { background: #2e7d32; }
+    .back { background: rgba(0,0,0,0.5); border: 1px solid #fff; width: 100%; padding: 10px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+<div id="phone">
+  <div id="screen">
+    <div class="top"><span id="cnt">💣 0/10</span><span>ALPHA v0.1</span><span id="tmr">05:00</span></div>
+    <div class="note">Note 7 (Первая сборка)</div>
+    <div class="grid" id="list"></div>
+    <button class="back" onclick="location.href='index.html'">🌀 Вернуться в основную версию</button>
+  </div>
+</div>
+<script>
+  const tasks = ["Быстрая зарядка", "Яркость 500%", "Вздутие АКБ", "overclock.apk", "Схема_бомбы.jpg", "Спам 9999 SMS", "Вспышка камеры", "Деление на 0", "com.samsung.boom", "Предохранитель"];
+  let done = new Set(), t = 300;
+  const list = document.getElementById("list");
+  function render() {
+    list.innerHTML = "";
+    tasks.forEach((name, i) => {
+      const ok = done.has(i);
+      const d = document.createElement("div");
+      d.className = "card" + (ok ? " ok" : "");
+      d.innerHTML = `<span>${name}</span><button onclick="fix(${i})">${ok ? "✓" : "Стоп"}</button>`;
+      list.appendChild(d);
+    });
+  }
+  function fix(i) {
+    done.add(i);
+    document.getElementById("cnt").textContent = "💣 " + done.size + "/10";
+    render();
+    if (done.size === 10) alert("Альфа-версия пройдена! Телефон остыл.");
+  }
+  setInterval(() => {
+    if (t > 0 && done.size < 10) {
+      t--;
+      document.getElementById("tmr").textContent = String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+      if (t === 0) alert("БУМ! В альфа-версии ещё не было кат-сцены и кладбища.");
+    }
+  }, 1000);
+  render();
+</script>
+</body>
+</html>
