@@ -9,7 +9,7 @@ window.onload = () => {
     if (pIcon) pIcon.style.display = "flex";
   }
 
-  if (Math.random() < 0.01) {
+  if (Math.random() < 0.2) {
     localStorage.setItem("note7_portal_found", "true");
     openGalaxyPortal();
     return;
