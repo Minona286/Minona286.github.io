@@ -274,42 +274,63 @@ function checkLvl1() {
 function winLevel(msg) {
   clearInterval(levelTimer);
   completed.add(currentLevel);
-  Use code with caution.
-localStorage.setItem("vp_done", JSON.stringify(Array.from(completed)));
-updateProgress();
-const res = document.getElementById("result-screen");
-res.className = "win";
-document.getElementById("res-icon").textContent = "🛡️✅";
-document.getElementById("res-title").textContent = "ВИРУС ОБЕЗВРЕЖЕН!";
-document.getElementById("res-desc").textContent = msg;
-res.style.display = "flex";
+  localStorage.setItem("vp_done", JSON.stringify(Array.from(completed)));
+  updateProgress();
+  const res = document.getElementById("result-screen");
+  res.className = "win";
+  document.getElementById("res-icon").textContent = "🛡️✅";
+  document.getElementById("res-title").textContent = "ВИРУС ОБЕЗВРЕЖЕН!";
+  document.getElementById("res-desc").textContent = msg;
+  res.style.display = "flex";
 }
+
 function triggerExplosion(msg) {
-clearInterval(levelTimer);
-deaths++;
-localStorage.setItem("vp_deaths", String(deaths));
-const res = document.getElementById("result-screen");
-res.className = "";
-document.getElementById("res-icon").textContent = "💥📱";
-document.getElementById("res-title").textContent = "ТЕЛЕФОН ВЗОРВАЛСЯ!";
-document.getElementById("res-desc").textContent = msg;
-res.style.display = "flex";
+  clearInterval(levelTimer);
+  deaths++;
+  localStorage.setItem("vp_deaths", String(deaths));
+  const res = document.getElementById("result-screen");
+  res.className = "";
+  document.getElementById("res-icon").textContent = "💥📱";
+  document.getElementById("res-title").textContent = "ТЕЛЕФОН ВЗОРВАЛСЯ!";
+  document.getElementById("res-desc").textContent = msg;
+  res.style.display = "flex";
 }
+
 function resetLevel() {
-currentLevel = null;
-const old = document.getElementById("virus-desktop-icon");
-if (old) old.remove();
-document.getElementById("result-screen").style.display = "none";
-document.getElementById("hud-status").textContent = "Готов к тесту";
-document.getElementById("hud-status").style.color = "#fff";
-openBrowser();
+  currentLevel = null;
+  const old = document.getElementById("virus-desktop-icon");
+  if (old) old.remove();
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("hud-status").textContent = "Готов к тесту";
+  document.getElementById("hud-status").style.color = "#fff";
+  openBrowser();
 }
+
 function toggleShade() {
-const s = document.getElementById("notif-shade");
-s.style.display = s.style.display === "block" ? "none" : "block";
+  const s = document.getElementById("notif-shade");
+  s.style.display = s.style.display === "block" ? "none" : "block";
 }
-function openRecents() { document.getElementById("recents-layer").classList.add("active"); }
-function closeRecents() { document.getElementById("recents-layer").classList.remove("active"); }
-function closeWindow() { if (currentLevel === 4 && !levelState.bypassed) return openVirusScreen(); document.getElementById("app-window").classList.remove("active"); }
-function pressHome() { if (currentLevel === 4 && !levelState.bypassed) return openVirusScreen(); document.getElementById("app-window").classList.remove("active"); closeRecents(); document.getElementById("notif-shade").style.display = "none"; }
-function pressBack() { closeWindow(); }
+
+function openRecents() {
+  document.getElementById("recents-layer").classList.add("active");
+}
+
+function closeRecents() {
+  document.getElementById("recents-layer").classList.remove("active");
+}
+
+function closeWindow() {
+  if (currentLevel === 4 && !levelState.bypassed) return openVirusScreen();
+  document.getElementById("app-window").classList.remove("active");
+}
+
+function pressHome() {
+  if (currentLevel === 4 && !levelState.bypassed) return openVirusScreen();
+  document.getElementById("app-window").classList.remove("active");
+  closeRecents();
+  document.getElementById("notif-shade").style.display = "none";
+}
+
+function pressBack() {
+  closeWindow();
+}
