@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Вирусный Телефон</title>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="phone">
+  <div id="speaker"></div>
+  <div id="brand">VIRUS LAB OS</div>
+  <div id="screen">
+    <!-- Статус-бар и шторка -->
+    <div id="statusbar" onclick="toggleShade()">
+      <span>LTE ▴▴▴▴</span>
+      <span id="hud-status">Готов к тесту</span>
+      <span>100% 🔋 ▼</span>
+    </div>
+    <div id="notif-shade">
+      <div style="font-size:11px; color:#aaa; margin-bottom:8px;">ШТОРКА УВЕДОМЛЕНИЙ (Нажми чтобы закрыть)</div>
+      <div class="shade-btn" onclick="openUtility('tasks')">⚡ Диспетчер задач (ОЗУ)</div>
+      <div class="shade-btn" onclick="openUtility('settings')">⚙️ Настройки системы</div>
+      <div class="shade-btn" onclick="toggleShade()" style="background:#333; text-align:center;">▲ Свернуть</div>
+    </div>
+
+    <!-- Рабочий стол -->
+    <div id="desktop" class="layer active">
+      <div class="top-widget">
+        <div><b>Полигон вирусов</b> • Пройдено: <span id="prog-count">0</span>/20</div>
+        <div style="font-size:11px; color:#555; margin-top:3px;">Откройте Браузер, чтобы скачать вирус</div>
+      </div>
+
+      <div class="app-grid" id="desktop-grid">
+        <div class="app-item" onclick="openBrowser()"><div class="app-icon" style="background:#1e88e5;">🌐</div><div class="app-name">Браузер</div></div>
+        <div class="app-item" onclick="openUtility('files')"><div class="app-icon" style="background:#ffb300;">📁</div><div class="app-name">Мои файлы</div></div>
+        <div class="app-item" onclick="openUtility('settings')"><div class="app-icon" style="background:#546e7a;">⚙️</div><div class="app-name">Настройки</div></div>
+        <div class="app-item" onclick="openUtility('decompiler')"><div class="app-icon" style="background:#00897b;">🧬</div><div class="app-name">Decompiler</div></div>
+        <div class="app-item" onclick="openUtility('tasks')"><div class="app-icon" style="background:#e53935;">📊</div><div class="app-name">Процессы</div></div>
+        <div class="app-item" onclick="openUtility('achievements')"><div class="app-icon" style="background:#8e24aa;">🏆</div><div class="app-name">Ачивки</div></div>
+      </div>
+    </div>
+
+    <!-- Окно приложений / Браузера / Вирусов -->
+    <div id="app-window" class="layer">
+      <div class="win-head"><span id="win-title">Окно</span><button class="win-close" onclick="closeWindow()">✕</button></div>
+      <div id="win-body"></div>
+    </div>
+
+    <!-- Окно недавних приложений -->
+    <div id="recents-layer" class="layer">
+      <div style="color:#fff; font-weight:bold; margin-bottom:10px;">Недавние приложения:</div>
+      <div class="shade-btn" onclick="openUtility('tasks')">📊 Диспетчер процессов</div>
+      <div class="shade-btn" onclick="openUtility('settings')">⚙️ Настройки</div>
+      <div class="shade-btn" onclick="closeRecents()" style="background:#444;">Отмена</div>
+    </div>
+
+    <!-- Экран взрыва / победы уровня -->
+    <div id="result-screen">
+      <div id="res-icon" style="font-size:64px;">💥</div>
+      <h2 id="res-title">ТЕЛЕФОН УНИЧТОЖЕН!</h2>
+      <p id="res-desc" style="margin:12px 0; font-size:13.5px;"></p>
+      <button class="action-btn" onclick="resetLevel()">В меню сайтов</button>
+    </div>
+  </div>
+
+  <!-- Нижние кнопки навигации -->
+  <div id="navbar">
+    <span class="nav-btn" onclick="openRecents()">▢</span>
+    <div id="home-btn" onclick="pressHome()"></div>
+    <span class="nav-btn" onclick="pressBack()">◁</span>
+  </div>
+</div>
+<script src="script.js?v=1"></script>
+</body>
+</html>
