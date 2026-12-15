@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DroidHLE Launcher &amp; Virtual Machine</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/jszip.min.js"></script>
+</head>
+<body>
+
+  <!-- ЭКРАН 1: РАБОЧИЙ СТОЛ ХОСТА (Выбор виртуалок в стиле Android) -->
+  <div class="host-desktop" id="hostDesktop">
+    <div class="host-statusbar">
+      <span>DroidHLE Host • Multi-VM</span>
+      <span id="hostRootSummary"># MAGISK / SUPERSU / KSU</span>
+      <span id="hostClock">12:00</span>
+    </div>
+
+    <div class="host-clock-widget">
+      <div class="host-time" id="hostBigClock">12:00</div>
+      <div class="host-date" id="hostDate">Выберите виртуальную машину для запуска</div>
+    </div>
+
+    <!-- Сетка иконок виртуальных машин на рабочем столе -->
+    <div class="vm-icons-grid" id="vmIconsGrid"></div>
+
+    <!-- Нижний док рабочего стола хоста -->
+    <div class="host-dock">
+      <button class="dock-item" onclick="openCreateVmModal()">
+        <span class="dock-icon">➕</span>
+        <span class="dock-label">Новая ВМ</span>
+      </button>
+      <button class="dock-item" onclick="document.getElementById('importVmJsonInput').click()">
+        <span class="dock-icon">📂</span>
+        <span class="dock-label">Импорт ВМ</span>
+      </button>
+      <button class="dock-item" onclick="openHostGlobalRootModal()">
+        <span class="dock-icon">👑</span>
+        <span class="dock-label">Все Root</span>
+      </button>
+      <input type="file" id="importVmJsonInput" accept=".json" style="display:none" onchange="importVmJson(event)">
+    </div>
+
+    <div class="host-navbar">
+      <span>◁</span>
+      <span>○</span>
+      <span>□</span>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ВНУТРИ ВИРТУАЛКИ (Дизайн 1-в-1 как на скриншоте touchHLE) -->
+  <div class="hle-vm-screen" id="hleVmScreen" style="display: none;">
+    
+    <!-- Верхняя зона для иконок установленных приложений -->
+    <div class="hle-apps-area" id="hleAppsArea">
+      <div class="hle-empty-text" id="hleEmptyText">
+        No apps were found in the<br>
+        <span id="hleDirPath">/storage/emulated/0/Android/data/org.droidhle.vm/files/apps</span><br>
+        directory.
+      </div>
+      <div class="hle-installed-grid" id="hleInstalledGrid" style="display: none;"></div>
+    </div>
+
+    <!-- Нижняя панель с 4 белыми кнопками -->
+    <div class="hle-bottom-panel">
+      <div class="hle-buttons-grid">
+        <!-- Верхний ряд (оставлен как на скриншоте: импорт файлов и настройки) -->
+        <button class="hle-pill-btn" onclick="openModal('modalFileManager')">File manager</button>
+        <button class="hle-pill-btn" onclick="openModal('modalQuickOptions')">Quick options</button>
+        
+        <!-- Нижний ряд (выход из виртуалки + Root Shell) -->
+        <button class="hle-pill-btn" onclick="exitVmToHost()">Exit VM</button>
+        <button class="hle-pill-btn" onclick="openModal('modalRootShell')">Root Shell</button>
+      </div>
+      <div class="hle-version-footer" id="hleVersionFooter">DroidHLE v1.0.0 • Android 4.4.4</div>
+    </div>
+
+    <!-- Окно запущенного APK / HLE рендера поверх экрана виртуалки -->
+    <div class="hle-app-runtime" id="hleAppRuntime" style="display: none;">
+      <div class="runtime-topbar">
+        <span id="runtimeAppName">App</span>
+        <button class="runtime-close" onclick="closeRunningApp()">✕</button>
+      </div>
+      <div class="runtime-body" id="runtimeBody"></div>
+    </div>
+
+  </div>
+
+  <!-- МОДАЛКА: File manager (Импорт файлов, установка APK, Root-проводник) -->
+  <div class="hle-modal" id="modalFileManager">
+    <div class="hle-modal-box">
+      <div class="modal-header">
+        <h3>File manager (IndexedDB VFS)</h3>
+        <button class="close-btn" onclick="closeModal('modalFileManager')">✕</button>
+      </div>
+      <div class="modal-actions-row">
+        <button class="btn-solid" onclick="document.getElementById('apkFileInput').click()">📦 Install .APK</button>
+        <button class="btn-outline" onclick="document.getElementById('anyFileInput').click()">📥 Import Files</button>
+        <button class="btn-outline" onclick="vfsCreateFolder()">📁 + Folder</button>
+        <input type="file" id="apkFileInput" accept=".apk" style="display:none" onchange="handleApkInstall(event)">
+        <input type="file" id="anyFileInput" multiple style="display:none" onchange="handleFilesImport(event)">
+      </div>
+      <div class="vfs-nav-bar">
+        <button class="btn-mini" onclick="vfsUp()">⬆ Up</button>
+        <span id="vfsPathText">/sdcard</span>
+      </div>
+      <div class="vfs-items-list" id="vfsItemsList"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Quick options (Настройки Android, Железо, GPS, Клонирование и Бэкап) -->
+  <div class="hle-modal" id="modalQuickOptions">
+    <div class="hle-modal-box">
+      <div class="modal-header">
+        <h3>Quick options</h3>
+        <button class="close-btn" onclick="closeModal('modalQuickOptions')">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <label class="lbl">Android Version (API Level)</label>
+        <select id="optVersion" onchange="saveCurrentVmOptions()">
+          <option value="1.6|4">Android 1.6 Donut (API 4)</option>
+          <option value="2.3.7|10">Android 2.3.7 Gingerbread (API 10)</option>
+          <option value="4.0.4|15">Android 4.0.4 Ice Cream Sandwich (API 15)</option>
+          <option value="4.4.4|19">Android 4.4.4 KitKat (API 19)</option>
+          <option value="5.1.1|22">Android 5.1.1 Lollipop (API 22)</option>
+          <option value="6.0.1|23">Android 6.0.1 Marshmallow (API 23)</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="lbl">RAM Size</label>
+            <select id="optRam" onchange="saveCurrentVmOptions()">
+              <option value="512">512 MB</option>
+              <option value="1024">1024 MB</option>
+              <option value="2048">2048 MB</option>
+              <option value="4096">4096 MB</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">GPU Emulation</label>
+            <select id="optGpu" onchange="saveCurrentVmOptions()">
+              <option value="Adreno (TM) 330">Adreno 330</option>
+              <option value="Mali-T760">Mali-T760</option>
+              <option value="NVIDIA Tegra K1">Tegra K1</option>
+              <option value="PowerVR SGX 544">PowerVR SGX 544</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="lbl">Device Model &amp; IMEI</label>
+        <div class="grid-2">
+          <input type="text" id="optModel" onchange="saveCurrentVmOptions()">
+          <button class="btn-outline" onclick="regenImei()">🎲 New IMEI</button>
+        </div>
+        <div class="sub-note" id="optImeiText">IMEI: 350000000000000</div>
+
+        <label class="lbl">Mock GPS (Latitude / Longitude)</label>
+        <div class="grid-2">
+          <input type="number" step="any" id="optLat" onchange="saveCurrentVmOptions()">
+          <input type="number" step="any" id="optLon" onchange="saveCurrentVmOptions()">
+        </div>
+
+        <div class="modal-actions-row" style="margin-top:14px;">
+          <button class="btn-outline" onclick="cloneActiveVm()">📑 Clone VM</button>
+          <button class="btn-outline" onclick="exportActiveVmJson()">💾 Backup (.json)</button>
+          <button class="btn-danger" onclick="deleteActiveVm()">🗑 Delete VM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Root Shell (Все виды Root + Интерактивный терминал) -->
+  <div class="hle-modal" id="modalRootShell">
+    <div class="hle-modal-box">
+      <div class="modal-header">
+        <h3>Root Engine &amp; Shell</h3>
+        <button class="close-btn" onclick="closeModal('modalRootShell')">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <label class="lbl">Superuser Implementation (Все виды Root)</label>
+        <select id="optRootMode" onchange="saveCurrentRootOptions()">
+          <option value="none">None (Stock Unrooted)</option>
+          <option value="supersu">SuperSU v2.82 (/system/xbin/su)</option>
+          <option value="magisk">Magisk v27 (Systemless + Zygisk + DenyList)</option>
+          <option value="kernelsu">KernelSU (GKI Kernel-level Root)</option>
+        </select>
+
+        <div class="check-row">
+          <label><input type="checkbox" id="optRwSystem" onchange="saveCurrentRootOptions()"> Mount /system R/W</label>
+          <label><input type="checkbox" id="optSelinux" onchange="saveCurrentRootOptions()"> SELinux Permissive</label>
+        </div>
+
+        <div class="terminal-box" id="terminalOut"></div>
+        <div class="term-cmd-row">
+          <input type="text" id="termInput" placeholder="su, id, ls, getprop, pm list, help..." onkeydown="if(event.key==='Enter') runTermCmd()">
+          <button class="btn-solid" onclick="runTermCmd()">Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Создание новой ВМ на рабочем столе хоста -->
+  <div class="hle-modal" id="modalCreateVm">
+    <div class="hle-modal-box">
+      <div class="modal-header">
+        <h3>Создать виртуальную машину</h3>
+        <button class="close-btn" onclick="closeModal('modalCreateVm')">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <label class="lbl">Имя виртуалки</label>
+        <input type="text" id="newVmName" value="Android 6.0 Root">
+
+        <label class="lbl">Версия Android</label>
+        <select id="newVmVersion">
+          <option value="1.6|4">Android 1.6 Donut (API 4)</option>
+          <option value="2.3.7|10">Android 2.3.7 Gingerbread (API 10)</option>
+          <option value="4.0.4|15">Android 4.0.4 ICS (API 15)</option>
+          <option value="4.4.4|19">Android 4.4.4 KitKat (API 19)</option>
+          <option value="5.1.1|22">Android 5.1.1 Lollipop (API 22)</option>
+          <option value="6.0.1|23" selected>Android 6.0.1 Marshmallow (API 23)</option>
+        </select>
+
+        <label class="lbl">Тип Root из коробки</label>
+        <select id="newVmRoot">
+          <option value="magisk" selected>Magisk v27 (Systemless)</option>
+          <option value="supersu">SuperSU v2.82</option>
+          <option value="kernelsu">KernelSU</option>
+          <option value="none">Без Root</option>
+        </select>
+
+        <div class="modal-actions-row" style="margin-top:14px;">
+          <button class="btn-solid" style="width:100%;" onclick="createVmFromModal()">Создать на рабочем столе</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
