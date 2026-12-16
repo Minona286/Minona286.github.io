@@ -2,171 +2,143 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Super Mario Maker Web — SMB1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body {
-      background: #1a1a1a; font-family: sans-serif; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
-    }
-    #title-screen {
-      position: fixed; inset: 0; background: #ffd800; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 24px; z-index: 50;
-    }
-    #title-screen.hidden { display: none; }
-    .logo-box {
-      background: #fff; border: 6px solid #222; border-radius: 20px; padding: 20px 36px;
-      box-shadow: 0 8px 0 rgba(0,0,0,0.25); text-align: center;
-    }
-    .logo-box h1 { font-size: 36px; font-weight: 900; color: #e60012; }
-    .logo-box p { font-size: 15px; font-weight: bold; color: #555; margin-top: 6px; }
-    .menu-btns { display: flex; gap: 20px; }
-    .big-btn {
-      padding: 18px 34px; font-size: 22px; font-weight: 900; color: #fff;
-      border: 4px solid #fff; border-radius: 16px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.3);
-    }
-    #btn-make { background: #ff9500; }
-    #btn-course { background: #00a832; }
-
-    /* Главный контейнер редактора в стиле Wii U */
-    #smm-frame {
-      width: 960px; max-width: 100vw; background: #f4f4f0; border: 4px solid #d8d8d0;
-      border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    }
-    /* Верхняя желтая панель */
-    #top-bar {
-      height: 62px; background: #ffd800; border-bottom: 3px solid #d49b00;
-      display: flex; align-items: center; padding: 0 8px; gap: 6px;
-    }
-    #style-card {
-      width: 110px; height: 48px; background-image: url('gamestyles.png');
-      background-size: 220px 96px; background-position: -110px -48px;
-      image-rendering: pixelated; border: 3px solid #fff; border-radius: 8px;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.25); flex-shrink: 0;
-    }
-    #palette {
-      display: flex; gap: 3px; background: rgba(255,255,255,0.65); padding: 3px;
-      border-radius: 9px; border: 2px solid #e0a800; overflow-x: auto; flex: 1;
-    }
-    .tool-slot {
-      width: 38px; height: 38px; background: #fff; border: 2px solid #ccc;
-      border-radius: 7px; cursor: pointer; display: flex; align-items: center;
-      justify-content: center; flex-shrink: 0;
-    }
-    .tool-slot.active { border-color: #ff2a1a; background: #fff4f2; box-shadow: 0 0 0 2px #ff2a1a; }
-    .icon-canvas { width: 32px; height: 32px; image-rendering: pixelated; }
-    #home-btn {
-      width: 44px; height: 44px; border-radius: 8px; border: 3px solid #fff;
-      background: #ffb800; color: #5a3a00; font-size: 20px; font-weight: bold; cursor: pointer; flex-shrink: 0;
-    }
-
-    /* Средняя зона: левая колонка + холст + правая колонка */
-    #middle-area { display: flex; position: relative; background: #000; }
-    #left-dock {
-      width: 64px; background: rgba(245,245,240,0.92); border-right: 2px solid #ccc;
-      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 10px; z-index: 10;
-    }
-    #theme-btn {
-      width: 48px; height: 48px; border-radius: 8px; border: 3px solid #fff;
-      background-image: url('themes_smm1.png'); background-size: 144px 96px;
-      background-position: 0px -48px; image-rendering: pixelated; cursor: pointer;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.3);
-    }
-    #theme-menu {
-      position: absolute; top: 8px; left: 68px; background: #fff; padding: 8px;
-      border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-      display: none; grid-template-columns: repeat(3, 48px); gap: 6px; z-index: 30;
-    }
+    html, body { width: 100%; height: 100%; background: #111; font-family: sans-serif; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #wiiu-screen { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; background: #f4f4f0; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    #splash-screen { position: absolute; inset: 0; background: #ffd800; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    #splash-screen.hidden, #title-screen.hidden { display: none; }
+    .splash-logo { font-size: clamp(24px, 4.5vw, 48px); font-weight: 900; color: #1a1a1a; text-align: center; }
+    #press-a-btn { padding: 12px 28px; background: #fff; border: 4px solid #1a1a1a; border-radius: 30px; font-size: 18px; font-weight: 900; cursor: pointer; }
+    #tut-modal { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); width: 72%; max-width: 540px; background: #ffd800; border: 5px solid #fff; border-radius: 18px; padding: 16px 20px; text-align: center; z-index: 65; display: none; flex-direction: column; gap: 12px; }
+    #tut-modal.open { display: flex; }
+    #tut-text { font-size: clamp(14px, 2vw, 18px); font-weight: 900; color: #3a2600; }
+    #tut-ok-btn { align-self: center; padding: 8px 26px; background: #253447; color: #fff; border: 3px solid #fff; border-radius: 10px; font-weight: 900; cursor: pointer; }
+    #title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; background: linear-gradient(180deg, rgba(92,148,252,0.5), rgba(0,0,0,0.25)); }
+    #title-screen.dimmed { background: rgba(35, 40, 30, 0.78); }
+    .smm-logo { text-align: center; margin-bottom: 18px; text-shadow: 0 3px 0 #fff, 0 -3px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff; }
+    .top-w { font-size: clamp(18px, 2.5vw, 26px); font-weight: 900; color: #1a1a1a; }
+    .main-w { font-size: clamp(28px, 4.6vw, 48px); font-weight: 900; color: #1a1a1a; line-height: 1; }
+    #main-clappers { display: flex; gap: 26px; }
+    .menu-clapper { width: clamp(100px, 14vw, 136px); height: clamp(70px, 10vw, 94px); border-radius: 10px; overflow: hidden; border: 3px solid #fff; cursor: pointer; display: flex; flex-direction: column; }
+    .mc-top { height: 22%; background: repeating-linear-gradient(-45deg, #fff, #fff 7px, #253447 7px, #253447 14px); }
+    .mc-body { flex: 1; background: #253447; color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+        #play-sub { display: none; flex-direction: column; gap: 12px; width: 320px; max-width: 85%; }
+    #play-sub.open, #challenge-screen.open { display: flex; }
+    .yellow-bar-btn { height: 48px; background: #ffd800; border: 3px solid #fff; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; gap: 12px; cursor: pointer; font-size: 17px; font-weight: 900; color: #3a2800; }
+    .yb-ico { width: 32px; height: 32px; border-radius: 7px; background: #e60012; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    #back-arrow-btn { position: absolute; bottom: 14px; left: 14px; width: 44px; height: 44px; background: #ffd800; border: 3px solid #fff; border-radius: 10px; font-size: 22px; font-weight: 900; cursor: pointer; display: none; }
+    #back-arrow-btn.open { display: block; }
+    #challenge-screen { position: absolute; inset: 0; background: #1e6273; display: none; flex-direction: column; align-items: center; justify-content: space-between; z-index: 55; color: #fff; }
+    .ch-header { width: 100%; height: 40px; background: #143642; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .ch-map { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.2); padding: 16px 22px; border-radius: 14px; }
+    .ch-dot { width: 26px; height: 26px; border-radius: 50%; background: #4db8c4; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+    .ch-dot.active { background: #ffd800; color: #222; }
+    .ch-footer { width: 100%; background: #f4f4f0; color: #333; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+    #ch-start-btn { padding: 8px 24px; background: #fff; border: 3px solid #bbb; border-radius: 10px; font-weight: 900; cursor: pointer; }
+    #top-bar { height: 13%; background: #ffd800; border-bottom: 3px solid #d49b00; display: flex; align-items: center; padding: 0 8px; gap: 6px; }
+    #style-card { height: 82%; aspect-ratio: 123/53; background-image: url('gamestyles.png'); background-size: 200% 200%; background-position: 100% 100%; image-rendering: pixelated; border: 2px solid #fff; border-radius: 7px; flex-shrink: 0; }
+    #palette { display: flex; gap: 3px; background: rgba(255,255,255,0.65); padding: 3px; border-radius: 8px; border: 2px solid #e0a800; overflow-x: auto; flex: 1; height: 84%; align-items: center; }
+    .tool-slot { height: 92%; aspect-ratio: 1/1; background: #fff; border: 2px solid #ccc; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tool-slot.active { border-color: #ff2a1a; background: #fff4f2; }
+    .icon-canvas { width: 88%; height: 88%; image-rendering: pixelated; }
+    #home-btn { height: 80%; aspect-ratio: 1/1; border-radius: 8px; border: 2px solid #fff; background: #ffb800; font-size: 18px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    #side-drawer { position: absolute; top: 0; right: -260px; width: 245px; height: 100%; background: #ffd800; border-left: 4px solid #fff; z-index: 40; padding: 12px; display: flex; flex-direction: column; gap: 8px; transition: right 0.2s; }
+    #side-drawer.open { right: 0; }
+    .drawer-item { background: #fff; border-radius: 9px; padding: 10px; font-weight: 900; color: #333; cursor: pointer; font-size: 14px; }
+    #middle-area { flex: 1; display: flex; position: relative; background: #000; overflow: hidden; }
+    #left-dock, #right-dock { width: 6.5%; background: rgba(245,245,240,0.92); display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 8px; z-index: 10; }
+    #theme-btn { width: 82%; aspect-ratio: 1/1; border-radius: 7px; border: 2px solid #fff; background-image: url('themes_smm1.png'); background-size: 300% 200%; background-position: 0% 100%; image-rendering: pixelated; cursor: pointer; }
+    #theme-menu { position: absolute; top: 6px; left: 7.5%; background: #fff; padding: 6px; border-radius: 10px; display: none; grid-template-columns: repeat(3, 40px); gap: 5px; z-index: 30; }
     #theme-menu.open { display: grid; }
-    .theme-opt {
-      width: 48px; height: 48px; border-radius: 6px; border: 2px solid #ccc;
-      background-image: url('themes_smm1.png'); background-size: 144px 96px; image-rendering: pixelated; cursor: pointer;
-    }
-    .th-airship { background-position: 0px 0px; } .th-castle { background-position: -48px 0px; }
-    .th-ghost { background-position: -96px 0px; } .th-overworld { background-position: 0px -48px; }
-    .th-underground { background-position: -48px -48px; } .th-underwater { background-position: -96px -48px; }
-
-    /* Кинохлопушка PLAY в левом нижнем углу */
-    #play-clapper {
-      margin-top: auto; width: 54px; height: 56px; border-radius: 8px; overflow: hidden;
-      border: 2px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,0.4); cursor: pointer;
-      display: flex; flex-direction: column;
-    }
-    .clapper-top {
-      height: 14px;
-      background: repeating-linear-gradient(-45deg, #fff, #fff 5px, #1d2b53 5px, #1d2b53 10px);
-    }
-    .clapper-body {
-      flex: 1; background: #1d2b53; color: #fff; font-size: 13px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .theme-opt { width: 40px; height: 40px; border-radius: 5px; border: 2px solid #ccc; background-image: url('themes_smm1.png'); background-size: 300% 200%; image-rendering: pixelated; cursor: pointer; }
+    .th-airship { background-position: 0% 0%; } .th-castle { background-position: 50% 0%; } .th-ghost { background-position: 100% 0%; }
+    .th-overworld { background-position: 0% 100%; } .th-underground { background-position: 50% 100%; } .th-underwater { background-position: 100% 100%; }
+    #play-clapper { margin-top: auto; width: 86%; aspect-ratio: 1/1.05; border-radius: 7px; overflow: hidden; border: 2px solid #fff; cursor: pointer; display: flex; flex-direction: column; }
+    .clapper-top { height: 24%; background: repeating-linear-gradient(-45deg, #fff, #fff 4px, #1d2b53 4px, #1d2b53 8px); }
+    .clapper-body { flex: 1; background: #1d2b53; color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
     #play-clapper.playing .clapper-body { background: #00a832; }
-
     #canvas-wrap { flex: 1; position: relative; overflow: hidden; }
-    #editor-canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: crosshair; }
-
-    /* Правая боковая панель с ластиком и ракетой */
-    #right-dock {
-      width: 58px; background: rgba(245,245,240,0.92); border-left: 2px solid #ccc;
-      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 10px; z-index: 10;
-    }
-    .side-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff;
-      background: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center;
-    }
+    #editor-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: crosshair; }
+    .side-btn { width: 78%; aspect-ratio: 1/1; border-radius: 50%; border: 2px solid #fff; background: #fff; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .side-btn.active { border-color: #ff2a1a; background: #ffe5e5; }
     #clear-btn { margin-top: auto; background: #ff3b30; color: #fff; }
-
-    /* Нижняя шкала прокрутки уровня */
-    #scroll-bar {
-      height: 30px; background: #e8e8e0; border-top: 2px solid #ccc;
-      display: flex; align-items: center; padding: 0 12px; gap: 10px; font-size: 12px; font-weight: bold; color: #444;
-    }
-    #cam-slider { flex: 1; cursor: pointer; accent-color: #ff9500; }
-
-    #touch-controls {
-      display: flex; justify-content: space-between; width: 960px; max-width: 100vw; padding: 6px 16px; background: #111;
-    }
-    .t-group { display: flex; gap: 12px; }
-    .t-btn { width: 56px; height: 46px; border-radius: 10px; border: 2px solid #555; background: #2a2a2a; color: #fff; font-size: 18px; }
+    #scroll-bar { height: 6.5%; background: #e8e8e0; border-top: 2px solid #ccc; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 11px; font-weight: bold; }
+    #cam-slider { flex: 1; accent-color: #ff9500; }
+    #touch-hud { position: absolute; bottom: 8%; left: 8%; right: 8%; pointer-events: none; display: none; justify-content: space-between; z-index: 25; }
+    #touch-hud.active { display: flex; }
+    .t-group { display: flex; gap: 10px; pointer-events: auto; }
+    .t-btn { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); background: rgba(0,0,0,0.4); color: #fff; font-size: 18px; }
   </style>
 </head>
 <body>
-  <div id="title-screen">
-    <div class="logo-box"><h1>SUPER MARIO MAKER</h1><p>WEB EDITION • СТИЛЬ: SUPER MARIO BROS.</p></div>
-    <div class="menu-btns">
-      <button class="big-btn" id="btn-make">🔨 СОЗДАТЬ</button>
-      <button class="big-btn" id="btn-course">▶ ИГРАТЬ</button>
+  <div id="wiiu-screen">
+    <div id="splash-screen">
+      <div class="splash-logo">SUPER MARIO MAKER</div>
+      <canvas id="splash-mario" width="64" height="64" style="image-rendering:pixelated;"></canvas>
+      <button id="press-a-btn">PRESS A / НАЧАТЬ</button>
     </div>
-  </div>
 
-  <div id="smm-frame">
-    <div id="top-bar">
-      <div id="style-card" title="Super Mario Bros."></div>
-      <div id="palette">
-        <div class="tool-slot active" data-tool="ground" title="Земля"><canvas class="icon-canvas" id="ico-ground" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="brick" title="Кирпич"><canvas class="icon-canvas" id="ico-brick" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="question" title="Блок ?"><canvas class="icon-canvas" id="ico-question" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="hard" title="Твердый блок"><canvas class="icon-canvas" id="ico-hard" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="pipe" title="Труба"><canvas class="icon-canvas" id="ico-pipe" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="coin" title="Монетка"><canvas class="icon-canvas" id="ico-coin" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="mario" title="Марио"><canvas class="icon-canvas" id="ico-mario" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="mushroom" title="Супер-гриб"><canvas class="icon-canvas" id="ico-mush" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="flower" title="Огненный цветок"><canvas class="icon-canvas" id="ico-flower" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="big" title="Огромный гриб"><canvas class="icon-canvas" id="ico-big" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="goomba" title="Гумба"><canvas class="icon-canvas" id="ico-goomba" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="koopa" title="Купа"><canvas class="icon-canvas" id="ico-koopa" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="spiny" title="Спини"><canvas class="icon-canvas" id="ico-spiny" width="32" height="32"></canvas></div>
-        <div class="tool-slot" data-tool="goal" title="Финиш"><canvas class="icon-canvas" id="ico-goal" width="32" height="32"></canvas></div>
+    <div id="tut-modal">
+      <div id="tut-text">Ой! Похоже, кто-то оставил этот уровень недоделанным... Тебе предстоит его завершить!</div>
+      <button id="tut-ok-btn">Edit</button>
+    </div>
+
+    <div id="title-screen" class="hidden">
+      <div class="smm-logo"><div class="top-w">SUPER</div><div class="main-w">MARIO MAKER</div></div>
+      <div id="main-clappers">
+        <div class="menu-clapper" id="btn-make"><div class="mc-top"></div><div class="mc-body">Make</div></div>
+        <div class="menu-clapper" id="btn-play-menu"><div class="mc-top"></div><div class="mc-body">Play</div></div>
       </div>
-      <button id="home-btn" title="Меню">☰</button>
+      <div id="play-sub">
+        <div class="yellow-bar-btn" id="btn-10mario"><div class="yb-ico">×10</div><span>10 Mario Challenge</span></div>
+        <div class="yellow-bar-btn" id="btn-world"><div class="yb-ico" style="background:#00a832;">🪐</div><span>Course World</span></div>
+      </div>
+      <button id="back-arrow-btn">↩</button>
+    </div>
+
+    <div id="challenge-screen">
+      <div class="ch-header">10 MARIO CHALLENGE</div>
+      <div class="ch-map"><span>🏰</span><div class="ch-dot active">1</div><div class="ch-dot">2</div><div class="ch-dot">3</div><div class="ch-dot">4</div><div class="ch-dot">5</div><div class="ch-dot">6</div><div class="ch-dot">7</div><div class="ch-dot">8</div><span>🏯</span></div>
+      <div class="ch-footer">
+        <span style="font-size:12px; font-weight:bold;">Пройди уровни с запасом в 10 жизней!</span>
+        <div style="display:flex; gap:8px;"><button id="ch-back-btn" style="padding:6px 14px; border-radius:8px; border:2px solid #bbb; font-weight:bold;">Назад</button><button id="ch-start-btn">Start</button></div>
+      </div>
+    </div>
+
+    <div id="side-drawer">
+      <div style="display:flex; justify-content:space-between; font-weight:900;"><span>MAIN MENU</span><button id="close-drawer" style="padding:2px 8px;">✕</button></div>
+      <div class="drawer-item" id="dr-maker">🔨 Course Maker</div>
+      <div class="drawer-item" id="dr-10mario">🍄 10 Mario Challenge</div>
+      <div class="drawer-item" id="dr-tut">🎓 Обучение (Туториал)</div>
+      <div class="drawer-item" id="dr-title">🏠 Title Screen</div>
+    </div>
+        <div id="top-bar">
+      <div id="style-card"></div>
+      <div id="palette">
+        <div class="tool-slot active" data-tool="ground"><canvas class="icon-canvas" id="ico-ground" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="brick"><canvas class="icon-canvas" id="ico-brick" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="question"><canvas class="icon-canvas" id="ico-question" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="hard"><canvas class="icon-canvas" id="ico-hard" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="pipe"><canvas class="icon-canvas" id="ico-pipe" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="coin"><canvas class="icon-canvas" id="ico-coin" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="mario"><canvas class="icon-canvas" id="ico-mario" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="mushroom"><canvas class="icon-canvas" id="ico-mush" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="flower"><canvas class="icon-canvas" id="ico-flower" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="big"><canvas class="icon-canvas" id="ico-big" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="goomba"><canvas class="icon-canvas" id="ico-goomba" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="koopa"><canvas class="icon-canvas" id="ico-koopa" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="spiny"><canvas class="icon-canvas" id="ico-spiny" width="32" height="32"></canvas></div>
+        <div class="tool-slot" data-tool="goal"><canvas class="icon-canvas" id="ico-goal" width="32" height="32"></canvas></div>
+      </div>
+      <button id="home-btn">☰</button>
     </div>
 
     <div id="middle-area">
       <div id="left-dock">
-        <div id="theme-btn" class="th-overworld" title="Тема уровня"></div>
+        <div id="theme-btn" class="th-overworld"></div>
         <div id="theme-menu">
           <div class="theme-opt th-overworld" data-theme="overworld"></div>
           <div class="theme-opt th-underground" data-theme="underground"></div>
@@ -175,35 +147,24 @@
           <div class="theme-opt th-airship" data-theme="airship"></div>
           <div class="theme-opt th-castle" data-theme="castle"></div>
         </div>
-        <div id="play-clapper" title="Играть / Редактировать">
-          <div class="clapper-top"></div>
-          <div class="clapper-body" id="clapper-text">Play</div>
+        <div id="play-clapper"><div class="clapper-top"></div><div class="clapper-body" id="clapper-text">Play</div></div>
+      </div>
+      <div id="canvas-wrap">
+        <canvas id="editor-canvas" width="832" height="480"></canvas>
+        <div id="touch-hud">
+          <div class="t-group"><button class="t-btn" id="t-left">◀</button><button class="t-btn" id="t-right">▶</button></div>
+          <div class="t-group"><button class="t-btn" id="t-jump">▲</button></div>
         </div>
       </div>
-
-      <div id="canvas-wrap"><canvas id="editor-canvas" width="832" height="480"></canvas></div>
-
       <div id="right-dock">
-        <button class="side-btn" id="eraser-btn" data-tool="erase" title="Ластик">✕</button>
-        <button class="side-btn" id="clear-btn" title="Сброс уровня">🚀</button>
+        <button class="side-btn" id="eraser-btn" data-tool="erase">✕</button>
+        <button class="side-btn" id="clear-btn">🚀</button>
       </div>
     </div>
-
-    <div id="scroll-bar">
-      <span>START</span>
-      <input type="range" id="cam-slider" min="0" max="94" value="0">
-      <span id="cam-pos">1 / 120</span>
-      <span>GOAL</span>
-    </div>
-  </div>
-
-  <div id="touch-controls">
-    <div class="t-group"><button class="t-btn" id="t-left">◀</button><button class="t-btn" id="t-right">▶</button></div>
-    <div class="t-group"><button class="t-btn" id="t-jump">▲</button></div>
+    <div id="scroll-bar"><span>START</span><input type="range" id="cam-slider" min="0" max="94" value="0"><span id="cam-pos">1 / 120</span><span>GOAL</span></div>
   </div>
     <script>
-    const canvas = document.getElementById('editor-canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.getElementById('editor-canvas'), ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     const TILE = 32, LEVEL_COLS = 120, VIEW_COLS = 26, ROWS = 15;
 
@@ -216,7 +177,7 @@
           const imgData = octx.getImageData(0, 0, off.width, off.height), d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
             for (const c of bgColors) {
-              if (Math.abs(d[i]-c[0])<=6 && Math.abs(d[i+1]-c[1])<=6 && Math.abs(d[i+2]-c[2])<=6) { d[i+3] = 0; break; }
+              if (Math.abs(d[i]-c[0])<=8 && Math.abs(d[i+1]-c[1])<=8 && Math.abs(d[i+2]-c[2])<=8) { d[i+3] = 0; break; }
             }
           }
           octx.putImageData(imgData, 0, 0); resolve(off);
@@ -226,44 +187,51 @@
 
     let marioSheet = null, tileSheet = null, enemySheet = null, palSheet = null;
     const M_SPR = {
-      smallIdle: {x:1,y:1,w:16,h:16}, smallRun1: {x:18,y:1,w:16,h:16}, smallJump: {x:86,y:1,w:16,h:16},
-      bigIdle: {x:1,y:18,w:16,h:32}, bigRun1: {x:18,y:18,w:16,h:32}, bigJump: {x:86,y:18,w:16,h:32},
-      fireIdle: {x:1,y:51,w:16,h:32}, fireRun1: {x:18,y:51,w:16,h:32}, fireJump: {x:86,y:51,w:16,h:32},
-      megaIdle: {x:1,y:117,w:32,h:32}, megaJump: {x:166,y:117,w:32,h:32},
-      mushroom: {x:1,y:183,w:16,h:16}, flower: {x:52,y:183,w:16,h:16}, big: {x:1,y:200,w:32,h:32}
+      smallIdle:{x:1,y:1,w:16,h:16}, smallRun1:{x:18,y:1,w:16,h:16}, smallJump:{x:86,y:1,w:16,h:16},
+      bigIdle:{x:1,y:18,w:16,h:32}, bigRun1:{x:18,y:18,w:16,h:32}, bigJump:{x:86,y:18,w:16,h:32},
+      fireIdle:{x:1,y:51,w:16,h:32}, fireRun1:{x:18,y:51,w:16,h:32}, fireJump:{x:86,y:51,w:16,h:32},
+      megaIdle:{x:1,y:117,w:32,h:32}, megaJump:{x:166,y:117,w:32,h:32},
+      mushroom:{x:1,y:183,w:16,h:16}, flower:{x:52,y:183,w:16,h:16}, big:{x:1,y:200,w:32,h:32}
     };
     const E_SPR = {
-      goomba1: {x:1,y:545,w:16,h:16}, goomba2: {x:18,y:545,w:16,h:16}, goombaFlat: {x:35,y:545,w:16,h:16},
-      koopa1: {x:1,y:630,w:16,h:24}, koopa2: {x:18,y:630,w:16,h:24}, shell: {x:52,y:638,w:16,h:16},
-      spiny1: {x:1,y:749,w:16,h:16}, spiny2: {x:18,y:749,w:16,h:16}
+      goomba1:{x:1,y:69,w:16,h:16}, goomba2:{x:18,y:69,w:16,h:16}, goombaFlat:{x:35,y:69,w:16,h:16},
+      koopa1:{x:1,y:1,w:16,h:32}, koopa2:{x:18,y:1,w:16,h:32}, shell:{x:69,y:17,w:16,h:16},
+      spiny1:{x:1,y:222,w:16,h:16}, spiny2:{x:18,y:222,w:16,h:16}
     };
     const COMMON = {
-      pipeTL: {x:171,y:1,w:16,h:16}, pipeTR: {x:188,y:1,w:16,h:16}, pipeBL: {x:171,y:18,w:16,h:16}, pipeBR: {x:188,y:18,w:16,h:16},
-      coin: {x:171,y:545,w:16,h:16}, flagTop: {x:477,y:681,w:16,h:16}, flagPole: {x:477,y:698,w:16,h:16}, flagBanner: {x:460,y:698,w:16,h:16}, castle: {x:1,y:817,w:80,h:80}
+      pipeTL:{x:137,y:1,w:16,h:16}, pipeTR:{x:154,y:1,w:16,h:16}, pipeBL:{x:137,y:18,w:16,h:16}, pipeBR:{x:154,y:18,w:16,h:16},
+      coin:{x:120,y:545,w:16,h:16}, castle:{x:1,y:817,w:80,h:80}
     };
     const PAL_ICO = {
-      brick: {x:80,y:32,w:16,h:16}, hard: {x:32,y:80,w:16,h:16}, question: {x:96,y:80,w:16,h:16},
-      pipe: {x:192,y:16,w:16,h:16}, coin: {x:144,y:16,w:16,h:16}, mushroom: {x:160,y:16,w:16,h:16},
-      flower: {x:32,y:32,w:16,h:16}, big: {x:192,y:96,w:16,h:16}, goomba: {x:32,y:112,w:16,h:16},
-      koopa: {x:32,y:128,w:16,h:16}, spiny: {x:192,y:144,w:16,h:16}
+      brick:{x:16,y:144,w:16,h:16}, hard:{x:16,y:80,w:16,h:16}, question:{x:96,y:80,w:16,h:16}, pipe:{x:192,y:16,w:16,h:16},
+      coin:{x:144,y:16,w:16,h:16}, mushroom:{x:96,y:144,w:16,h:16}, flower:{x:16,y:32,w:16,h:16}, big:{x:176,y:96,w:16,h:16},
+      goomba:{x:32,y:112,w:16,h:16}, koopa:{x:96,y:112,w:16,h:16}, spiny:{x:176,y:144,w:16,h:16}
     };
     const THEMES = {
-      overworld: { bg:'#5c94fc', groundTop:{x:18,y:1,w:16,h:16}, groundMid:{x:18,y:18,w:16,h:16}, brick:{x:1,y:1,w:16,h:16}, hard:{x:1,y:35,w:16,h:16}, question:{x:1,y:545,w:16,h:16}, empty:{x:52,y:545,w:16,h:16} },
-      underground: { bg:'#000000', groundTop:{x:18,y:171,w:16,h:16}, groundMid:{x:18,y:188,w:16,h:16}, brick:{x:1,y:171,w:16,h:16}, hard:{x:1,y:205,w:16,h:16}, question:{x:1,y:562,w:16,h:16}, empty:{x:52,y:562,w:16,h:16} },
-      underwater: { bg:'#2038ec', groundTop:{x:239,y:1,w:16,h:16}, groundMid:{x:239,y:18,w:16,h:16}, brick:{x:222,y:1,w:16,h:16}, hard:{x:222,y:35,w:16,h:16}, question:{x:1,y:545,w:16,h:16}, empty:{x:52,y:545,w:16,h:16} },
-      ghost: { bg:'#181828', groundTop:{x:239,y:171,w:16,h:16}, groundMid:{x:239,y:188,w:16,h:16}, brick:{x:222,y:171,w:16,h:16}, hard:{x:222,y:205,w:16,h:16}, question:{x:1,y:545,w:16,h:16}, empty:{x:52,y:545,w:16,h:16} },
-      airship: { bg:'#5c94fc', groundTop:{x:460,y:1,w:16,h:16}, groundMid:{x:460,y:18,w:16,h:16}, brick:{x:443,y:1,w:16,h:16}, hard:{x:443,y:35,w:16,h:16}, question:{x:1,y:545,w:16,h:16}, empty:{x:52,y:545,w:16,h:16} },
-      castle: { bg:'#000000', groundTop:{x:460,y:171,w:16,h:16}, groundMid:{x:460,y:188,w:16,h:16}, brick:{x:443,y:171,w:16,h:16}, hard:{x:443,y:205,w:16,h:16}, question:{x:1,y:579,w:16,h:16}, empty:{x:52,y:579,w:16,h:16} }
+      overworld:{bg:'#5c94fc',groundTop:{x:1,y:1,w:16,h:16},groundMid:{x:1,y:18,w:16,h:16},brick:{x:18,y:1,w:16,h:16},hard:{x:35,y:1,w:16,h:16},question:{x:1,y:545,w:16,h:16},empty:{x:52,y:545,w:16,h:16}},
+      underground:{bg:'#000',groundTop:{x:1,y:171,w:16,h:16},groundMid:{x:1,y:188,w:16,h:16},brick:{x:18,y:171,w:16,h:16},hard:{x:35,y:171,w:16,h:16},question:{x:1,y:562,w:16,h:16},empty:{x:52,y:562,w:16,h:16}},
+      underwater:{bg:'#2038ec',groundTop:{x:222,y:1,w:16,h:16},groundMid:{x:222,y:18,w:16,h:16},brick:{x:239,y:1,w:16,h:16},hard:{x:256,y:1,w:16,h:16},question:{x:1,y:545,w:16,h:16},empty:{x:52,y:545,w:16,h:16}},
+      ghost:{bg:'#181828',groundTop:{x:222,y:171,w:16,h:16},groundMid:{x:222,y:188,w:16,h:16},brick:{x:239,y:171,w:16,h:16},hard:{x:256,y:171,w:16,h:16},question:{x:1,y:545,w:16,h:16},empty:{x:52,y:545,w:16,h:16}},
+      airship:{bg:'#5c94fc',groundTop:{x:443,y:1,w:16,h:16},groundMid:{x:443,y:18,w:16,h:16},brick:{x:460,y:1,w:16,h:16},hard:{x:477,y:1,w:16,h:16},question:{x:1,y:545,w:16,h:16},empty:{x:52,y:545,w:16,h:16}},
+      castle:{bg:'#000',groundTop:{x:443,y:171,w:16,h:16},groundMid:{x:443,y:188,w:16,h:16},brick:{x:460,y:171,w:16,h:16},hard:{x:477,y:171,w:16,h:16},question:{x:1,y:579,w:16,h:16},empty:{x:52,y:579,w:16,h:16}}
     };
           let currentTheme = 'overworld', selectedTool = 'ground', isPlaying = false, camX = 0;
-    let spawn = { col: 3, row: 12 }, goalCol = 105, blocks = [], looseItems = [], enemies = [];
+    let spawn = { col: 3, row: 12 }, goalCol = 42, blocks = [], looseItems = [], enemies = [], tutPhase = 'none';
 
     function placePipe(c, topRow) {
       for (let r = topRow; r <= 12; r++) {
         blocks = blocks.filter(b => !(b.col === c && b.row === r) && !(b.col === c + 1 && b.row === r));
-        blocks.push({ col: c, row: r, type: r === topRow ? 'pipeTL' : 'pipeBL', content: null });
-        blocks.push({ col: c + 1, row: r, type: r === topRow ? 'pipeTR' : 'pipeBR', content: null });
+        blocks.push({ col: c, row: r, type: r === topRow ? 'pipeTL' : 'pipeBL', content: null }, { col: c + 1, row: r, type: r === topRow ? 'pipeTR' : 'pipeBR', content: null });
       }
+    }
+
+    function buildTutorialLevel() {
+      currentTheme = 'overworld'; blocks = []; looseItems = []; enemies = []; spawn = { col: 3, row: 12 }; goalCol = 42;
+      for (let c = 0; c < 55; c++) blocks.push({ col: c, row: 13, type: 'ground', content: null }, { col: c, row: 14, type: 'ground', content: null });
+      blocks.push({ col: 8, row: 9, type: 'question', content: 'mushroom' }, { col: 10, row: 9, type: 'brick', content: null }, { col: 11, row: 9, type: 'question', content: null });
+      placePipe(16, 11);
+      for (let step = 0; step < 3; step++) for (let r = 12; r >= 12 - step; r--) blocks.push({ col: 28 + step, row: r, type: 'hard', content: null });
+      blocks.push({ col: 33, row: 12, type: 'brick', content: null });
     }
 
     function buildDefaultLevel() {
@@ -278,18 +246,23 @@
       for (let i = 0; i < 4; i++) looseItems.push({ col: 16 + i, row: 7, type: 'coin' });
       enemies.push({ col: 12, row: 12, type: 'goomba' }, { col: 19, row: 12, type: 'koopa' }, { col: 38, row: 12, type: 'spiny' });
     }
-    buildDefaultLevel();
 
     const BG_KEYS = [[59,107,165],[57,107,165],[107,140,173],[148,181,214]];
     Promise.all([
       loadCleanSheet('mario_smb1.png', BG_KEYS), loadCleanSheet('tiles_smb1.png', BG_KEYS),
       loadCleanSheet('enemies_smb1.png', BG_KEYS), loadCleanSheet('palette_smb1.png', BG_KEYS)
-    ]).then(([mImg, tImg, eImg, pImg]) => { marioSheet = mImg; tileSheet = tImg; enemySheet = eImg; palSheet = pImg; refreshPaletteIcons(); loop(); });
+    ]).then(([mImg, tImg, eImg, pImg]) => {
+      marioSheet = mImg; tileSheet = tImg; enemySheet = eImg; palSheet = pImg;
+      drawIconToCanvas('splash-mario', marioSheet, M_SPR.smallIdle); refreshPaletteIcons();
+      if (!localStorage.getItem('smm_tut_done')) startTutorialFlow();
+      else { document.getElementById('splash-screen').classList.add('hidden'); buildDefaultLevel(); resetTitleMenu(); }
+      loop();
+    });
 
     function drawIconToCanvas(id, sheet, sp) {
-      const x = document.getElementById(id).getContext('2d');
-      x.imageSmoothingEnabled = false; x.clearRect(0, 0, 32, 32);
-      if (sheet && sp) x.drawImage(sheet, sp.x, sp.y, sp.w, sp.h, 0, 0, 32, 32);
+      const el = document.getElementById(id); if (!el) return;
+      const x = el.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, el.width, el.height);
+      if (sheet && sp) x.drawImage(sheet, sp.x, sp.y, sp.w, sp.h, 0, 0, el.width, el.height);
     }
 
     function refreshPaletteIcons() {
@@ -300,37 +273,45 @@
       drawIconToCanvas('ico-mario', marioSheet, M_SPR.smallIdle); drawIconToCanvas('ico-mush', palSheet, PAL_ICO.mushroom);
       drawIconToCanvas('ico-flower', palSheet, PAL_ICO.flower); drawIconToCanvas('ico-big', palSheet, PAL_ICO.big);
       drawIconToCanvas('ico-goomba', palSheet, PAL_ICO.goomba); drawIconToCanvas('ico-koopa', palSheet, PAL_ICO.koopa);
-      drawIconToCanvas('ico-spiny', palSheet, PAL_ICO.spiny); drawIconToCanvas('ico-goal', tileSheet, COMMON.flagBanner);
+      drawIconToCanvas('ico-spiny', palSheet, PAL_ICO.spiny);
+      const gx = document.getElementById('ico-goal').getContext('2d'); gx.clearRect(0,0,32,32); gx.fillStyle = '#00a832'; gx.fillRect(14,4,4,24); gx.fillStyle = '#e60012'; gx.fillRect(6,6,10,8);
     }
 
-    const titleScreen = document.getElementById('title-screen');
-    document.getElementById('btn-make').addEventListener('click', () => { titleScreen.classList.add('hidden'); if (isPlaying) togglePlay(); });
-    document.getElementById('btn-course').addEventListener('click', () => { titleScreen.classList.add('hidden'); if (!isPlaying) togglePlay(); });
-    document.getElementById('home-btn').addEventListener('click', () => { if (isPlaying) togglePlay(); titleScreen.classList.remove('hidden'); });
-    document.getElementById('clear-btn').addEventListener('click', () => {
-      if (isPlaying) return;
-      blocks = []; looseItems = []; enemies = [];
-      for (let c = 0; c < LEVEL_COLS; c++) blocks.push({ col: c, row: 13, type: 'ground', content: null }, { col: c, row: 14, type: 'ground', content: null });
+    const splashScreen = document.getElementById('splash-screen'), tutModal = document.getElementById('tut-modal'), tutText = document.getElementById('tut-text'), tutOkBtn = document.getElementById('tut-ok-btn');
+    function startTutorialFlow() { tutPhase = 'splash'; splashScreen.classList.remove('hidden'); document.getElementById('title-screen').classList.add('hidden'); buildTutorialLevel(); }
+    document.getElementById('press-a-btn').addEventListener('click', () => { splashScreen.classList.add('hidden'); tutPhase = 'autoRun'; if (!isPlaying) togglePlay(); });
+    tutOkBtn.addEventListener('click', () => {
+      tutModal.classList.remove('open');
+      if (tutPhase === 'autoRun') {
+        tutPhase = 'edit'; if (isPlaying) togglePlay(); camX = 20 * TILE; camSlider.value = 20;
+        setTimeout(() => { tutText.textContent = 'Дострой лестницу из блоков, сотри лишний кирпич ластиком (✕) и нажми Play, чтобы дойти до флага!'; tutOkBtn.textContent = 'OK'; tutModal.classList.add('open'); }, 300);
+      } else if (tutPhase === 'done') { tutPhase = 'none'; localStorage.setItem('smm_tut_done', '1'); if (isPlaying) togglePlay(); buildDefaultLevel(); resetTitleMenu(); }
     });
+          const titleScreen = document.getElementById('title-screen'), mainClappers = document.getElementById('main-clappers'), playSub = document.getElementById('play-sub'), backArrowBtn = document.getElementById('back-arrow-btn'), challengeScreen = document.getElementById('challenge-screen'), sideDrawer = document.getElementById('side-drawer');
+    function resetTitleMenu() { titleScreen.classList.remove('dimmed', 'hidden'); mainClappers.style.display = 'flex'; playSub.classList.remove('open'); backArrowBtn.classList.remove('open'); }
+    document.getElementById('btn-make').addEventListener('click', () => { titleScreen.classList.add('hidden'); if (isPlaying) togglePlay(); });
+    document.getElementById('btn-play-menu').addEventListener('click', () => { titleScreen.classList.add('dimmed'); mainClappers.style.display = 'none'; playSub.classList.add('open'); backArrowBtn.classList.add('open'); });
+    backArrowBtn.addEventListener('click', resetTitleMenu);
+    document.getElementById('btn-10mario').addEventListener('click', () => { titleScreen.classList.add('hidden'); challengeScreen.classList.add('open'); });
+    document.getElementById('ch-back-btn').addEventListener('click', () => { challengeScreen.classList.remove('open'); resetTitleMenu(); });
+    document.getElementById('ch-start-btn').addEventListener('click', () => { challengeScreen.classList.remove('open'); if (!isPlaying) togglePlay(); });
+    document.getElementById('btn-world').addEventListener('click', () => alert('Course World подключим после завершения всех 4 стилей!'));
+    document.getElementById('home-btn').addEventListener('click', () => sideDrawer.classList.add('open'));
+    document.getElementById('close-drawer').addEventListener('click', () => sideDrawer.classList.remove('open'));
+    document.getElementById('dr-maker').addEventListener('click', () => sideDrawer.classList.remove('open'));
+    document.getElementById('dr-10mario').addEventListener('click', () => { sideDrawer.classList.remove('open'); if (isPlaying) togglePlay(); challengeScreen.classList.add('open'); });
+    document.getElementById('dr-tut').addEventListener('click', () => { sideDrawer.classList.remove('open'); startTutorialFlow(); });
+    document.getElementById('dr-title').addEventListener('click', () => { sideDrawer.classList.remove('open'); if (isPlaying) togglePlay(); resetTitleMenu(); });
+    document.getElementById('clear-btn').addEventListener('click', () => { if (!isPlaying) { blocks = []; looseItems = []; enemies = []; for (let c = 0; c < LEVEL_COLS; c++) blocks.push({ col: c, row: 13, type: 'ground', content: null }, { col: c, row: 14, type: 'ground', content: null }); } });
 
     const themeBtn = document.getElementById('theme-btn'), themeMenu = document.getElementById('theme-menu');
     themeBtn.addEventListener('click', () => themeMenu.classList.toggle('open'));
-    document.querySelectorAll('.theme-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        currentTheme = opt.dataset.theme; themeBtn.className = 'th-' + currentTheme;
-        themeMenu.classList.remove('open'); refreshPaletteIcons();
-      });
-    });
-
+    document.querySelectorAll('.theme-opt').forEach(opt => opt.addEventListener('click', () => { currentTheme = opt.dataset.theme; themeBtn.className = 'th-' + currentTheme; themeMenu.classList.remove('open'); refreshPaletteIcons(); }));
     const camSlider = document.getElementById('cam-slider'), camPosLabel = document.getElementById('cam-pos');
     camSlider.addEventListener('input', () => { if (!isPlaying) { camX = camSlider.value * TILE; camPosLabel.textContent = `${Number(camSlider.value)+1} / ${LEVEL_COLS}`; } });
 
     const eraserBtn = document.getElementById('eraser-btn');
-    function selectTool(tool, el) {
-      if (isPlaying) return;
-      document.querySelectorAll('.tool-slot, #eraser-btn').forEach(s => s.classList.remove('active'));
-      el.classList.add('active'); selectedTool = tool;
-    }
+    function selectTool(tool, el) { if (!isPlaying) { document.querySelectorAll('.tool-slot, #eraser-btn').forEach(s => s.classList.remove('active')); el.classList.add('active'); selectedTool = tool; } }
     document.querySelectorAll('.tool-slot').forEach(slot => slot.addEventListener('click', () => selectTool(slot.dataset.tool, slot)));
     eraserBtn.addEventListener('click', () => selectTool('erase', eraserBtn));
 
@@ -346,47 +327,33 @@
       const col = Math.floor(((e.clientX - rect.left) * (canvas.width / rect.width) + camX) / TILE);
       const row = Math.floor(((e.clientY - rect.top) * (canvas.height / rect.height)) / TILE);
       if (col < 0 || col >= LEVEL_COLS || row < 0 || row >= ROWS) return;
-
-      if (mouseDownBtn === 2 || selectedTool === 'erase') {
-        blocks = blocks.filter(b => !(b.col === col && b.row === row));
-        looseItems = looseItems.filter(it => !(it.col === col && it.row === row));
-        enemies = enemies.filter(en => !(en.col === col && en.row === row));
-        return;
-      }
+      if (mouseDownBtn === 2 || selectedTool === 'erase') { blocks = blocks.filter(b => !(b.col === col && b.row === row)); looseItems = looseItems.filter(it => !(it.col === col && it.row === row)); enemies = enemies.filter(en => !(en.col === col && en.row === row)); return; }
       if (selectedTool === 'mario') spawn = { col, row };
       else if (selectedTool === 'goal') goalCol = col;
       else if (selectedTool === 'pipe' && row <= 12) placePipe(col, row);
-      else if (['ground', 'brick', 'question', 'hard'].includes(selectedTool)) {
-        blocks = blocks.filter(b => !(b.col === col && b.row === row));
-        blocks.push({ col, row, type: selectedTool, content: null });
-      } else if (['mushroom', 'flower', 'big', 'coin'].includes(selectedTool)) {
+      else if (['ground', 'brick', 'question', 'hard'].includes(selectedTool)) { blocks = blocks.filter(b => !(b.col === col && b.row === row)); blocks.push({ col, row, type: selectedTool, content: null }); }
+      else if (['mushroom', 'flower', 'big', 'coin'].includes(selectedTool)) {
         const tb = blocks.find(b => b.col === col && b.row === row && (b.type === 'question' || b.type === 'brick'));
         if (tb && selectedTool !== 'coin') tb.content = selectedTool;
         else { looseItems = looseItems.filter(it => !(it.col === col && it.row === row)); looseItems.push({ col, row, type: selectedTool }); }
-      } else if (['goomba', 'koopa', 'spiny'].includes(selectedTool)) {
-        enemies = enemies.filter(en => !(en.col === col && en.row === row));
-        enemies.push({ col, row, type: selectedTool });
-      }
-      }
-          let player = {}, simBlocks = [], simItems = [], simEnemies = [], animTick = 0, coinsCount = 0, winTimer = 0, levelTime = 500;
+      } else if (['goomba', 'koopa', 'spiny'].includes(selectedTool)) { enemies = enemies.filter(en => !(en.col === col && en.row === row)); enemies.push({ col, row, type: selectedTool }); }
+    }
+
+    let player = {}, simBlocks = [], simItems = [], simEnemies = [], animTick = 0, coinsCount = 0, winTimer = 0, levelTime = 500;
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
-
     function bindTouch(id, code) {
       const btn = document.getElementById(id);
       btn.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
       btn.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
-      btn.addEventListener('mousedown', () => keys[code] = true);
-      btn.addEventListener('mouseup', () => keys[code] = false);
+      btn.addEventListener('mousedown', () => keys[code] = true); btn.addEventListener('mouseup', () => keys[code] = false);
     }
     bindTouch('t-left', 'ArrowLeft'); bindTouch('t-right', 'ArrowRight'); bindTouch('t-jump', 'Space');
-
-    const clapper = document.getElementById('play-clapper'), clapperText = document.getElementById('clapper-text');
+          const clapper = document.getElementById('play-clapper'), clapperText = document.getElementById('clapper-text'), touchHud = document.getElementById('touch-hud');
     function togglePlay() {
-      isPlaying = !isPlaying;
-      clapperText.textContent = isPlaying ? 'Make' : 'Play';
-      clapper.classList.toggle('playing', isPlaying);
+      isPlaying = !isPlaying; clapperText.textContent = isPlaying ? 'Make' : 'Play'; clapper.classList.toggle('playing', isPlaying);
+      touchHud.classList.toggle('active', isPlaying && tutPhase !== 'autoRun');
       if (isPlaying) startPlay(); else camX = camSlider.value * TILE;
     }
     clapper.addEventListener('click', togglePlay);
@@ -401,43 +368,30 @@
 
     function moveEntity(ent, w, h) {
       ent.vy = Math.min(ent.vy + 0.45, 12); ent.x += ent.vx;
-      for (const b of simBlocks) {
-        const bx = b.col * TILE, by = b.row * TILE;
-        if (ent.x + w > bx && ent.x < bx + TILE && ent.y + h > by && ent.y < by + TILE) { ent.x = ent.vx > 0 ? bx - w : bx + TILE; ent.vx = -ent.vx; }
-      }
+      for (const b of simBlocks) { const bx = b.col * TILE, by = b.row * TILE; if (ent.x + w > bx && ent.x < bx + TILE && ent.y + h > by && ent.y < by + TILE) { ent.x = ent.vx > 0 ? bx - w : bx + TILE; ent.vx = -ent.vx; } }
       ent.y += ent.vy;
-      for (const b of simBlocks) {
-        const bx = b.col * TILE, by = b.row * TILE;
-        if (ent.x + w > bx && ent.x < bx + TILE && ent.y + h > by && ent.y < by + TILE && ent.vy > 0) { ent.y = by - h; ent.vy = 0; }
-      }
+      for (const b of simBlocks) { const bx = b.col * TILE, by = b.row * TILE; if (ent.x + w > bx && ent.x < bx + TILE && ent.y + h > by && ent.y < by + TILE && ent.vy > 0) { ent.y = by - h; ent.vy = 0; } }
     }
 
     function updatePlay() {
       animTick++;
-      if (winTimer > 0) { if (--winTimer === 0) startPlay(); return; }
+      if (winTimer > 0) { if (--winTimer === 0) { if (tutPhase === 'edit') { tutPhase = 'done'; tutText.textContent = 'Отличная работа! Уровень пройден! Теперь все режимы открыты.'; tutOkBtn.textContent = 'В меню'; tutModal.classList.add('open'); } else startPlay(); } return; }
       if (animTick % 60 === 0 && levelTime > 0) levelTime--;
       if (player.invuln > 0) player.invuln--;
 
-      const underwater = currentTheme === 'underwater', speed = underwater ? 3.2 : 4.2;
-      if (keys['ArrowLeft'] || keys['KeyA']) { player.vx = -speed; player.facing = -1; }
-      else if (keys['ArrowRight'] || keys['KeyD']) { player.vx = speed; player.facing = 1; }
-      else player.vx *= 0.78;
-
-      if (keys['Space'] || keys['ArrowUp'] || keys['KeyW']) {
-        if (underwater) { player.vy = -5.5; player.onGround = false; }
-        else if (player.onGround) { player.vy = -11.5; player.onGround = false; }
+      if (tutPhase === 'autoRun') {
+        player.vx = 3.8; player.facing = 1;
+        if ((player.x > 13.5 * TILE && player.x < 14.2 * TILE && player.onGround) || (player.x > 25.5 * TILE && player.x < 26.2 * TILE && player.onGround)) player.vy = -11.5;
+        if (player.x >= 30 * TILE && !tutModal.classList.contains('open')) { player.vx = 0; tutText.textContent = 'Ой! Похоже, кто-то оставил этот уровень недоделанным... Тебе предстоит его завершить!'; tutOkBtn.textContent = 'Edit'; tutModal.classList.add('open'); }
+      } else {
+        const uw = currentTheme === 'underwater', sp = uw ? 3.2 : 4.2;
+        if (keys['ArrowLeft'] || keys['KeyA']) { player.vx = -sp; player.facing = -1; } else if (keys['ArrowRight'] || keys['KeyD']) { player.vx = sp; player.facing = 1; } else player.vx *= 0.78;
+        if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && (uw || player.onGround)) { player.vy = uw ? -5.5 : -11.5; player.onGround = false; }
       }
-      player.vy = Math.min(player.vy + (underwater ? 0.22 : 0.55), underwater ? 5 : 14);
-
+            const uw = currentTheme === 'underwater'; player.vy = Math.min(player.vy + (uw ? 0.22 : 0.55), uw ? 5 : 14);
       const pw = player.form === 'mega' ? 60 : 28, ph = player.form === 'small' ? 30 : 62, ox = 2;
       player.x = Math.max(0, Math.min(LEVEL_COLS * TILE - pw, player.x + player.vx));
-
-      for (const b of simBlocks) {
-        const bx = b.col * TILE, by = b.row * TILE;
-        if (player.x + ox + pw > bx && player.x + ox < bx + TILE && player.y + ph > by && player.y + 2 < by + TILE) {
-          player.x = player.vx > 0 ? bx - pw - ox : bx + TILE - ox; player.vx = 0;
-        }
-      }
+      for (const b of simBlocks) { const bx = b.col * TILE, by = b.row * TILE; if (player.x + ox + pw > bx && player.x + ox < bx + TILE && player.y + ph > by && player.y + 2 < by + TILE) { player.x = player.vx > 0 ? bx - pw - ox : bx + TILE - ox; player.vx = 0; } }
 
       player.y += player.vy; player.onGround = false;
       for (let i = simBlocks.length - 1; i >= 0; i--) {
@@ -446,8 +400,7 @@
           if (player.vy > 0) { player.y = by - ph; player.vy = 0; player.onGround = true; }
           else if (player.vy < 0) { player.y = by + TILE; player.vy = 1; b.bounceY = -8;
             if (b.content) { simItems.push({ x: bx, y: (b.content === 'big' ? b.row - 2 : b.row - 1) * TILE, vx: b.content === 'mushroom' ? 1.8 : 0, vy: 0, type: b.content, collected: false }); b.content = null; b.type = 'empty'; }
-            else if (b.type === 'question') { b.type = 'empty'; coinsCount++; }
-            else if (b.type === 'brick' && player.form !== 'small') simBlocks.splice(i, 1);
+            else if (b.type === 'question') { b.type = 'empty'; coinsCount++; } else if (b.type === 'brick' && player.form !== 'small') simBlocks.splice(i, 1);
           }
         }
       }
@@ -458,11 +411,8 @@
         if (it.vx !== 0) moveEntity(it, 30, 32);
         const iw = it.type === 'big' ? 64 : 32;
         if (player.x + ox + pw > it.x && player.x + ox < it.x + iw && player.y + ph > it.y && player.y + 2 < it.y + iw) {
-          it.collected = true;
-          if (it.type === 'coin') { coinsCount++; return; }
-          const oldH = ph;
-          player.form = it.type === 'mushroom' ? 'big' : (it.type === 'flower' ? 'fire' : 'mega');
-          player.y -= ((player.form === 'small' ? 30 : 62) - oldH);
+          it.collected = true; if (it.type === 'coin') { coinsCount++; return; }
+          const oldH = ph; player.form = it.type === 'mushroom' ? 'big' : (it.type === 'flower' ? 'fire' : 'mega'); player.y -= ((player.form === 'small' ? 30 : 62) - oldH);
         }
       });
 
@@ -471,31 +421,23 @@
         if (en.state === 'dead') { if (--en.deadTimer <= 0) simEnemies.splice(i, 1); continue; }
         if (Math.abs(en.x - player.x) > 1000) continue;
         if (en.vx !== 0) moveEntity(en, 30, 32);
-        if (en.y > canvas.height + 64) { simEnemies.splice(i, 1); continue; }
-
         if (player.x + ox + pw > en.x + 2 && player.x + ox < en.x + 30 && player.y + ph > en.y + 4 && player.y + 2 < en.y + 32) {
           if (player.form === 'mega') { en.state = 'dead'; en.deadTimer = 15; continue; }
-          const stomped = player.vy > 0 && (player.y + ph - player.vy <= en.y + 14);
-          if (stomped && en.type !== 'spiny') {
+          if (player.vy > 0 && (player.y + ph - player.vy <= en.y + 14) && en.type !== 'spiny') {
             player.vy = -8.5;
             if (en.type === 'goomba') { en.state = 'dead'; en.deadTimer = 25; }
-            else if (en.type === 'koopa') {
-              if (en.state === 'walk') { en.state = 'shell'; en.vx = 0; }
-              else if (en.state === 'shell' && en.vx === 0) en.vx = player.x < en.x ? 6.5 : -6.5;
-              else en.vx = 0;
-            }
+            else if (en.type === 'koopa') { if (en.state === 'walk') { en.state = 'shell'; en.vx = 0; } else if (en.state === 'shell' && en.vx === 0) en.vx = player.x < en.x ? 6.5 : -6.5; else en.vx = 0; }
           } else if (en.state === 'shell' && en.vx === 0) en.vx = player.x < en.x ? 6.5 : -6.5;
           else if (player.invuln === 0) { if (player.form !== 'small') { player.form = 'small'; player.invuln = 70; } else startPlay(); }
         }
       }
 
-      if (Math.abs(player.x - goalCol * TILE) < 24 && player.y + ph >= 3 * TILE) winTimer = 110;
+      if (Math.abs(player.x - goalCol * TILE) < 24 && player.y + ph >= 3 * TILE) winTimer = 95;
       if (player.y > canvas.height + 64) startPlay();
       player.frame = Math.abs(player.vx) > 0.5 ? player.frame + 0.2 : 0;
       camX = Math.max(0, Math.min((LEVEL_COLS - VIEW_COLS) * TILE, player.x - canvas.width * 0.35));
-    }
-
-    function drawSprite(sheet, sp, dx, dy, scale = 2, flipX = false) {
+              }
+          function drawSprite(sheet, sp, dx, dy, scale = 2, flipX = false) {
       if (!sheet) return;
       ctx.save(); const dw = sp.w * scale, dh = sp.h * scale;
       if (flipX) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(sheet, sp.x, sp.y, sp.w, sp.h, 0, 0, dw, dh); }
@@ -506,57 +448,38 @@
     function drawEnemy(en, x, y) {
       const f = Math.floor(animTick / 10) % 2;
       if (en.type === 'goomba') drawSprite(enemySheet, en.state === 'dead' ? E_SPR.goombaFlat : (f ? E_SPR.goomba2 : E_SPR.goomba1), x, y, 2);
-      else if (en.type === 'koopa') drawSprite(enemySheet, en.state === 'shell' ? E_SPR.shell : (f ? E_SPR.koopa2 : E_SPR.koopa1), x, en.state === 'shell' ? y : y - 16, 2, en.vx > 0);
+      else if (en.type === 'koopa') drawSprite(enemySheet, en.state === 'shell' ? E_SPR.shell : (f ? E_SPR.koopa2 : E_SPR.koopa1), x, en.state === 'shell' ? y : y - 32, 2, en.vx > 0);
       else if (en.type === 'spiny') drawSprite(enemySheet, f ? E_SPR.spiny2 : E_SPR.spiny1, x, y, 2, en.vx > 0);
     }
 
     function loop() {
       if (isPlaying) updatePlay();
       ctx.fillStyle = THEMES[currentTheme].bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       ctx.save(); ctx.translate(-Math.floor(camX), 0);
       if (!isPlaying) {
         ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-        const startC = Math.floor(camX / TILE), endC = startC + VIEW_COLS + 1;
-        for (let c = startC; c <= endC; c++) { ctx.beginPath(); ctx.moveTo(c*TILE, 0); ctx.lineTo(c*TILE, canvas.height); ctx.stroke(); }
-        for (let y = 0; y <= canvas.height; y += TILE) { ctx.beginPath(); ctx.moveTo(camX, y); ctx.lineTo(camX + canvas.width, y); ctx.stroke(); }
+        for (let c = Math.floor(camX/TILE); c <= Math.floor(camX/TILE)+VIEW_COLS+1; c++) { ctx.beginPath(); ctx.moveTo(c*TILE,0); ctx.lineTo(c*TILE,canvas.height); ctx.stroke(); }
+        for (let y = 0; y <= canvas.height; y += TILE) { ctx.beginPath(); ctx.moveTo(camX,y); ctx.lineTo(camX+canvas.width,y); ctx.stroke(); }
       }
+      if (tileSheet) drawSprite(tileSheet, COMMON.castle, (goalCol + 4) * TILE, 8 * TILE, 2);
+      ctx.fillStyle = '#00a832'; ctx.fillRect(goalCol * TILE + 14, 2 * TILE, 4, 11 * TILE);
+      ctx.fillStyle = '#a8e4fc'; ctx.beginPath(); ctx.arc(goalCol * TILE + 16, 2 * TILE, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e60012'; ctx.fillRect(goalCol * TILE - 14, (winTimer > 0 ? 11 : 2.3) * TILE, 28, 18);
 
-      if (tileSheet) {
-        drawSprite(tileSheet, COMMON.castle, (goalCol + 4) * TILE, 8 * TILE, 2);
-        drawSprite(tileSheet, COMMON.flagTop, goalCol * TILE, 2 * TILE, 2);
-        for (let r = 3; r <= 12; r++) drawSprite(tileSheet, COMMON.flagPole, goalCol * TILE, r * TILE, 2);
-        drawSprite(tileSheet, COMMON.flagBanner, (goalCol - 0.5) * TILE, (winTimer > 0 ? 11 : 3) * TILE, 2);
-      }
-
-      const t = THEMES[currentTheme], list = isPlaying ? simBlocks : blocks;
-      const occ = new Set(list.filter(b => b.type === 'ground').map(b => `${b.col},${b.row}`));
+      const t = THEMES[currentTheme], list = isPlaying ? simBlocks : blocks, occ = new Set(list.filter(b => b.type === 'ground').map(b => `${b.col},${b.row}`));
       for (const b of list) {
         if (b.col * TILE < camX - TILE || b.col * TILE > camX + canvas.width + TILE) continue;
         const sp = b.type === 'ground' ? (occ.has(`${b.col},${b.row - 1}`) ? t.groundMid : t.groundTop) : (COMMON[b.type] || t[b.type]);
         const by = b.row * TILE + (b.bounceY || 0);
         if (tileSheet && sp) ctx.drawImage(tileSheet, sp.x, sp.y, sp.w, sp.h, b.col * TILE, by, TILE, TILE);
-        if (!isPlaying && b.content && marioSheet) {
-          const csp = M_SPR[b.content]; ctx.drawImage(marioSheet, csp.x, csp.y, csp.w, csp.h, b.col * TILE + 8, by + 8, 16, 16);
-        }
+        if (!isPlaying && b.content && marioSheet) { const csp = M_SPR[b.content]; ctx.drawImage(marioSheet, csp.x, csp.y, csp.w, csp.h, b.col * TILE + 8, by + 8, 16, 16); }
       }
-
       if (!isPlaying) {
-        looseItems.forEach(it => {
-          const sheet = it.type === 'coin' ? tileSheet : marioSheet;
-          const sp = it.type === 'coin' ? COMMON.coin : M_SPR[it.type];
-          drawSprite(sheet, sp, it.col * TILE, it.row * TILE, 2);
-        });
+        looseItems.forEach(it => drawSprite(it.type === 'coin' ? tileSheet : marioSheet, it.type === 'coin' ? COMMON.coin : M_SPR[it.type], it.col * TILE, it.row * TILE, 2));
         enemies.forEach(en => drawEnemy(en, en.col * TILE, en.row * TILE));
         drawSprite(marioSheet, M_SPR.smallIdle, spawn.col * TILE, spawn.row * TILE, 2);
       } else {
-        simItems.forEach(it => {
-          if (!it.collected) {
-            const sheet = it.type === 'coin' ? tileSheet : marioSheet;
-            const sp = it.type === 'coin' ? COMMON.coin : M_SPR[it.type];
-            drawSprite(sheet, sp, it.x, it.y, 2);
-          }
-        });
+        simItems.forEach(it => { if (!it.collected) drawSprite(it.type === 'coin' ? tileSheet : marioSheet, it.type === 'coin' ? COMMON.coin : M_SPR[it.type], it.x, it.y, 2); });
         simEnemies.forEach(en => drawEnemy(en, en.x, en.y));
         if (Math.floor(player.invuln / 4) % 2 === 0) {
           let sp = M_SPR.smallIdle;
@@ -568,22 +491,11 @@
         }
       }
       ctx.restore();
-            ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.fillRect(canvas.width - 102, 10, 90, 28);
-      ctx.fillStyle = '#222';
-      ctx.font = 'bold 18px monospace';
-      ctx.fillText(`⏱ ${String(levelTime).padStart(3, '0')}`, canvas.width - 94, 30);
-
+      ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(canvas.width - 102, 10, 90, 28);
+      ctx.fillStyle = '#222'; ctx.font = 'bold 18px monospace'; ctx.fillText(`⏱ ${String(levelTime).padStart(3, '0')}`, canvas.width - 94, 30);
       if (isPlaying) {
-        ctx.fillStyle = '#fff';
-        ctx.fillText(`🪙 ${String(coinsCount).padStart(2, '0')}`, 16, 30);
-        if (winTimer > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.65)';
-          ctx.fillRect(216, 190, 400, 90);
-          ctx.fillStyle = '#ffd800';
-          ctx.font = '900 32px sans-serif';
-          ctx.fillText('COURSE CLEAR!', 280, 245);
-        }
+        ctx.fillStyle = '#fff'; ctx.fillText(`🪙 ${String(coinsCount).padStart(2, '0')}`, 16, 30);
+        if (winTimer > 0) { ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(216, 190, 400, 90); ctx.fillStyle = '#ffd800'; ctx.font = '900 32px sans-serif'; ctx.fillText('COURSE CLEAR!', 280, 245); }
       }
       requestAnimationFrame(loop);
     }
