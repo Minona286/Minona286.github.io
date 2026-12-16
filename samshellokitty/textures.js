@@ -173,12 +173,17 @@ export function createFrontBezelTexture() {
   }).tex;
                                     }
 export function createScreenTexture(state) {
-  return createCanvasTex(480, 800, (ctx, w, h) => {
-    if (state.batteryDetached || !state.powerOn) {
-      ctx.fillStyle = '#0c0d10';
-      ctx.fillRect(0, 0, w, h);
-      return;
-    }
+  let fw = null;
+  const obj = createCanvasTex(480, 800, (ctx, w, h) => {
+    if (fw) fw.render(ctx, w, h);
+  });
+  fw = new C3300Firmware(state, () => {
+    obj.drawFn(obj.ctx, 480, 800);
+    obj.tex.needsUpdate = true;
+  }, drawHelloKittyFace);
+  obj.fw = fw;
+  return obj;
+}
 
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, '#ffd6e9');
