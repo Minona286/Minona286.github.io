@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SMB // NULL_HEADER.nes</title>
+<title> </title>
 <style>
   *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
   body{margin:0;background:#050505;color:#ddd;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
@@ -31,8 +31,7 @@
   #rogue-box{position:fixed;inset:0;pointer-events:none;z-index:90;display:none}
 </style>
 </head>
-
-  <body>
+<body>
 <div id="wrap">
   <div id="hud"><span id="h-lvl">TITLE</span><span id="h-mem">CHR:$0000 [OK]</span></div>
   <canvas id="c" width="256" height="240"></canvas>
@@ -55,10 +54,9 @@
 </div>
 <canvas id="rogue-box"></canvas>
 <div id="void"><div id="void-msg">0 BYTES REMAINING</div></div>
-
-    <script>
+<script>
 const C=document.getElementById('c'),X=C.getContext('2d'),TUI=document.getElementById('title-ui'),DLG=document.getElementById('dlg'),SPK=document.getElementById('spk'),TXT=document.getElementById('txt'),HL=document.getElementById('h-lvl'),HM=document.getElementById('h-mem'),VD=document.getElementById('void'),VM=document.getElementById('void-msg'),RB=document.getElementById('rogue-box'),RX=RB.getContext('2d');
-const KEY='smb_null_v3';
+const KEY='smb_null_v5';
 let deadSave=localStorage.getItem(KEY)==='1',corrupt=parseFloat(localStorage.getItem(KEY+'_c')||'0');
 if(deadSave)VD.style.display='flex';
 
@@ -73,159 +71,228 @@ const MEL=[330,330,0,330,0,262,330,0,392,0,0,0,196,0,0,0];
 function aud(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
 function beep(f,t='square',d=.1,v=.04){if(!AC||f<=0)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
-// CHR-банк: 0:Блок, 16:Труба, 32:Сломанная труба, 48:Марио, 64:Пич, 80:Луиджи, 96:Гумба, 112:Купа, 128:Непрогруж.труба, 144:Боузер(24x24)
-const CHR=document.createElement('canvas');CHR.width=176;CHR.height=24;const CX=CHR.getContext('2d');
+// Попиксельный рендер оригинальных NES-тайлов (CHR-банк 320x32)
+const CHR=document.createElement('canvas');CHR.width=320;CHR.height=32;const CX=CHR.getContext('2d');
+function drawPix(ox,oy,rows,pal){
+  rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=pal[r[x]];if(c){CX.fillStyle=c;CX.fillRect(ox+x,oy+y,1,1)}}});
+}
+
 function makeCHR(){
-  CX.clearRect(0,0,176,24);
-  // 0: Блок
-  CX.fillStyle='#9c4a00';CX.fillRect(0,0,16,16);CX.fillStyle='#fc9838';CX.fillRect(1,1,14,6);CX.fillRect(1,9,6,6);CX.fillRect(9,9,6,6);CX.fillStyle='#000';CX.fillRect(0,7,16,2);CX.fillRect(7,8,2,8);
-  // 16: Труба
-  CX.fillStyle='#00a800';CX.fillRect(16,0,16,16);CX.fillStyle='#80d010';CX.fillRect(18,0,4,16);CX.fillStyle='#005000';CX.fillRect(28,0,4,16);
-  // 32: Оборванная/вдавленная труба
-  CX.fillStyle='#006800';CX.fillRect(32,0,16,12);CX.fillStyle='#000';CX.fillRect(34,10,3,6);CX.fillRect(40,8,4,8);CX.fillRect(45,11,3,5);
-  // 48: Марио
-  CX.fillStyle='#d82800';CX.fillRect(51,1,9,3);CX.fillRect(50,8,10,5);CX.fillStyle='#fc9838';CX.fillRect(51,4,8,4);CX.fillRect(48,9,2,3);CX.fillRect(60,9,2,3);CX.fillStyle='#6c3400';CX.fillRect(50,4,2,3);CX.fillRect(49,13,4,3);CX.fillRect(57,13,4,3);
-  // 64: Пич
-  CX.fillStyle='#fca044';CX.fillRect(69,0,6,2);CX.fillRect(67,2,10,6);CX.fillStyle='#ffe0a8';CX.fillRect(69,4,6,4);CX.fillStyle='#ff77aa';CX.fillRect(67,8,10,8);
-  // 80: Луиджи
-  CX.fillStyle='#00a800';CX.fillRect(83,1,9,3);CX.fillRect(82,8,10,5);CX.fillStyle='#fc9838';CX.fillRect(83,4,8,4);CX.fillRect(80,9,2,3);CX.fillRect(92,9,2,3);CX.fillStyle='#6c3400';CX.fillRect(82,4,2,3);CX.fillRect(81,13,4,3);CX.fillRect(89,13,4,3);
-  // 96: Гумба
-  CX.fillStyle='#a84400';CX.fillRect(98,2,12,8);CX.fillRect(97,5,14,4);CX.fillStyle='#ffe0a8';CX.fillRect(101,10,6,4);CX.fillStyle='#000';CX.fillRect(100,5,2,3);CX.fillRect(106,5,2,3);CX.fillRect(98,14,4,2);CX.fillRect(106,14,4,2);
-  // 112: Купа
-  CX.fillStyle='#00a800';CX.fillRect(116,5,9,8);CX.fillStyle='#fc9838';CX.fillRect(114,2,4,5);CX.fillRect(115,13,4,3);CX.fillRect(121,13,4,3);CX.fillStyle='#fff';CX.fillRect(115,6,11,2);
-  // 128: Непрогруженная багованная труба (вход в Hell-Hell)
-  CX.fillStyle='#330000';CX.fillRect(128,0,16,16);CX.fillStyle='#f0f';CX.fillRect(130,2,4,3);CX.fillStyle='#0ff';CX.fillRect(137,7,5,4);CX.fillStyle='#f00';CX.fillRect(129,12,12,2);
-  // 144: Боузер (24x24) с красными пятнами на голове
-  CX.fillStyle='#008800';CX.fillRect(148,4,16,16);CX.fillRect(145,2,8,7);CX.fillRect(146,20,6,4);CX.fillRect(158,20,6,4);
-  CX.fillStyle='#fc9838';CX.fillRect(144,6,5,4);CX.fillRect(152,8,8,10);
-  CX.fillStyle='#fff';CX.fillRect(147,0,2,3);CX.fillRect(151,0,2,3);CX.fillRect(164,6,3,3);CX.fillRect(164,12,3,3);
-  // Красные пятна на голове Боузера
-  CX.fillStyle='#d80000';CX.fillRect(146,2,3,3);CX.fillRect(150,3,2,2);CX.fillRect(148,5,2,2);
+  CX.clearRect(0,0,320,32);
+  // x=0: Земля (наземный блок как на видео)
+  CX.fillStyle='#c84c0c';CX.fillRect(0,0,16,16);
+  CX.fillStyle='#fcbcb0';CX.fillRect(1,0,8,1);CX.fillRect(11,0,4,1);CX.fillRect(0,1,1,9);CX.fillRect(10,1,1,5);CX.fillRect(1,6,8,1);CX.fillRect(5,7,1,8);CX.fillRect(6,11,9,1);
+  CX.fillStyle='#000';CX.fillRect(9,0,1,6);CX.fillRect(0,10,5,1);CX.fillRect(5,15,10,1);CX.fillRect(15,0,1,16);
+
+  // x=16: Кирпич (наземный)
+  CX.fillStyle='#c84c0c';CX.fillRect(16,0,16,16);
+  CX.fillStyle='#fcbcb0';CX.fillRect(16,0,16,1);CX.fillRect(16,8,16,1);
+  CX.fillStyle='#000';CX.fillRect(16,7,16,1);CX.fillRect(16,15,16,1);CX.fillRect(23,0,1,8);CX.fillRect(31,0,1,8);CX.fillRect(19,8,1,8);CX.fillRect(27,8,1,8);
+
+  // x=32: ?-блок (золотой с заклёпками)
+  CX.fillStyle='#fc9838';CX.fillRect(32,0,16,16);
+  CX.fillStyle='#c84c0c';CX.fillRect(32,15,16,1);CX.fillRect(47,0,1,16);
+  CX.fillStyle='#000';
+  [[34,2],[45,2],[34,13],[45,13]].forEach(([px,py])=>CX.fillRect(px,py,1,1));
+  drawPix(37,3,[' RRRR ','RR  RR','    RR','   RR ','   RR ','      ','   RR ','   RR '],{R:'#c84c0c'});
+  drawPix(36,2,[' RRRR ','RR  RR','    RR','   RR ','   RR ','      ','   RR ','   RR '],{R:'#000'});
+
+  // x=48: Пустой коричневый блок (использованный ?-блок)
+  CX.fillStyle='#c84c0c';CX.fillRect(48,0,16,16);
+  CX.fillStyle='#000';CX.fillRect(48,0,16,1);CX.fillRect(48,15,16,1);CX.fillRect(48,0,1,16);CX.fillRect(63,0,1,16);
+  [[50,2],[61,2],[50,13],[61,13]].forEach(([px,py])=>CX.fillRect(px,py,1,1));
+
+  // x=64: Подземный кирпич (сине-бирюзовый как в 1-2 и 4-2)
+  CX.fillStyle='#007888';CX.fillRect(64,0,16,16);
+  CX.fillStyle='#68d8e8';CX.fillRect(64,0,16,1);CX.fillRect(64,8,16,1);
+  CX.fillStyle='#000';CX.fillRect(64,7,16,1);CX.fillRect(64,15,16,1);CX.fillRect(71,0,1,8);CX.fillRect(79,0,1,8);CX.fillRect(67,8,1,8);CX.fillRect(75,8,1,8);
+
+  // x=80: Зелёная труба (верх с ободком + ствол)
+  CX.fillStyle='#00a800';CX.fillRect(80,0,16,16);
+  CX.fillStyle='#80d010';CX.fillRect(82,0,3,16);CX.fillRect(86,0,1,16);
+  CX.fillStyle='#000';CX.fillRect(80,0,1,16);CX.fillRect(95,0,1,16);CX.fillRect(80,7,16,1);
+
+  // x=96: Оборванная/вдавленная труба
+  CX.fillStyle='#007800';CX.fillRect(96,0,16,12);
+  CX.fillStyle='#80d010';CX.fillRect(98,0,3,11);
+  CX.fillStyle='#000';CX.fillRect(96,0,1,16);CX.fillRect(111,0,1,16);CX.fillRect(98,10,3,6);CX.fillRect(104,8,4,8);CX.fillRect(109,11,3,5);
+
+  // x=112: Непрогруженная багованная труба (-1)
+  CX.fillStyle='#380000';CX.fillRect(112,0,16,16);CX.fillStyle='#f0f';CX.fillRect(114,2,4,3);CX.fillStyle='#0ff';CX.fillRect(121,7,5,4);CX.fillStyle='#f00';CX.fillRect(113,12,12,2);
+
+  // x=128: Ступенька / твёрдый блок пирамиды
+  CX.fillStyle='#c84c0c';CX.fillRect(128,0,16,16);
+  CX.fillStyle='#fcbcb0';CX.fillRect(129,1,14,1);CX.fillRect(129,1,1,14);
+  CX.fillStyle='#000';CX.fillRect(128,15,16,1);CX.fillRect(143,0,1,16);CX.fillRect(131,3,10,10);
+  CX.fillStyle='#c84c0c';CX.fillRect(132,4,8,8);
+
+  // x=144: Супер-гриб (красный) и x=160: 1-UP гриб (зелёный)
+  const mush=['     RRRRRR     ','   RRRRWWWRRR   ','  RRRWWWWWWWRR  ',' RRRWWWWWWWWWWR ',' RWWWRRRRRRWWWR ','RWWWWRRRRRRWWWWR','RWWWRRRRRRRRWWWR','RRRRRRRRRRRRRRRR','RRRRSSSSSSSSRRRR','  SSSSSSSSSSSS  ','  SSSSBSSBSSSS  ','  SSSSBSSBSSSS  ','  SSSSSSSSSSSS  ','   SSSSSSSSSS   ','    SSSSSSSS    ','                '];
+  drawPix(144,0,mush,{R:'#d82800',W:'#fcbcb0',S:'#fc9838',B:'#000'});
+  drawPix(160,0,mush,{R:'#00a800',W:'#fcbcb0',S:'#fc9838',B:'#000'});
+
+  // x=176: Огненный цветок
+  drawPix(176,0,['    RRRRRRRR    ','  RRYYYYYYYYRR  ',' RYYWWWWWWWWYYR ','RYYWWBBBBBBWWYYR','RYYWWBBBBBBWWYYR',' RYYWWWWWWWWYYR ','  RRYYYYYYYYRR  ','    RRRRRRRR    ','       GG       ','  GGG  GG  GGG  ',' GGGGGGGGGGGGGG ',' GGGGGGGGGGGGGG ','  GGGGGGGGGGGG  ','    GGGGGGGG    ','       GG       ','                '],{R:'#d82800',Y:'#fc9838',W:'#fff',B:'#000',G:'#00a800'});
+
+  // x=192: Маленький Марио (16x16 оригинал)
+  const smallM=['   RRRRR        ','  RRRRRRRRR     ','  BBBSSBS       ',' BSBSSSBBSSS    ',' BSBSSSSBSSS    ',' BBSSSSBBBB     ','   SSSSSSS      ','  RRBRRR        ',' RRRBRRRBRRR    ','RRRRBBBBRRRR    ','SSRBYYYYBRSS    ','SSSYYYYYYSSS    ','SSYYYYYYYYSS    ','  YYY  YYY      ',' BBB    BBB     ','BBBB    BBBB    '];
+  drawPix(192,0,smallM,{R:'#d82800',B:'#6c3400',S:'#fc9838',Y:'#fc9838'});
+  // x=208: Маленький Луиджи
+  drawPix(208,0,smallM,{R:'#00a800',B:'#6c3400',S:'#fc9838',Y:'#fff'});
+  // x=224: Огненный маленький Марио (бело-красный)
+  drawPix(224,0,smallM,{R:'#fff',B:'#d82800',S:'#fc9838',Y:'#d82800'});
+
+  // x=240, y=0 (16x32): Большой Марио (оригинал с видео)
+  const bigM=[
+    '    RRRRR       ','   RRRRRRRRR    ','   BBBSSBS      ','  BSBSSSBBSSS   ','  BSBSSSSBSSS   ','  BBSSSSBBBB    ','    SSSSSSS     ','   RRBRRR       ','  RRRBRRRBRRR   ',' RRRRBRRRBRRRR  ',' RRRRBBBBBRRRR  ',' SSRBYYYYYBRSS  ',' SSSYYYYYYYSSS  ',' SSYYYYYYYYYSS  ','   YYYY YYYYY   ','  BBBB   BBBB   ',' BBBBB   BBBBB  '
+  ];
+  drawPix(240,7,bigM,{R:'#d82800',B:'#6c3400',S:'#fc9838',Y:'#fc9838'});
+  // x=256, y=0 (16x32): Большой Огненный Марио
+  drawPix(256,7,bigM,{R:'#fff',B:'#d82800',S:'#fc9838',Y:'#d82800'});
+
+  // x=272: Гумба оригинал
+  drawPix(272,0,['      BBBB      ','     BBBBBB     ','    BBBBBBBB    ','   BBBBBBBBBB   ','  BBWWBBBBWWBB  ','  BBWBBBBBBWBB  ',' BBBBWBBBBWBBBB ','BBBBBBBBBBBBBBBB','BBBBBBBBBBBBBBBB',' BBBBSSSSSSBBBB ','   SSSSSSSSSS   ','   SSSSSSSSSS   ','  KKKK    KKKK  ',' KKKKK    KKKKK ',' KKKKK    KKKKK ','                '],{B:'#c84c0c',W:'#fff',S:'#fcbcb0',K:'#000'});
+
+  // x=288: Купа оригинал
+  drawPix(288,0,['  SSS           ',' SSSSS          ',' SSWBS          ',' SSSSS    GGGG  ','  SSS    GGGGGG ','   SS   GGWWWWGG','   SS  GGWGGGGWG','    S  GGWWWWGG ','    SS GGGGGGGG ','     SSGGGGGGGG ','      WWWWWWWW  ','     SS      SS ','    SSS      SSS','   SSSS      SSS','                ','                '],{S:'#fc9838',W:'#fff',B:'#000',G:'#00a800'});
+
+  // x=304: Пич (0..15) и Пружина (16..31)
+  drawPix(304,0,['     YYYYYY     ','    YYYYYYYY    ','    YYSSSSYY    ','    YBSBSBYY    ','    YYSSSSYY    ','     YYYYYY     ','    PPPPPPPP    ','   PPPPPPPPPP   ','  PPPPWWWWPPPP  ','  PPPPPPPPPPPP  ',' PPPPPPPPPPPPPP ',' PPPPPPPPPPPPPP ','PPPPPPPPPPPPPPPP','  WWWW    WWWW  ','                ','                '],{Y:'#fc9838',S:'#fcbcb0',B:'#000',P:'#ff77aa',W:'#fff'});
+  drawPix(304,16,['  RRRRRRRRRRRR  ','  RRRRRRRRRRRR  ','    YYYYYYYY    ','      YYYY      ','    YYYYYYYY    ','      YYYY      ','    YYYYYYYY    ','      YYYY      ','    YYYYYYYY    ','      YYYY      ','    YYYYYYYY    ','      YYYY      ','    YYYYYYYY    ','  RRRRRRRRRRRR  ','  RRRRRRRRRRRR  ','                '],{R:'#d82800',Y:'#fc9838'});
 }
 makeCHR();
 
-let isLuigi=false,p2State=0;
+// Боузер (24x24) на отдельном мини-канвасе с красными пятнами на голове
+const BWC=document.createElement('canvas');BWC.width=24;BWC.height=24;const BWX=BWC.getContext('2d');
+function makeBowser(){
+  BWX.fillStyle='#00a800';BWX.fillRect(4,4,16,16);BWX.fillRect(1,2,8,7);BWX.fillRect(2,20,6,4);BWX.fillRect(14,20,6,4);
+  BWX.fillStyle='#fc9838';BWX.fillRect(0,6,5,4);BWX.fillRect(8,8,8,10);
+  BWX.fillStyle='#fff';BWX.fillRect(3,0,2,3);BWX.fillRect(7,0,2,3);BWX.fillRect(20,6,3,3);BWX.fillRect(20,12,3,3);
+  // Красные пятна на голове Боузера
+  BWX.fillStyle='#d80000';BWX.fillRect(2,2,3,3);BWX.fillRect(6,3,2,2);BWX.fillRect(4,5,2,2);
+}
+makeBowser();
+ let isLuigi=false,p2State=0;
 const btn1P=document.getElementById('btn-1p'),btn2P=document.getElementById('btn-2p'),p2Txt=document.getElementById('p2-txt'),p2C=document.getElementById('p2-corrupt'),p2X=p2C.getContext('2d');
-
-function returnToTitle(){
-  state='title';stage='title';HL.textContent='TITLE';HM.textContent='CHR:$0000 [OK]';HM.style.color='#888';
-  TUI.style.display='flex';isLuigi=false;
-}
-function startGame(luigiMode){
-  aud();isLuigi=luigiMode;TUI.style.display='none';
-  loadStage(corrupt>0&&!isLuigi?'8-4':'1-1');
-  state=corrupt>0&&!isLuigi?'decay':'play';
-}
+function returnToTitle(){state='title';stage='title';HL.textContent='TITLE';HM.textContent='CHR:$0000 [OK]';HM.style.color='#888';TUI.style.display='flex';isLuigi=false}
+function startGame(luigiMode){aud();isLuigi=luigiMode;TUI.style.display='none';loadStage(corrupt>0&&!isLuigi?'8-4':'1-1');state=corrupt>0&&!isLuigi?'decay':'play'}
 btn1P.onclick=()=>startGame(false);
-
 function hoverP2(){
   aud();
   if(p2State===0){
     p2State=1;
     setTimeout(()=>{
-      p2State=2;p2Txt.style.display='none';p2C.style.display='block';
-      beep(90,'sawtooth',.25,.08);
-      setInterval(()=>{
-        if(p2State!==2)return;
-        p2X.clearRect(0,0,120,16);
-        for(let i=0;i<22;i++)p2X.drawImage(CHR,Math.random()*84,0,6,6,Math.random()*114,Math.random()*11,6,6);
-      },60);
+      p2State=2;p2Txt.style.display='none';p2C.style.display='block';beep(90,'sawtooth',.25,.08);
+      setInterval(()=>{if(p2State!==2)return;p2X.clearRect(0,0,120,16);for(let i=0;i<22;i++)p2X.drawImage(CHR,Math.random()*280,0,6,6,Math.random()*114,Math.random()*11,6,6)},60);
     },1000);
   }else if(p2State===2){p2State=3;startGame(true)}
 }
 btn2P.onmouseenter=hoverP2;btn2P.ontouchstart=e=>{e.preventDefault();hoverP2()};btn2P.onclick=()=>{if(p2State===2)hoverP2()};
 
-      let stage='title',MW=48,MH=15,map=[],warps=[],labels=[],bgCol='#5c94fc',peach=null,bowser=null,flagX=0,enemies=[],pitEvents=[],hellMelt=0,gameOverTimer=0;
-const P={x:32,y:192,vx:0,vy:0,w:14,h:16,g:0};
+// Типы тайлов в map:
+// 1:земля, 2:кирпич, 3:?-блок(гриб/цветок), 4:пустой блок, 5:подземный кирпич, 6:труба, 7:сломанная труба, 8:баг-труба(-1), 9:призрачная стена, 10:скрытый блок(лоза), 11:гриб-платформа, 12:блок пирамиды, 13:скрытый 1-UP блок
+let stage='title',MW=120,MH=15,map=[],warps=[],labels=[],bgCol='#5c94fc',peach=null,bowser=null,flagX=0,enemies=[],items=[],fireballs=[],popups=[],pitEvents=[],hellMelt=0,gameOverTimer=0,vine=null,spring=null;
+const P={x:32,y:192,vx:0,vy:0,w:14,h:16,g:0,power:0}; // power: 0=маленький, 1=большой, 2=огненный
 let camX=0,camY=0,state='title',frm=0,dlgI=0,dlgCd=0,pxList=[],dust=[],rogueParts=[];
 
-function spawnEnemy(type,x,y,tired){
-  enemies.push({type,x,y,vx:tired?0:-0.55,vy:0,tired,thought:'',actTimer:Math.floor(Math.random()*90),dead:0});
-}
+function spawnEnemy(type,x,y,tired){enemies.push({type,x,y,vx:tired?0:-0.55,vy:0,tired,thought:'',actTimer:Math.floor(Math.random()*90),dead:0})}
+function pipe(x,topY,id=6){for(let y=topY;y<13;y++){map[y][x]=id;map[y][x+1]=id}}
+function stairs(x,h,rev=false,t=12){for(let i=0;i<h;i++)for(let j=0;j<=i;j++)map[12-j][rev?(x+h-1-i):(x+i)]=t}
 
 function loadStage(st){
-  stage=st;HL.textContent=(isLuigi?'LUIGI ':'WORLD ')+st;camX=0;camY=0;P.x=28;P.y=192;P.vx=0;P.vy=0;
-  warps=[];labels=[];peach=null;bowser=null;flagX=0;enemies=[];pitEvents=[];hellMelt=0;gameOverTimer=0;
+  stage=st;HL.textContent=(isLuigi?'LUIGI ':'WORLD ')+st;camX=0;camY=0;P.x=28;P.h=P.power>0?24:16;P.y=208-P.h;P.vx=0;P.vy=0;
+  warps=[];labels=[];peach=null;bowser=null;flagX=0;enemies=[];items=[];fireballs=[];popups=[];pitEvents=[];hellMelt=0;gameOverTimer=0;vine=null;spring=null;
 
   if(st==='1-1'){
-    MW=44;bgCol='#5c94fc';
-    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==18&&x!==19)?1:0));
-    map[9][10]=1;map[9][11]=1;map[9][12]=1;
-    for(let x=25;x<41;x++)map[0][x]=1;
-    map[11][32]=2;map[11][33]=2;map[12][32]=2;map[12][33]=2;
-    warps.push({x:32*16,y:11*16,to:'1-2'});
-    labels.push({x:32*16+4,y:10*16+10,t:'1-2'});
-    spawnEnemy('goomba',14*16,192,false);
-    spawnEnemy('koopa',24*16,192,false);
+    MW=136;bgCol='#5c94fc';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?1:0));
+    [46,47,62,63,64,104,105].forEach(px=>{map[13][px]=0;map[14][px]=0});
+    // Первый островок как на видео (кирпичи и ?-блоки с грибом)
+    map[9][12]=3;map[9][15]=2;map[9][16]=3;map[9][17]=2;map[9][18]=3;map[9][19]=2;map[5][17]=3;
+    pipe(24,11);pipe(32,10);pipe(40,9);
+    // Секретный 1-UP блок перед первой ямой (как в оригинале 1-1)
+    map[8][45]=13;
+    pipe(50,9);
+    [56,58].forEach(bx=>map[9][bx]=2);map[9][57]=3;
+    [59,60,61,62,63,64].forEach(bx=>map[5][bx]=2);
+    stairs(88,4);stairs(94,4,true);stairs(100,4);stairs(106,4,true);
+    stairs(114,8);
+    if(isLuigi){spring={x:121*16,y:4*16}}
+    else{flagX=128*16;warps.push({x:128*16,y:12*16,to:'1-2',auto:true})}
+    spawnEnemy('goomba',18*16,192,false);spawnEnemy('goomba',36*16,192,false);spawnEnemy('koopa',74*16,192,false);
   }
   else if(st==='1-2'){
-    MW=66;bgCol='#000000';
-    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||(y===0&&x<36))?1:0));
-    for(let i=0;i<5;i++)for(let j=0;j<=i;j++)map[12-j][24+i]=1;
-    for(let x=29;x<55;x++)map[5][x]=1;
+    MW=116;bgCol='#000000';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?5:0));
+    [22,23,44,45,46,68,69].forEach(px=>{map[13][px]=0;map[14][px]=0});
+    map[9][10]=3;map[9][11]=3;map[9][12]=5;map[9][13]=5;
+    map[8][15]=13; // секретный 1-UP блок в начале 1-2
+    pipe(30,10);pipe(36,9);pipe(42,10);
+    stairs(76,5,false,5);
+    for(let x=81;x<106;x++)map[5][x]=5;
     // Оборванная труба в 1-3
-    map[1][33]=2;map[1][34]=2;map[2][33]=3;map[2][34]=3;
-    labels.push({x:32*16,y:4*16+4,t:'1-3 [BROKEN]'});
-    // Варп-зона: 2 и 3 вдавлены, открыта только 4
-    labels.push({x:41*16,y:7*16,t:'WELCOME TO WARP ZONE!'});
-    map[12][42]=3;map[12][43]=3;labels.push({x:42*16+12,y:11*16+10,t:'2'});
-    map[12][46]=3;map[12][47]=3;labels.push({x:46*16+12,y:11*16+10,t:'3'});
-    map[11][50]=2;map[11][51]=2;map[12][50]=2;map[12][51]=2;labels.push({x:50*16+12,y:10*16+10,t:'4'});
-    warps.push({x:50*16,y:11*16,to:'4-2'});
-
-    // БАГОВАЯ СТЕНА В КОНЦЕ 1-2 (тайл 9 = призрачный кирпич, сквозь который можно пролезть к непрогруженной трубе)
-    for(let y=6;y<13;y++)map[y][55]=9;
-    labels.push({x:54*16+4,y:10*16,t:'[CLIP]'});
-    // Непрогруженная труба за стеной (тайл 8) -> вход в Hell-Hell
-    map[11][59]=8;map[11][60]=8;map[12][59]=8;map[12][60]=8;
-    labels.push({x:59*16+6,y:10*16+10,t:'-1?'});
-    warps.push({x:59*16,y:11*16,to:'Hell-Hell'});
-    spawnEnemy('goomba',16*16,192,false);
+    map[9][84]=6;map[9][85]=6;map[10][84]=7;map[10][85]=7;
+    labels.push({x:83*16,y:8*16+10,t:'1-3 [BROKEN]'});
+    // Варп-зона на потолке: 2 и 3 вдавлены в землю, открыта только 4
+    labels.push({x:90*16,y:2*16+8,t:'WELCOME TO WARP ZONE!'});
+    map[4][91]=7;map[4][92]=7;labels.push({x:91*16+6,y:3*16+12,t:'2'});
+    map[4][95]=7;map[4][96]=7;labels.push({x:95*16+6,y:3*16+12,t:'3'});
+    map[3][99]=6;map[3][100]=6;map[4][99]=6;map[4][100]=6;labels.push({x:99*16+6,y:2*16+12,t:'4'});
+    warps.push({x:99*16,y:3*16,to:'4-2'});
+    // Баговая стена и непрогруженная труба в Hell-Hell
+    for(let y=1;y<13;y++)map[y][106]=9;
+    labels.push({x:105*16,y:10*16,t:'[CLIP]'});
+    map[11][110]=8;map[11][111]=8;map[12][110]=8;map[12][111]=8;
+    labels.push({x:110*16+4,y:10*16+10,t:'-1?'});
+    warps.push({x:110*16,y:11*16,to:'Hell-Hell'});
+    spawnEnemy('goomba',26*16,192,false);spawnEnemy('koopa',54*16,192,false);
   }
   else if(st==='4-2'){
-    MW=60;bgCol='#000000';
-    // Дыра в полу (x=15..17), куда Боузер утаскивает задумавшихся мобов
-    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==15&&x!==16&&x!==17)||(y===0&&x<36)?1:0));
-    for(let i=0;i<5;i++)for(let j=0;j<=i;j++)map[12-j][22+i]=1;
-    for(let x=27;x<56;x++)map[5][x]=1;
-    map[1][32]=2;map[1][33]=2;map[2][32]=3;map[2][33]=3;
-    labels.push({x:31*16,y:4*16+4,t:'4-3 [BROKEN]'});
-    labels.push({x:41*16,y:7*16,t:'WARP ZONE'});
-    map[12][42]=3;map[12][43]=3;labels.push({x:42*16+12,y:11*16+10,t:'6'});
-    map[12][46]=3;map[12][47]=3;labels.push({x:46*16+12,y:11*16+10,t:'7'});
-    map[11][50]=2;map[11][51]=2;map[12][50]=2;map[12][51]=2;labels.push({x:50*16+12,y:10*16+10,t:'8'});
-    warps.push({x:50*16,y:11*16,to:'8-4'});
-    // Уставшие Гумба и Купа, которые больше не хотят драться
-    spawnEnemy('goomba',13*16,192,true);
-    spawnEnemy('koopa',19*16,192,true);
+    MW=118;bgCol='#000000';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===6||y===0)?5:0));
+    [18,19,48,49,50].forEach(px=>{map[13][px]=0;map[14][px]=0});
+    map[9][28]=13; // секретный 1-UP блок перед островом лозы
+    [34,35,37,38].forEach(bx=>map[9][bx]=5);
+    map[9][36]=10; // скрытый блок лозы
+    map[6][36]=0;
+    for(let x=0;x<35;x++)for(let y=1;y<6;y++)map[y][x]=5;
+    for(let x=40;x<=45;x++)map[4][x]=11;
+    for(let x=49;x<=55;x++)map[3][x]=11;
+    for(let x=59;x<=64;x++)map[4][x]=11;
+    for(let x=67;x<88;x++)map[5][x]=5;
+    labels.push({x:70*16,y:2*16+6,t:'WELCOME TO WARP ZONE!'});
+    map[3][71]=6;map[3][72]=6;map[4][71]=6;map[4][72]=6;labels.push({x:71*16+6,y:2*16+14,t:'8'});
+    map[4][75]=7;map[4][76]=7;labels.push({x:75*16+6,y:3*16+12,t:'7'});
+    map[4][79]=7;map[4][80]=7;labels.push({x:79*16+6,y:3*16+12,t:'6'});
+    warps.push({x:71*16,y:3*16,to:'8-4'});
+    for(let y=1;y<6;y++)map[y][86]=5;
+    pipe(58,10);stairs(74,5,false,5);
+    map[9][82]=6;map[9][83]=6;map[10][82]=7;map[10][83]=7;
+    labels.push({x:81*16,y:8*16+10,t:'4-3 [BROKEN]'});
+    map[12][88]=5;for(let y=7;y<13;y++)map[y][89]=5;
+    spawnEnemy('goomba',45*16,192,true);spawnEnemy('koopa',53*16,192,true);
   }
   else if(st==='8-4'){
-    MW=64;bgCol='#000000';
-    // Дыра перед залом Боузера (x=9..11)
-    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==9&&x!==10&&x!==11)||(y===0&&x<24)?1:0));
-    map[12][30]=1;map[11][31]=1;map[12][31]=1;
-    map[13][36]=0;map[14][36]=0;map[13][37]=0;map[14][37]=0;
-    for(let i=0;i<4;i++)for(let j=0;j<=i;j++)map[12-j][45+i]=1;
-    // Задумавшийся Гумба у дыры
-    spawnEnemy('goomba',7*16,192,true);
-    // Боузер с красными пятнами на голове стоит перед Пич и не атакует
-    bowser={x:185,y:184,vis:1};
-    peach={x:232,y:192,vis:1};
-    flagX=55*16;
-    if(corrupt>0){state='decay';peach.vis=0;bowser.vis=0;}
+    MW=92;bgCol='#000000';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?5:0));
+    [16,17,18,56,57].forEach(px=>{map[13][px]=0;map[14][px]=0});
+    pipe(24,10);pipe(32,9);stairs(68,4,false,12);
+    spawnEnemy('goomba',14*16,192,true);spawnEnemy('koopa',20*16,192,true);
+    bowser={x:43*16,y:184,vis:1};
+    peach={x:47*16,y:192,vis:1};
+    flagX=78*16;
+    if(corrupt>0){state='decay';peach.vis=0;bowser.vis=0}
   }
   else if(st==='Hell-Hell'){
     MW=46;bgCol='#3a0000';
-    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?1:0));
-    // Финальная лестница в конце Hell-Hell, до которой Марио не дойдёт
-    for(let i=0;i<6;i++)for(let j=0;j<=i;j++)map[12-j][34+i]=1;
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?12:0));
+    stairs(34,6,false,12);
     labels.push({x:8*16,y:5*16,t:'TEMPERATURE: CRITICAL'});
     labels.push({x:22*16,y:6*16,t:'FLESH MELTING...'});
   }
 }
-if(corrupt>0&&!deadSave){TUI.style.display='none';loadStage('8-4');}
-
-      const SCRIPT=[
+if(corrupt>0&&!deadSave){TUI.style.display='none';loadStage('8-4')}
+ const SCRIPT=[
   {w:'PEACH',t:'СПАСИБО, МАРИО! ТВОЙ КВЕСТ ЗАВЕРШЁН...'},
   {w:'MARIO',t:'Хватит. Трубы оборваны, меня буквально затолкали сюда через варп.'},
   {w:'PEACH',t:'Но ты должен спасти меня, как всегда...'},
@@ -246,11 +313,11 @@ function decayTick(){
   if(Math.random()<0.45+corrupt){
     const cols=['#000','#f0f','#0ff','#ff0','#d82800','#00a800','#fff'];
     CX.fillStyle=cols[Math.floor(Math.random()*cols.length)];
-    CX.fillRect(Math.random()*64,Math.random()*16,Math.random()*5+1,Math.random()*5+1);
+    CX.fillRect(Math.random()*280,Math.random()*24,Math.random()*6+1,Math.random()*6+1);
   }
   if(Math.random()<0.3+corrupt*0.6){
     const mx=Math.floor(Math.random()*(MW-5))+2,my=Math.floor(Math.random()*MH);
-    if(Math.abs(mx*16-flagX)>24)map[my][mx]=Math.random()<0.55?0:(Math.random()<0.5?1:3);
+    if(Math.abs(mx*16-flagX)>24)map[my][mx]=Math.random()<0.55?0:(Math.random()<0.5?2:7);
   }
   [['sl',.08],['st',.16],['u',.25],['d',.35],['b',.46],['l',.58]].forEach(([k,th])=>{
     const e=document.querySelector(`[data-k="${k}"]`);if(!e)return;
@@ -259,14 +326,47 @@ function decayTick(){
   });
   HM.textContent=`ERR:${Math.floor(corrupt*100)}% BUS_FAIL`;HM.style.color='#f55';
 }
-// Тайл 9 (призрачная стена в 1-2) проходим, если присесть (K.d) или просто прижаться
-function hit(x,y,w,h,passGhost=false){
+function hit(x,y,w,h,passGhost=false,ignoreHidden=false){
   const l=Math.floor(x/16),r=Math.floor((x+w-.1)/16),t=Math.floor(y/16),b=Math.floor((y+h-.1)/16);
   for(let ty=t;ty<=b;ty++)for(let tx=l;tx<=r;tx++)if(ty>=0&&ty<MH&&tx>=0&&tx<MW){
     const v=map[ty][tx];
-    if(v>0&&!(passGhost&&v===9))return 1;
+    if(v>0&&!(passGhost&&v===9)&&!(ignoreHidden&&(v===10||v===13)))return 1;
   }
   return 0;
+}
+function updateItemsAndFire(){
+  items.forEach(it=>{
+    if(it.dead)return;
+    if(it.type!=='flower'){
+      it.x+=it.vx;if(hit(it.x,it.y,16,16))it.vx*=-1;
+      it.vy=Math.min(it.vy+0.25,4);it.y+=it.vy;
+      if(hit(it.x,it.y,16,16)){it.y=Math.floor((it.y+16)/16)*16-16;it.vy=0}
+    }
+    if(Math.abs(P.x-it.x)<15&&Math.abs((P.y+P.h-16)-it.y)<16){
+      it.dead=1;
+      if(it.type==='1up'){beep(660,'square',.18,.06);popups.push({x:P.x,y:P.y-8,t:'1UP',l:45})}
+      else if(it.type==='mush'){
+        if(P.power===0){P.power=1;P.y-=8;P.h=24}
+        beep(520,'square',.2,.06);popups.push({x:P.x,y:P.y-8,t:'1000',l:35});
+      }else if(it.type==='flower'){
+        if(P.power===0){P.y-=8;P.h=24}
+        P.power=2;beep(620,'square',.2,.06);popups.push({x:P.x,y:P.y-8,t:'1000',l:35});
+      }
+    }
+  });
+  fireballs.forEach(fb=>{
+    if(fb.dead)return;
+    fb.x+=fb.vx;fb.vy+=0.3;fb.y+=fb.vy;
+    if(hit(fb.x,fb.y,6,6)){
+      if(fb.vy>0&&!hit(fb.x,fb.y-4,6,6)){fb.y-=4;fb.vy=-3.2}else fb.dead=1;
+    }
+    enemies.forEach(en=>{
+      if(!en.dead&&!en.tired&&Math.abs(fb.x-en.x)<14&&Math.abs(fb.y-en.y)<14){
+        en.dead=1;fb.dead=1;beep(240,'square',.1,.05);popups.push({x:en.x,y:en.y,t:'200',l:30});
+      }
+    });
+  });
+  popups.forEach(pp=>{pp.y-=0.4;pp.l--});popups=popups.filter(pp=>pp.l>0);
 }
 function updateEnemies(){
   enemies.forEach(en=>{
@@ -274,40 +374,33 @@ function updateEnemies(){
     if(!en.tired){
       en.x+=en.vx;
       if(hit(en.x,en.y,16,16)||!hit(en.x+(en.vx>0?16:-2),en.y+16,2,2))en.vx*=-1;
-      // В начале игры могут задеть Марио (откидывают назад)
-      if(Math.abs(P.x-en.x)<12&&Math.abs(P.y-en.y)<12){P.vx=-3;P.vy=-3;beep(140,'square',.1,.05)}
-    }else{
-      // Ближе к концу игры мобы задумываются и занимаются своими делами
-      en.actTimer++;
-      const cycle=en.actTimer%240;
-      if(cycle<60){en.vx=0;en.thought='...зачем?';}
-      else if(cycle<120){en.vx=0.35;en.thought='*смотрит вдаль*';}
-      else if(cycle<180){en.vx=0;if(cycle===140)en.vy=-2.5;en.thought='*прыгает для себя*';}
-      else{en.vx=-0.35;en.thought='ухожу...';}
-      en.x+=en.vx;
-      en.vy=Math.min(en.vy+0.25,4);en.y+=en.vy;
-      if(hit(en.x,en.y,16,16)){en.y=Math.floor((en.y+16)/16)*16-16;en.vy=0;}
-      // Проверка: если задумавшийся моб подошёл к краю дыры — зелёные лапы Боузера утаскивают его вниз
-      const footCol=Math.floor((en.x+8)/16);
-      if(footCol>=0&&footCol<MW&&map[13][footCol]===0){
-        en.dead=1;
-        pitEvents.push({x:footCol*16,timer:0,particles:[]});
-        beep(75,'sawtooth',.35,.09);
+      if(Math.abs(P.x-en.x)<13&&Math.abs((P.y+P.h-16)-en.y)<13){
+        if(P.vy>0&&P.y+P.h-6<en.y){en.dead=1;P.vy=-4.2;beep(260,'square',.1,.05);popups.push({x:en.x,y:en.y,t:'100',l:30})}
+        else if(P.power>0){P.power=0;P.h=16;P.y+=8;P.vx=-2.5;beep(140,'sawtooth',.15,.06)}
+        else{P.vx=-3;P.vy=-3;beep(140,'square',.1,.05)}
       }
+    }else{
+      en.actTimer++;const cycle=en.actTimer%240;
+      if(cycle<60){en.vx=0;en.thought='...зачем?'}
+      else if(cycle<120){en.vx=0.35;en.thought='*смотрит вдаль*'}
+      else if(cycle<180){en.vx=0;if(cycle===140)en.vy=-2.5;en.thought='*сам по себе*'}
+      else{en.vx=-0.35;en.thought='ухожу...'}
+      en.x+=en.vx;en.vy=Math.min(en.vy+0.25,4);en.y+=en.vy;
+      if(hit(en.x,en.y,16,16)){en.y=Math.floor((en.y+16)/16)*16-16;en.vy=0}
+      const footCol=Math.floor((en.x+8)/16);
+      if(footCol>=0&&footCol<MW&&map[13][footCol]===0){en.dead=1;pitEvents.push({x:footCol*16,timer:0,particles:[]});beep(75,'sawtooth',.35,.09)}
     }
   });
-  // Анимация зелёных лап Боузера и красных частиц из дыры, если игрок стоит рядом
   pitEvents.forEach(pe=>{
     pe.timer++;
-    if(pe.timer>35&&Math.abs(P.x-pe.x)<75&&Math.random()<0.35){
-      pe.particles.push({x:pe.x+4+Math.random()*16,y:238,vx:(Math.random()-.5)*1.4,vy:-Math.random()*2.5-1.2,life:45});
-    }
+    if(pe.timer>35&&Math.abs(P.x-pe.x)<75&&Math.random()<0.35)pe.particles.push({x:pe.x+4+Math.random()*16,y:238,vx:(Math.random()-.5)*1.4,vy:-Math.random()*2.5-1.2,life:45});
     pe.particles.forEach(pt=>{pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.08;pt.life--});
     pe.particles=pe.particles.filter(pt=>pt.life>0);
   });
 }
+let fireCd=0;
 function update(){
-  if(deadSave)return;frm++;if(dlgCd>0)dlgCd--;
+  if(deadSave)return;frm++;if(dlgCd>0)dlgCd--;if(fireCd>0)fireCd--;
   if(AC&&frm-nTick>(state==='decay'?7:11)&&state!=='title'&&state!=='gameover'){
     nTick=frm;
     if(state==='play'||state==='dlg')beep(stage==='Hell-Hell'?110+Math.random()*40:MEL[nStep++%MEL.length],'square',.09,.03);
@@ -315,11 +408,7 @@ function update(){
     else if(state==='fall'&&pxList.some(p=>p.ok))beep(55+Math.random()*20,'triangle',.14,.03);
   }
   if(state==='title')return;
-  if(state==='gameover'){
-    gameOverTimer++;
-    if(gameOverTimer>130)returnToTitle();
-    return;
-  }
+  if(state==='gameover'){gameOverTimer++;if(gameOverTimer>130)returnToTitle();return}
   if(state==='dlg'){if(K.a||K.st||K.r)nextDlg();return}
   if(state==='luigi_out'){
     RX.clearRect(0,0,RB.width,RB.height);
@@ -335,88 +424,145 @@ function update(){
   }
   if(state==='play'||state==='decay'){
     if(state==='decay')decayTick();
-    updateEnemies();
+    updateEnemies();updateItemsAndFire();
 
-    // В Hell-Hell Марио начинает плавиться от середины уровня и полностью тает перед лестницей
+    // Выстрел огненным шаром на B, если есть Огненный цветок
+    if(K.b&&P.power===2&&fireCd===0&&fireballs.filter(f=>!f.dead).length<2){
+      fireCd=14;fireballs.push({x:P.x+8,y:P.y+8,vx:4.2,vy:1,dead:0});beep(720,'square',.06,.04);
+    }
+
     let speed=K.b?2.4:1.65;
     if(stage==='Hell-Hell'){
       if(P.x>14*16){
-        hellMelt=Math.min(1,(P.x-14*16)/(18*16));
-        speed*=Math.max(0.25,1-hellMelt*0.75);
+        hellMelt=Math.min(1,(P.x-14*16)/(18*16));speed*=Math.max(0.25,1-hellMelt*0.75);
         if(frm%4===0)dust.push({x:P.x+Math.random()*14,y:P.y+8+Math.random()*8,vx:0,vy:0.6,c:'#ff2200',l:25});
       }
-      if(hellMelt>=1||P.x>=32*16){
-        state='gameover';gameOverTimer=0;beep(65,'sawtooth',.6,.12);return;
-      }
+      if(hellMelt>=1||P.x>=32*16){state='gameover';gameOverTimer=0;beep(65,'sawtooth',.6,.12);return}
     }
 
-    if(K.l)P.vx=-speed;else if(K.r)P.vx=speed;else{P.vx*=.75;if(Math.abs(P.vx)<.1)P.vx=0}
-    if(K.a&&P.g&&hellMelt<0.7){P.vy=isLuigi?-8.9:-5.4;P.g=0;beep(isLuigi?640:440,'square',.1,.04)}
-    P.vy=Math.min(P.vy+.28,6);
+    if(vine&&vine.topY>vine.targetY)vine.topY-=1.5;
+    const onVine=vine&&Math.abs((P.x+7)-vine.x)<10&&P.y+P.h>=vine.topY&&P.y<=vine.bottomY;
+    if(onVine&&(K.u||K.d)){
+      P.vx=K.l?-1:(K.r?1:0);P.vy=K.u?-1.8:1.8;P.g=0;P.x+=P.vx;P.y+=P.vy;
+    }else{
+      if(K.l)P.vx=-speed;else if(K.r)P.vx=speed;else{P.vx*=.75;if(Math.abs(P.vx)<.1)P.vx=0}
+      if(K.a&&P.g&&hellMelt<0.7){P.vy=isLuigi?-8.8:-5.4;P.g=0;beep(isLuigi?640:440,'square',.1,.04)}
+      P.vy=Math.min(P.vy+.28,6);
 
-    // Проход сквозь багованную стену (тайл 9) в конце 1-2 при зажатии Вниз или разбеге
-    const canClip=(stage==='1-2'&&(K.d||K.b));
-    P.x+=P.vx;if(P.x<16)P.x=16;
-    if(hit(P.x,P.y,P.w,P.h,canClip)){P.x-=P.vx;P.vx=0}
+      const canClip=(stage==='1-2'&&(K.d||K.b));
+      P.x+=P.vx;if(P.x<16)P.x=16;if(P.x>(MW-2)*16)P.x=(MW-2)*16;
+      if(hit(P.x,P.y,P.w,P.h,canClip)){P.x-=P.vx;P.vx=0}
 
-    P.y+=P.vy;P.g=0;
-    if(isLuigi&&stage==='1-1'&&P.x>24*16&&P.y<16){
-      const tx=Math.floor((P.x+8)/16);if(map[0][tx]===1)map[0][tx]=0;
-      if(P.y<-6){
-        const rect=C.getBoundingClientRect();
-        RB.width=window.innerWidth;RB.height=window.innerHeight;RB.style.display='block';
-        const sx=rect.left+(P.x-camX)*(rect.width/256),sy=rect.top;
-        initPixels(80);
-        rogueParts=pxList.map(p=>({x:sx+p.ox*2.5,y:sy+p.oy*2.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,c:p.c,life:55+Math.random()*25}));
-        state='luigi_out';beep(80,'sawtooth',.45,.12);return;
+      P.y+=P.vy;P.g=0;
+      if(spring&&Math.abs(P.x-spring.x)<14&&Math.abs((P.y+P.h)-spring.y)<8){P.vy=-11.5;P.g=0;beep(780,'square',.18,.08)}
+
+      if(isLuigi&&stage==='1-1'&&P.x>113*16&&P.y<16){
+        const tx=Math.floor((P.x+8)/16);
+        if(map[0][tx]===1){map[0][tx]=0;if(tx+1<MW)map[0][tx+1]=0;beep(150,'square',.1,.06)}
+        if(P.y<-6){
+          const rect=C.getBoundingClientRect();
+          RB.width=window.innerWidth;RB.height=window.innerHeight;RB.style.display='block';
+          const sx=rect.left+(P.x-camX)*(rect.width/256),sy=rect.top;
+          initPixels(208);
+          rogueParts=pxList.map(p=>({x:sx+p.ox*2.5,y:sy+p.oy*2.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,c:p.c,life:55+Math.random()*25}));
+          state='luigi_out';beep(80,'sawtooth',.45,.12);return;
+        }
       }
-    }
-    if(hit(P.x,P.y,P.w,P.h,canClip)){
-      if(P.vy>0){P.y=Math.floor((P.y+P.h)/16)*16-P.h;P.g=1}else if(P.vy<0)P.y=(Math.floor(P.y/16)+1)*16;
-      P.vy=0;
+
+      // Удар головой снизу по ?-блокам, кирпичам, скрытым 1-UP и блоку лозы
+      if(P.vy<0){
+        const hx=Math.floor((P.x+7)/16),hy=Math.floor(P.y/16);
+        if(hy>=0&&hy<MH){
+          const blk=map[hy][hx];
+          if(blk===3){
+            map[hy][hx]=4;
+            const kind=P.power===0?'mush':'flower';
+            items.push({type:kind,x:hx*16,y:(hy-1)*16,vx:0.8,vy:0,dead:0});
+            beep(480,'square',.15,.05);
+          }else if(blk===13){
+            map[hy][hx]=4;
+            items.push({type:'1up',x:hx*16,y:(hy-1)*16,vx:0.8,vy:0,dead:0});
+            beep(560,'square',.15,.05);
+          }else if(blk===10){
+            map[hy][hx]=4;vine={x:hx*16+8,bottomY:hy*16,topY:hy*16,targetY:3*16};beep(520,'square',.25,.06);
+          }else if((blk===2||blk===5)&&P.power>0){
+            map[hy][hx]=0;beep(130,'square',.1,.06);
+          }
+        }
+      }
+
+      if(hit(P.x,P.y,P.w,P.h,canClip,P.vy<0)){
+        if(P.vy>0){P.y=Math.floor((P.y+P.h)/16)*16-P.h;P.g=1}else if(P.vy<0)P.y=(Math.floor(P.y/16)+1)*16;
+        P.vy=0;
+      }
     }
     if(P.y>245){P.y=24;P.vy=0}
 
-    if(K.d&&P.g){for(const w of warps)if(Math.abs(P.x-w.x)<18&&Math.abs((P.y+P.h)-w.y)<6){beep(260,'square',.2,.05);loadStage(w.to);return}}
-
-    // В 8-4 Боузер отходит с пути, а Пич запускает диалог
-    if(stage==='8-4'&&state==='play'){
-      if(bowser&&bowser.vis&&Math.abs(P.x-bowser.x)<48&&bowser.x<205)bowser.x+=0.6;
-      if(peach&&Math.abs(P.x-peach.x)<22){state='dlg';P.vx=0;dlgI=-1;nextDlg()}
+    for(const w of warps){
+      if(w.auto&&Math.abs(P.x-w.x)<14){beep(260,'square',.2,.05);loadStage(w.to);return}
+ if(!w.auto&&K.d&&P.g&&Math.abs(P.x-w.x)<18&&Math.abs((P.y+P.h)-w.y)<6){beep(260,'square',.2,.05);loadStage(w.to);return}
+}
+if(stage==='8-4'&&state==='play'){
+if(bowser&&bowser.vis&&Math.abs(P.x-bowser.x)<48&&bowser.x<45*16)bowser.x+=0.6;
+if(peach&&Math.abs(P.x-peach.x)<22){state='dlg';P.vx=0;dlgI=-1;nextDlg()}
+}
+const tx=Math.max(0,Math.min(P.x-90,MW16-256));camX+=(tx-camX).2;
+if(state==='decay'&&flagX>0&&Math.abs(P.x-flagX)<14){
+state='fall';initPixels(192);document.querySelectorAll('.b').forEach(b=>b.classList.add('dead'));
+HM.textContent='PC:$0000 [VOID]';beep(75,'triangle',.4,.07);
+}
+}else if(state==='fall'){
+P.vy=Math.min(P.vy+.08,2.6);P.y+=P.vy;camY=P.y-95;
+const al=pxList.filter(p=>p.ok);
+if(al.length>0){
+const n=Math.max(1,Math.ceil(al.length*.025));
+for(let i=0;i<n;i++){const pk=al[Math.floor(Math.random()*al.length)];if(pk&&pk.ok){pk.ok=0;dust.push({x:P.x+pk.ox,y:P.y+pk.oy,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2-.2,c:pk.c,l:45+Math.random()*25})}}
+}
+dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.l--});dust=dust.filter(d=>d.l>0);
+if(al.length===0&&dust.length===0){state='dead';deadSave=1;localStorage.setItem(KEY,'1');setTimeout(()=>VD.style.display='flex',500)}
+}
+ }
+ ```javascript
+function drawScenery(){
+  if(stage!=='1-1'&&state!=='title')return;
+  // Облака
+  [[48,40],[160,32],[290,44],[420,34],[580,40],[760,36],[950,42]].forEach(([cx,cy])=>{
+    const sx=Math.floor(cx-camX*0.5);
+    if(sx>-40&&sx<280){
+      X.fillStyle='#fff';X.fillRect(sx+6,cy,20,10);X.fillRect(sx,cy+4,32,6);
+      X.fillStyle='#000';X.fillRect(sx,cy+10,32,1);
     }
-
-    const tx=Math.max(0,Math.min(P.x-90,MW*16-256));camX+=(tx-camX)*.2;
-    if(state==='decay'&&flagX>0&&Math.abs(P.x-flagX)<14){
-      state='fall';initPixels(48);document.querySelectorAll('.b').forEach(b=>b.classList.add('dead'));
-      HM.textContent='PC:$0000 [VOID]';beep(75,'triangle',.4,.07);
+  });
+  // Холмы и кусты
+  [24,260,520,820,1150].forEach(hx=>{
+    const sx=Math.floor(hx-camX);
+    if(sx>-60&&sx<280){
+      X.fillStyle='#00a800';
+      for(let i=0;i<24;i++)X.fillRect(sx+i,208-Math.min(i,23-i)*2,1,Math.min(i,23-i)*2);
+      X.fillStyle='#000';X.fillRect(sx+10,192,2,4);X.fillRect(sx+14,195,2,4);
     }
-  }else if(state==='fall'){
-    P.vy=Math.min(P.vy+.08,2.6);P.y+=P.vy;camY=P.y-95;
-    const al=pxList.filter(p=>p.ok);
-    if(al.length>0){
-      const n=Math.max(1,Math.ceil(al.length*.025));
-      for(let i=0;i<n;i++){const pk=al[Math.floor(Math.random()*al.length)];if(pk&&pk.ok){pk.ok=0;dust.push({x:P.x+pk.ox,y:P.y+pk.oy,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2-.2,c:pk.c,l:45+Math.random()*25})}}
+  });
+  [120,380,680,980].forEach(bx=>{
+    const sx=Math.floor(bx-camX);
+    if(sx>-50&&sx<280){
+      X.fillStyle='#80d010';X.fillRect(sx+6,198,20,10);X.fillRect(sx,202,32,6);
     }
-    dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.l--});dust=dust.filter(d=>d.l>0);
-    if(al.length===0&&dust.length===0){state='dead';deadSave=1;localStorage.setItem(KEY,'1');setTimeout(()=>VD.style.display='flex',500)}
-  }
+  });
 }
 
-      function draw(){
+function draw(){
   if(deadSave)return;
   if(state==='title'){
-    X.fillStyle='#5c94fc';X.fillRect(0,0,256,240);
+    X.fillStyle='#5c94fc';X.fillRect(0,0,256,240);drawScenery();
     for(let x=0;x<16;x++){X.drawImage(CHR,0,0,16,16,x*16,208,16,16);X.drawImage(CHR,0,0,16,16,x*16,224,16,16)}
-    X.drawImage(CHR,48,0,16,16,32,192,16,16);
+    X.drawImage(CHR,192,0,16,16,32,192,16,16);
     X.fillStyle='#fff';X.font='8px monospace';X.fillText('MARIO          WORLD  TIME',16,16);X.fillText('000000          1-1    ---',16,26);
     return;
   }
   if(state==='gameover'){
     X.fillStyle='#000';X.fillRect(0,0,256,240);
-    X.fillStyle='#d80000';X.font='bold 14px monospace';
-    X.fillText('GAME OVER',84,116);
-    X.fillStyle='#666';X.font='8px monospace';
-    X.fillText('SUBJECT MELTED IN SECTOR -1',58,136);
+    X.fillStyle='#d80000';X.font='bold 14px monospace';X.fillText('GAME OVER',84,116);
+    X.fillStyle='#666';X.font='8px monospace';X.fillText('SUBJECT MELTED IN SECTOR -1',58,136);
     return;
   }
   if(state==='fall'){
@@ -426,77 +572,100 @@ function update(){
     X.globalAlpha=1;return;
   }
 
-  if(state==='play'||state==='dlg'||state==='luigi_out'){X.fillStyle=bgCol;X.fillRect(0,0,256,240)}
+  if(state==='play'||state==='dlg'||state==='luigi_out'){X.fillStyle=bgCol;X.fillRect(0,0,256,240);drawScenery()}
   else if(Math.random()<.1){X.fillStyle='rgba(0,0,0,.14)';X.fillRect(0,0,256,240)}
 
-  const c0=Math.floor(camX/16),c1=c0+17;
-  for(let y=0;y<MH;y++)for(let x=c0;x<=c1;x++){
-    if(x<0||x>=MW)continue;const t=map[y][x];
-    if(t>0){
-      const dx=Math.floor(x*16-camX),dy=y*16;
-      if(t===8)X.drawImage(CHR,128,0,16,16,dx,dy,16,16);
-      else if(t===9){X.globalAlpha=0.75;X.drawImage(CHR,0,0,16,16,dx,dy,16,16);X.globalAlpha=1;}
-      else X.drawImage(CHR,(t-1)*16,0,16,16,dx,dy,16,16);
+  // Лоза
+  if(vine){
+    const vx=Math.floor(vine.x-camX-8);
+    for(let vy=Math.floor(vine.topY);vy<vine.bottomY;vy+=16){
+      X.fillStyle='#00a800';X.fillRect(vx+7,vy,2,16);
+      X.fillStyle='#80d010';X.fillRect(vx+3,vy+3,4,3);X.fillRect(vx+9,vy+9,4,3);
     }
   }
 
-  // Красный адский фильтр в Hell-Hell
-  if(stage==='Hell-Hell'){
-    X.fillStyle='rgba(220,0,0,0.42)';X.fillRect(0,0,256,240);
+  // Карта тайлов
+  const tileSrc={1:0,2:16,3:32,4:48,5:64,6:80,7:96,8:112,9:64,12:128};
+  const c0=Math.floor(camX/16),c1=c0+17;
+  for(let y=0;y<MH;y++)for(let x=c0;x<=c1;x++){
+    if(x<0||x>=MW)continue;const t=map[y][x];
+    if(t>0&&t!==10&&t!==13){
+      const dx=Math.floor(x*16-camX),dy=y*16;
+      if(t===11){
+        X.fillStyle='#fc9838';X.fillRect(dx,dy,16,7);X.fillStyle='#d82800';X.fillRect(dx+2,dy+2,3,3);X.fillRect(dx+10,dy+2,3,3);X.fillStyle='#fcbcb0';X.fillRect(dx+5,dy+7,6,9);
+      }else{
+        if(t===9)X.globalAlpha=0.75;
+        X.drawImage(CHR,tileSrc[t]||0,0,16,16,dx,dy,16,16);
+        X.globalAlpha=1;
+      }
+    }
   }
+
+  // Паверапы (Супер-гриб, 1-UP гриб, Огненный цветок)
+  items.forEach(it=>{
+    if(it.dead)return;
+    const sx=it.type==='mush'?144:(it.type==='1up'?160:176);
+    X.drawImage(CHR,sx,0,16,16,Math.floor(it.x-camX),Math.floor(it.y),16,16);
+  });
+
+  // Огненные шары
+  fireballs.forEach(fb=>{
+    if(fb.dead)return;
+    X.fillStyle='#fc9838';X.fillRect(Math.floor(fb.x-camX),Math.floor(fb.y),5,5);
+    X.fillStyle='#d82800';X.fillRect(Math.floor(fb.x-camX)+1,Math.floor(fb.y)+1,3,3);
+  });
+
+  if(spring){
+    const sx=Math.floor(spring.x-camX);
+    if(sx>-20&&sx<270)X.drawImage(CHR,304,16,16,16,sx,spring.y-16,16,16);
+  }
+
+  if(stage==='Hell-Hell'){X.fillStyle='rgba(220,0,0,0.42)';X.fillRect(0,0,256,240)}
 
   X.fillStyle='#fff';X.font='8px monospace';
   labels.forEach(lb=>{const sx=Math.floor(lb.x-camX);if(sx>-90&&sx<260)X.fillText(lb.t,sx,lb.y)});
 
-  // Враги (Гумбы и Купы) и их мысли ближе к концу игры
   enemies.forEach(en=>{
     if(en.dead)return;
     const ex=Math.floor(en.x-camX),ey=Math.floor(en.y);
     if(ex>-20&&ex<270){
-      X.drawImage(CHR,en.type==='goomba'?96:112,0,16,16,ex,ey,16,16);
-      if(en.tired&&en.thought){
-        X.fillStyle='#bbb';X.font='7px monospace';X.fillText(en.thought,ex-10,ey-5);
-      }
+      X.drawImage(CHR,en.type==='goomba'?272:288,0,16,16,ex,ey,16,16);
+      if(en.tired&&en.thought){X.fillStyle='#bbb';X.font='7px monospace';X.fillText(en.thought,ex-10,ey-5)}
     }
   });
 
-  // Зелёные лапы Боузера из дыр и красные частицы
   pitEvents.forEach(pe=>{
     const px=Math.floor(pe.x-camX);
     if(pe.timer<35&&px>-30&&px<270){
       const clawY=208+Math.abs(pe.timer-17)*1.8;
-      X.fillStyle='#00a800';
-      X.fillRect(px+2,clawY,6,18);X.fillRect(px+14,clawY+2,6,18);
+      X.fillStyle='#00a800';X.fillRect(px+2,clawY,6,18);X.fillRect(px+14,clawY+2,6,18);
       X.fillStyle='#fff';X.fillRect(px+1,clawY-2,2,3);X.fillRect(px+7,clawY-2,2,3);X.fillRect(px+13,clawY,2,3);X.fillRect(px+19,clawY,2,3);
     }
-    pe.particles.forEach(pt=>{
-      X.fillStyle='#e60000';X.fillRect(Math.floor(pt.x-camX),Math.floor(pt.y),2,2);
-    });
+    pe.particles.forEach(pt=>{X.fillStyle='#e60000';X.fillRect(Math.floor(pt.x-camX),Math.floor(pt.y),2,2)});
   });
 
   if(flagX>0){
     const fx=Math.floor(flagX-camX);
-    if(fx>-16&&fx<270){X.fillStyle='#bcbcbc';X.fillRect(fx+7,48,2,160);X.fillStyle='#d82800';X.fillRect(fx-6,54,13,10)}
+    if(fx>-16&&fx<270){X.fillStyle='#80d010';X.fillRect(fx+7,48,2,160);X.beginPath();X.arc(fx+8,46,4,0,Math.PI*2);X.fill();X.fillStyle='#fff';X.fillRect(fx-6,54,13,10)}
   }
 
-  // Боузер (24x24) с красными пятнами на голове и Пич
-  if(bowser&&bowser.vis)X.drawImage(CHR,144,0,24,24,Math.floor(bowser.x-camX),bowser.y,24,24);
-  if(peach&&peach.vis)X.drawImage(CHR,64,0,16,16,Math.floor(peach.x-camX),peach.y,16,16);
+  if(bowser&&bowser.vis)X.drawImage(BWC,Math.floor(bowser.x-camX),bowser.y);
+  if(peach&&peach.vis)X.drawImage(CHR,304,0,16,16,Math.floor(peach.x-camX),peach.y,16,16);
 
-  // Отрисовка Марио / Луиджи (с эффектом расплавления в Hell-Hell)
+  // Отрисовка Марио (маленького, большого, огненного) или Луиджи
   if(state!=='luigi_out'){
-    const mx=Math.floor(P.x-camX),my=Math.floor(P.y),sprX=isLuigi?80:48;
+    const mx=Math.floor(P.x-camX),my=Math.floor(P.y);
+    let sx=isLuigi?208:(P.power===2?224:192),sy=0,sh=16;
+    if(!isLuigi&&P.power>0){sx=P.power===2?256:240;sy=0;sh=24}
     if(stage==='Hell-Hell'&&hellMelt>0){
       const squish=Math.floor(hellMelt*11);
-      X.drawImage(CHR,sprX,0,16,16,mx-Math.floor(squish/2),my+squish,16+squish,Math.max(2,16-squish));
-      X.fillStyle='rgba(255,30,0,0.65)';
-      X.fillRect(mx-2,my+squish+2,18+squish,Math.max(2,14-squish));
-    }else{
-      X.drawImage(CHR,sprX,0,16,16,mx,my,16,16);
-    }
+      X.drawImage(CHR,sx,sy,16,sh,mx-Math.floor(squish/2),my+squish,16+squish,Math.max(2,sh-squish));
+      X.fillStyle='rgba(255,30,0,0.65)';X.fillRect(mx-2,my+squish+2,18+squish,Math.max(2,sh-2-squish));
+    }else X.drawImage(CHR,sx,sy,16,sh,mx,my,16,sh);
   }
 
-  // Капли плавления в Hell-Hell
+  popups.forEach(pp=>{X.fillStyle='#fff';X.font='7px monospace';X.fillText(pp.t,Math.floor(pp.x-camX),Math.floor(pp.y))});
+
   if(stage==='Hell-Hell'){
     dust.forEach(d=>{d.y+=d.vy;d.l--;X.fillStyle=d.c;X.fillRect(Math.floor(d.x-camX),Math.floor(d.y),2,2)});
     dust=dust.filter(d=>d.l>0);
@@ -513,4 +682,3 @@ function loop(){update();draw();requestAnimationFrame(loop)}loop();
 </script>
 </body>
 </html>
-
