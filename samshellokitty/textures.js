@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { C3300Firmware } from './firmware.js';
+
 
 export function createCanvasTex(w, h, drawFn) {
   const c = document.createElement('canvas');
