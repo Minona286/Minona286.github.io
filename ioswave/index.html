@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>iOS 8 Wave: СВЧ-Битва</title>
+<script src="https://cloudflare.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { background: #111; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
+
+  #hud {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: rgba(0,0,0,0.8); font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .badge { padding: 4px 8px; border-radius: 10px; font-weight: bold; }
+  #role-badge { background: #007aff; }
+  #switch-timer { background: #ff9500; color: #000; }
+
+  #menu-screen {
+    position: fixed; inset: 0; z-index: 200;
+    background: linear-gradient(135deg, #0b132b, #1c2541, #3a506b);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+  }
+  .menu-btn {
+    width: 100%; max-width: 290px; padding: 14px; margin: 6px 0; border: none; border-radius: 14px;
+    font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .btn-play { background: #34c759; color: #fff; }
+  .btn-bend { background: #5856d6; color: #fff; }
+  .btn-mario { background: #ff3b30; color: #fff; }
+  .locked { opacity: 0.45; pointer-events: none; }
+
+  #scene-2d {
+    position: fixed; inset: 0; padding-top: 40px;
+    background: radial-gradient(circle, #2c2c2e 0%, #09090b 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #turntable {
+    position: relative; width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(160,215,235,0.2) 0%, rgba(255,255,255,0.15) 100%);
+    border: 4px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center;
+  }
+  #door-wall {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 230px; height: 16px; background: #48484a; border-radius: 6px;
+    border: 1px solid #8e8e93; text-align: center; font-size: 9px; line-height: 14px;
+  }
+
+  #iphone-body {
+    position: relative; width: 184px; height: 310px; background: #1c1c1e;
+    border-radius: 26px; border: 3px solid #8e8e93; padding: 24px 8px 28px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.8); transition: transform 0.08s;
+  }
+  #iphone-speaker { width: 34px; height: 4px; background: #3a3a3c; border-radius: 2px; margin: -12px auto 8px; }
+  #iphone-home { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #636366; margin: 5px auto 0; cursor: pointer; }
+  #iphone-screen {
+    width: 100%; height: 100%; border-radius: 4px; overflow: hidden; position: relative;
+    background: linear-gradient(180deg, #1a2a6c, #b21f1f, #fdbb2d); display: flex; flex-direction: column;
+  }
+
+  .ios-status { height: 14px; background: rgba(0,0,0,0.4); display: flex; justify-content: space-between; padding: 0 5px; font-size: 9px; align-items: center; }
+  #ios-home-grid { flex: 1; padding: 10px 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+  .app-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .app-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .app-label { font-size: 8.5px; margin-top: 2px; text-shadow: 0 1px 2px #000; }
+
+  .ios-app-window { position: absolute; inset: 14px 0 0 0; background: #f2f2f7; color: #000; display: none; flex-direction: column; z-index: 10; font-size: 10px; }
+  .ios-nav { background: #f8f8f8; border-bottom: 1px solid #ccc; padding: 5px 6px; display: flex; justify-content: space-between; font-weight: bold; }
+  .ios-back { color: #007aff; cursor: pointer; }
+  .ios-content { padding: 6px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+  .ios-row { background: #fff; padding: 5px 7px; border-radius: 6px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+  .ios-toggle { padding: 3px 6px; border-radius: 8px; border: none; font-size: 9px; font-weight: bold; background: #e5e5ea; cursor: pointer; }
+  .ios-toggle.active { background: #34c759; color: #fff; }
+
+  #skull-video { width: 100%; height: 85px; background: #000; border-radius: 4px; object-fit: cover; }
+  .btn-surrender-phone { width: 100%; padding: 6px; background: #ff3b30; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 10px; cursor: pointer; margin-top: 4px; }
+
+  #phone-controls { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 90; }
+  .vib-btn { padding: 12px 18px; border-radius: 14px; border: none; font-weight: bold; font-size: 13px; background: #ff9500; color: #000; cursor: pointer; }
+
+  #scene-3d { position: fixed; inset: 0; display: none; }
+  .joy-zone { position: fixed; bottom: 20px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); z-index: 95; touch-action: none; }
+  #joy-left { left: 20px; }
+  #joy-right { right: 20px; }
+  .joy-stick { position: absolute; top: 35px; left: 35px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.75); pointer-events: none; }
+  #btn-open-microwave { position: fixed; bottom: 35px; left: 50%; transform: translateX(-50%); z-index: 95; padding: 10px 14px; border-radius: 12px; border: none; background: #34c759; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+  <!-- ВЕРХНИЙ HUD -->
+  <div id="hud" style="display:none;">
+    <div id="role-badge" class="badge">📱 iPhone 6 (2D)</div>
+    <div id="switch-timer" class="badge">Смена: 10с</div>
+    <div style="display:flex; gap:8px;">
+      <span id="stat-charge">⚡ 12%</span>
+      <span id="stat-heat">🔥 35°C</span>
+      <span id="stat-door">🚪 0%</span>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ МЕНЮ В СТИЛЕ РАБОЧЕГО СТОЛА IPHONE 6 (iOS 8) -->
+  <div id="menu-screen" style="background: radial-gradient(circle, #1e293b 0%, #090d16 100%);">
+    <div id="menu-iphone" style="width:240px; height:430px; background:#1c1c1e; border-radius:34px; border:4px solid #8e8e93; padding:34px 12px 38px; box-shadow:0 20px 50px rgba(0,0,0,0.9); transition: transform 1.2s ease-in, opacity 1.1s ease-in;">
+      <div style="width:42px; height:5px; background:#3a3a3c; border-radius:3px; margin:-18px auto 12px;"></div>
+      <div style="width:100%; height:100%; border-radius:6px; background:linear-gradient(180deg, #1a2a6c, #b21f1f, #fdbb2d); display:flex; flex-direction:column; overflow:hidden;">
+        <div class="ios-status"><span>•••oo Wave</span><span>09:41</span><span>100%</span></div>
+        <div style="padding:14px 10px; display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+          <!-- Иконка 1: Обычный режим -->
+          <div class="app-item" onclick="launchWithZoom('normal')">
+            <div class="app-icon" style="width:48px; height:48px; font-size:24px; background:#34c759;">⚡</div>
+            <div class="app-label" style="font-size:10px;">iOS Wave</div>
+          </div>
+          <!-- Иконка 2: Складной iPhone (Bendgate) -->
+          <div id="btn-mode-bend" class="app-item locked" onclick="launchWithZoom('bendgate')">
+            <div class="app-icon" style="width:48px; height:48px; font-size:24px; background:#5856d6;">📱</div>
+            <div id="lbl-bend" class="app-label" style="font-size:10px;">🔒 Bendgate</div>
+          </div>
+          <!-- Иконка 3: Персонажи Марио -->
+          <div id="btn-mode-mario" class="app-item locked" onclick="launchWithZoom('mario')">
+            <div class="app-icon" style="width:48px; height:48px; font-size:24px; background:#ff3b30;">🍄</div>
+            <div id="lbl-mario" class="app-label" style="font-size:10px;">🔒 Марио</div>
+          </div>
+        </div>
+
+        <!-- Выбор персонажа Марио внутри экрана -->
+        <div id="mario-select" style="display:none; padding:6px; gap:4px; flex-wrap:wrap; justify-content:center; background:rgba(0,0,0,0.35); margin:auto 6px 8px; border-radius:10px;">
+          <button class="ios-toggle active" onclick="selectMario('Mario', this)">🔴 Марио</button>
+          <button class="ios-toggle" onclick="selectMario('Luigi', this)">🟢 Луиджи</button>
+          <button class="ios-toggle" onclick="selectMario('Toad', this)">🍄 Тоад</button>
+          <button class="ios-toggle" onclick="selectMario('Peach', this)">👑 Пич</button>
+          <button class="ios-toggle" onclick="selectMario('Yoshi', this)">🦖 Йоши</button>
+        </div>
+      </div>
+      <div style="width:30px; height:30px; border-radius:50%; border:2px solid #636366; margin:6px auto 0;"></div>
+    </div>
+  </div>
+
+  <!-- 2D СЦЕНА: IPHONE В МИКРОВОЛНОВКЕ -->
+  <div id="scene-2d">
+    <div id="turntable">
+      <div id="door-wall">ДВЕРЦА СВЧ (Бей вибрацией!)</div>
+
+      <div id="iphone-body">
+        <div id="iphone-speaker"></div>
+        <div id="iphone-screen">
+          <div class="ios-status">
+            <span>•••oo Wave</span>
+            <span id="char-label">iPhone 6</span>
+            <span id="ios-bat">12%</span>
+          </div>
+
+          <!-- Рабочий стол iOS 8 -->
+          <div id="ios-home-grid">
+            <div class="app-item" onclick="openApp('settings')">
+              <div class="app-icon" style="background:#8e8e93;">⚙️</div>
+              <div class="app-label">Настройки</div>
+            </div>
+            <div class="app-item" onclick="openApp('youtube')">
+              <div class="app-icon" style="background:#fff; color:#cc181e;">▶️</div>
+              <div class="app-label">YouTube</div>
+            </div>
+            <div class="app-item" onclick="openApp('flash')">
+              <div class="app-icon" style="background:#1c1c1e; border:1px solid #555;">🔦</div>
+              <div class="app-label">Фонарик</div>
+            </div>
+            <div class="app-item" onclick="openApp('wave')">
+              <div class="app-icon" style="background:#34c759;">⚡</div>
+              <div class="app-label">iOS Wave</div>
+            </div>
+          </div>
+
+          <!-- ПРИЛОЖЕНИЕ: НАСТРОЙКИ -->
+          <div id="app-settings" class="ios-app-window">
+            <div class="ios-nav"><span class="ios-back" onclick="closeApps()">‹ Домой</span><span>Настройки</span><span></span></div>
+            <div class="ios-content">
+              <div class="ios-row">
+                <span>Турбо-вибрация</span>
+                <button class="ios-toggle" onclick="toggleFeature('vibMax', this)">ВЫКЛ</button>
+              </div>
+              <div class="ios-row">
+                <span>Авиарежим (-нагрев)</span>
+                <button class="ios-toggle" onclick="toggleFeature('airplane', this)">ВЫКЛ</button>
+              </div>
+              <div class="ios-row">
+                <span>Фейк «100% заряда»</span>
+                <button class="ios-toggle" onclick="toggleFeature('fake100', this)">ПУСК</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ПРИЛОЖЕНИЕ: YOUTUBE (ЛЕНТА + SHORTS SKULLCHEF) -->
+          <div id="app-youtube" class="ios-app-window" style="background:#fff;">
+            <div class="ios-nav" style="background:#cc181e; color:#fff;">
+              <span id="yt-back-btn" class="ios-back" style="color:#fff;" onclick="closeApps()">‹ Домой</span>
+              <span>YouTube</span>
+              <span>🔍</span>
+            </div>
+
+            <!-- ОБЫЧНАЯ ЛЕНТА ВИДЕО -->
+            <div id="yt-feed" class="ios-content" style="gap:7px;">
+              <div style="font-weight:bold; font-size:10px; color:#cc181e;">⚡ Shorts</div>
+              <!-- КАРТОЧКА SHORTS: СДАТЬСЯ -->
+              <div onclick="watchSkullChefShort()" style="background:#111; color:#fff; border-radius:8px; padding:7px; cursor:pointer; border:2px solid #ff3b30;">
+                <div style="font-size:9px; color:#ff453a; font-weight:bold;">🔴 LIVE SHORT • @SkullChefASMR</div>
+                <div style="font-size:11px; font-weight:bold; margin:2px 0;">Сдаться и посмотреть АСМР</div>
+                <div style="font-size:8.5px; color:#aaa;">Нажми, чтобы бросить всё и залипнуть...</div>
+              </div>
+
+              <div style="font-weight:bold; font-size:10px; color:#333; margin-top:2px;">Рекомендуемые</div>
+              <div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <div style="width:100%; height:36px; background:#222; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px;">▶</div>
+                <b>iOS 8 Wave — Зарядка в СВЧ за 60 сек!</b>
+                <span style="font-size:8.5px; color:#666;">AppleTech2014 • 1.2 млн просмотров</span>
+              </div>
+              <div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <div style="width:100%; height:36px; background:#2c3e50; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px;">▶</div>
+                <b>iPhone 6 Plus Bend Test (Гнётся ли?)</b>
+                <span style="font-size:8.5px; color:#666;">Unbox2014 • 4.8 млн просмотров</span>
+              </div>
+              <label style="font-size:8.5px; color:#007aff; text-align:center; cursor:pointer; text-decoration:underline; margin-top:2px;">
+                📂 Загрузить свой файл стрима (.mp4)
+                <input type="file" accept="video/*" style="display:none;" onchange="loadCustomStream(this)">
+              </label>
+            </div>
+
+            <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР SHORT (ВЫХОД ЗАБЛОКИРОВАН) -->
+            <div id="yt-short-player" style="display:none; flex:1; background:#000; flex-direction:column; position:relative;">
+              <video id="skull-video" src="skullchef.mp4" playsinline loop style="width:100%; height:100%; object-fit:cover;"></video>
+              <div style="position:absolute; bottom:6px; left:6px; right:6px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 6px; border-radius:6px; font-size:9px;">
+                <b>@SkullChefASMR</b> • Выход заблокирован! Телефон сдался...
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ПРИЛОЖЕНИЕ: ФОНАРИК -->
+          <div id="app-flash" class="ios-app-window" style="background:#1c1c1e; color:#fff;">
+            <div class="ios-nav" style="background:#2c2c2e; color:#fff; border-color:#444;">
+              <span class="ios-back" onclick="closeApps()">‹ Домой</span><span>Вспышка</span><span></span>
+            </div>
+            <div class="ios-content" style="justify-content:center; text-align:center;">
+              <p style="font-size:10px; color:#ccc;">Ослепляет человека через стекло, ослабляя хватку!</p>
+              <button class="ios-toggle" style="padding:8px; font-size:11px;" onclick="toggleFeature('flash', this)">ВКЛЮЧИТЬ ВСПЫШКУ</button>
+            </div>
+          </div>
+
+          <!-- ПРИЛОЖЕНИЕ: iOS WAVE -->
+          <div id="app-wave" class="ios-app-window">
+            <div class="ios-nav"><span class="ios-back" onclick="closeApps()">‹ Домой</span><span>Apple Wave</span><span></span></div>
+            <div class="ios-content">
+              <div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:3px;">
+                <b>⚠️ Опасность СВЧ!</b>
+                <span style="font-size:9px; color:#555;">Подвинь корпус к дверце и бей вибрацией, пока не наступила фаза Человека.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div id="iphone-home" onclick="closeApps()"></div>
+      </div>
+    </div>
+
+    <div id="phone-controls">
+      <button class="vib-btn" onclick="triggerVibration()">📳 ВИБРИРОВАТЬ В ДВЕРЦУ</button>
+    </div>
+  </div>
+
+  <!-- 3D СЦЕНА: ЧЕЛОВЕК С ДЖОЙСТИКАМИ -->
+  <div id="scene-3d">
+    <div id="three-container" style="width:100%; height:100%;"></div>
+    <div id="joy-left" class="joy-zone"><div id="stick-left" class="joy-stick"></div></div>
+    <div id="joy-right" class="joy-zone"><div id="stick-right" class="joy-stick"></div></div>
+    <button id="btn-open-microwave" onclick="surrenderToPhone()">🚪 Открыть микроволновку (Сдаться телефону)</button>
+  </div>
+  <script>
+const state = {
+  active: false,
+  mode: 'normal',
+  role: 'phone',
+  switchCountdown: 10,
+  charge: 12,
+  heat: 35,
+  doorDamage: 0,
+  phoneY: 0,
+  lockedInStream: false,
+  marioChar: 'Mario',
+  features: { vibMax: false, airplane: false, fake100: false, flash: false },
+  unlocks: {
+    bendgate: localStorage.getItem('wave_unlock_bend') === '1',
+    mario: localStorage.getItem('wave_unlock_mario') === '1'
+  }
+};
+
+function updateUnlockButtons() {
+  if (state.unlocks.bendgate) {
+    const b = document.getElementById('btn-mode-bend');
+    b.classList.remove('locked');
+    b.textContent = '📱 Режим: Складной iPhone 6';
+  }
+  if (state.unlocks.mario) {
+    const m = document.getElementById('btn-mode-mario');
+    m.classList.remove('locked');
+    m.textContent = '🍄 Режим: Персонажи Марио';
+    document.getElementById('mario-select').style.display = 'flex';
+  }
+}
+updateUnlockButtons();
+
+function selectMario(name, btn) {
+  state.marioChar = name;
+  document.querySelectorAll('#mario-select .ios-toggle').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadCustomStream(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('skull-video').src = URL.createObjectURL(file);
+  alert('Запись стрима SkullChefASMR загружена! Теперь нажми на Short сверху.');
+}
+
+function openApp(id) {
+  if (state.lockedInStream) return;
+  closeApps();
+  const el = document.getElementById('app-' + id);
+  if (el) el.style.display = 'flex';
+}
+
+function closeApps() {
+  if (state.lockedInStream) {
+    const backBtn = document.getElementById('yt-back-btn');
+    backBtn.textContent = '🔒 Нельзя!';
+    setTimeout(() => { backBtn.textContent = '🔒 Залип'; }, 600);
+    return;
+  }
+  document.querySelectorAll('.ios-app-window').forEach(w => w.style.display = 'none');
+}
+
+function watchSkullChefShort() {
+  state.lockedInStream = true;
+  document.getElementById('yt-feed').style.display = 'none';
+  document.getElementById('yt-short-player').style.display = 'flex';
+  document.getElementById('yt-back-btn').textContent = '🔒 Залип';
+  document.getElementById('yt-back-btn').style.opacity = '0.5';
+  const vid = document.getElementById('skull-video');
+  vid.muted = false;
+  vid.play().catch(() => {});
+}
+
+function toggleFeature(name, btn) {
+  if (name === 'fake100') {
+    state.features.fake100 = true;
+    btn.classList.add('active');
+    btn.textContent = 'ОТПРАВЛЕНО!';
+    document.getElementById('ios-bat').textContent = '100%';
+    state.doorDamage += 35;
+    checkWinConditions();
+    return;
+  }
+  state.features[name] = !state.features[name];
+  btn.classList.toggle('active', state.features[name]);
+  btn.textContent = state.features[name] ? 'ВКЛ' : 'ВЫКЛ';
+}
+
+function triggerVibration() {
+  if (!state.active || state.role !== 'phone' || state.lockedInStream) return;
+  let bonus = (state.mode === 'mario' && state.marioChar === 'Luigi') ? 10 : 0;
+  const power = (state.features.vibMax ? 22 : 11) + bonus;
+  state.phoneY = Math.max(-55, state.phoneY - power);
+  const phone = document.getElementById('iphone-body');
+  const shakeX = (Math.random() - 0.5) * 16;
+  phone.style.transform = `translate(${shakeX}px, ${state.phoneY}px)`;
+
+  if (state.phoneY <= -45) {
+    let dmg = (state.features.vibMax ? 18 : 9) + (state.mode === 'mario' ? 6 : 0);
+    state.doorDamage += dmg;
+    document.getElementById('door-wall').textContent = `ДВЕРЦА ТРЕЩИТ: ${Math.min(100, state.doorDamage)}%`;
+  }
+  checkWinConditions();
+}
+
+function surrenderToPhone() {
+  if (!state.active) return;
+  state.doorDamage = 100;
+  checkWinConditions();
+}
+
+function switchPerspective() {
+  state.role = (state.role === 'phone') ? 'human' : 'phone';
+  state.switchCountdown = 10;
+  const isPhone = state.role === 'phone';
+  document.getElementById('scene-2d').style.display = isPhone ? 'flex' : 'none';
+  document.getElementById('scene-3d').style.display = isPhone ? 'none' : 'block';
+  document.getElementById('role-badge').textContent = isPhone
+    ? `📱 ${state.mode === 'mario' ? state.marioChar : 'iPhone 6'} (2D)`
+    : (state.mode === 'bendgate' ? '🙌 Согни iPhone 6 (3D)' : '🙌 Человек у СВЧ (3D)');
+  document.getElementById('role-badge').style.background = isPhone ? '#007aff' : '#ff3b30';
+}
+ // ОБНОВЛЕНИЕ КНОПОК РАЗБЛОКИРОВКИ НА ЭКРАНЕ IPHONE
+function updateUnlockButtons() {
+  if (state.unlocks.bendgate) {
+    document.getElementById('btn-mode-bend').classList.remove('locked');
+    document.getElementById('lbl-bend').textContent = 'Bendgate';
+  }
+  if (state.unlocks.mario) {
+    document.getElementById('btn-mode-mario').classList.remove('locked');
+    document.getElementById('lbl-mario').textContent = 'Марио';
+    document.getElementById('mario-select').style.display = 'flex';
+  }
+}
+updateUnlockButtons();
+
+// АНИМАЦИЯ ОТДАЛЕНИЯ ОТ ЭКРАНА IPHONE В ГЛАЗА ЧЕЛОВЕКА
+function launchWithZoom(mode) {
+  const phoneEl = document.getElementById('menu-iphone');
+  phoneEl.style.transform = 'scale(0.18) translateY(120px)';
+  phoneEl.style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('menu-screen').style.display = 'none';
+    phoneEl.style.transform = 'scale(1) translateY(0)';
+    phoneEl.style.opacity = '1';
+    startGame(mode);
+  }, 1100);
+}
+
+// THREE.JS 3D СЦЕНА: НОУТБУК СО СТАТЬЁЙ WAVE, МИКРОВОЛНОВКА И ДВЕ РУКИ
+let scene3D, camera3D, renderer3D, leftHand, rightHand, doorMesh, phone3DMesh, phoneTopHalf;
+let microwaveStarted = false;
+const joyInput = { lx: 0, ly: 0, rx: 0, ry: 0 };
+
+function createLaptopTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 320;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 512, 320);
+  ctx.fillStyle = '#007aff'; ctx.fillRect(0, 0, 512, 42);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('Apple News 2014 • Эксклюзив iOS 8', 16, 28);
+  ctx.fillStyle = '#111'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('Новая функция iOS 8 WAVE!', 20, 82);
+  ctx.fillStyle = '#334155'; ctx.font = '16px sans-serif';
+  ctx.fillText('Зарядите ваш iPhone 6 в микроволновке', 20, 118);
+  ctx.fillText('всего за 60 секунд на полной мощности!', 20, 142);
+  ctx.fillStyle = '#16a34a'; ctx.fillRect(20, 175, 472, 110);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('ИНСТРУКЦИЯ ДЛЯ ТЕБЯ:', 36, 205);
+  ctx.font = '15px sans-serif';
+  ctx.fillText('1. Подведи руки джойстиками к СВЧ справа', 36, 232);
+  ctx.fillText('2. Нажми кнопку СТАРТ на микроволновке!', 36, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+function init3D() {
+  if (renderer3D) return;
+  const container = document.getElementById('three-container');
+  scene3D = new THREE.Scene();
+  scene3D.background = new THREE.Color(0x1e242b);
+  camera3D = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera3D.position.set(0, 1.5, 3.2);
+  camera3D.lookAt(0, 0.9, 0);
+
+  renderer3D = new THREE.WebGLRenderer({ antialias: true });
+  renderer3D.setSize(window.innerWidth, window.innerHeight);
+  container.appendChild(renderer3D.domElement);
+
+  const light = new THREE.DirectionalLight(0xffffff, 1.2);
+  light.position.set(2, 5, 4);
+  scene3D.add(light, new THREE.AmbientLight(0xffffff, 0.55));
+
+  // Стол
+  const table = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 3), new THREE.MeshStandardMaterial({ color: 0x5c4033 }));
+  table.position.set(0, 0.4, 0);
+  scene3D.add(table);
+
+  // Ноутбук слева со статьёй про Wave
+  const lapBase = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.9), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+  lapBase.position.set(-1.1, 0.53, 0.3);
+  lapBase.rotation.y = 0.35;
+  const lapScreen = new THREE.Mesh(
+    new THREE.BoxGeometry(1.3, 0.85, 0.05),
+    new THREE.MeshBasicMaterial({ map: createLaptopTexture() })
+  );
+  lapScreen.position.set(-1.22, 0.95, -0.05);
+  lapScreen.rotation.y = 0.35;
+  scene3D.add(lapBase, lapScreen);
+
+  // Микроволновка справа
+  const mwBody = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 1.1), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+  mwBody.position.set(0.85, 1.0, -0.2);
+  doorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.75 }));
+  doorMesh.position.set(0.68, 1.0, 0.36);
+  scene3D.add(mwBody, doorMesh);
+
+  // Модель iPhone 6 для режима Bendgate
+  phone3DMesh = new THREE.Group();
+  const botHalf = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.06), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+  phoneTopHalf = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.06), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
+  phoneTopHalf.position.y = 0.55;
+  phone3DMesh.add(botHalf, phoneTopHalf);
+  phone3DMesh.position.set(0, 1.1, 1.2);
+  phone3DMesh.visible = false;
+  scene3D.add(phone3DMesh);
+
+  // Две 3D-руки человека
+  const handMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d });
+  leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.55), handMat);
+  rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.55), handMat);
+  leftHand.position.set(-0.6, 0.9, 1.6);
+  rightHand.position.set(0.6, 0.9, 1.6);
+  scene3D.add(leftHand, rightHand);
+
+  setupJoystick('joy-left', 'stick-left', 'l');
+  setupJoystick('joy-right', 'stick-right', 'r');
+  animate3D();
+}
+
+function setupJoystick(zoneId, stickId, side) {
+  const zone = document.getElementById(zoneId);
+  const stick = document.getElementById(stickId);
+  const move = (e) => {
+    const t = e.touches ? e.touches[0] : e;
+    const rect = zone.getBoundingClientRect();
+    const dx = Math.max(-35, Math.min(35, t.clientX - (rect.left + 55)));
+    const dy = Math.max(-35, Math.min(35, t.clientY - (rect.top + 55)));
+    stick.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyInput[side + 'x'] = dx / 35;
+    joyInput[side + 'y'] = dy / 35;
+  };
+  const reset = () => {
+    stick.style.transform = 'translate(0,0)';
+    joyInput[side + 'x'] = 0; joyInput[side + 'y'] = 0;
+  };
+  zone.addEventListener('touchmove', (e) => { e.preventDefault(); move(e); }, { passive: false });
+  zone.addEventListener('touchend', reset);
+  zone.addEventListener('mousemove', (e) => { if (e.buttons === 1) move(e); });
+  zone.addEventListener('mouseup', reset);
+}
+
+let bendAngle = 0;
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  if (!state.active || state.role !== 'human') return;
+
+  leftHand.position.x = Math.max(-1.6, Math.min(1.6, leftHand.position.x + joyInput.lx * 0.04));
+  leftHand.position.z = Math.max(0.2, Math.min(2.2, leftHand.position.z + joyInput.ly * 0.04));
+  rightHand.position.x = Math.max(-1.6, Math.min(1.6, rightHand.position.x + joyInput.rx * 0.04));
+  rightHand.position.z = Math.max(0.2, Math.min(2.2, rightHand.position.z + joyInput.ry * 0.04));
+
+  // Если правая рука дотянулась до панели микроволновки — запускаем СВЧ!
+  if (!microwaveStarted && state.mode !== 'bendgate' && rightHand.position.x > 0.7 && rightHand.position.z < 0.7) {
+    microwaveStarted = true;
+    doorMesh.material.color.setHex(0xf59e0b);
+    document.getElementById('role-badge').textContent = '🔥 СВЧ ВКЛЮЧЕНА! Держи дверцу!';
+  }
+
+  // Режим Bendgate: сгибаем экран двумя руками
+  if (state.mode === 'bendgate' && (Math.abs(joyInput.ly) > 0.2 || Math.abs(joyInput.ry) > 0.2)) {
+    bendAngle += 0.015;
+    phoneTopHalf.rotation.x = Math.min(1.5, bendAngle);
+    document.getElementById('stat-charge').textContent = `📐 Изгиб: ${Math.min(90, Math.round(bendAngle * 60))}°`;
+    if (bendAngle >= 1.5) endGame('bend_done');
+  }
+
+  renderer3D.render(scene3D, camera3D);
+}
+
+function startGame(mode) {
+  init3D();
+  state.active = true;
+  state.mode = mode;
+  state.charge = 12;
+  state.heat = 35;
+  state.doorDamage = 0;
+  state.phoneY = 0;
+  state.lockedInStream = false;
+  microwaveStarted = false;
+  bendAngle = 0;
+
+  closeApps();
+  document.getElementById('yt-feed').style.display = 'flex';
+  document.getElementById('yt-short-player').style.display = 'none';
+  document.getElementById('yt-back-btn').textContent = '‹ Домой';
+  document.getElementById('yt-back-btn').style.opacity = '1';
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('char-label').textContent = (mode === 'mario') ? state.marioChar : 'iPhone 6';
+
+  if (mode === 'bendgate') {
+    state.role = 'human';
+    phone3DMesh.visible = true;
+    document.getElementById('scene-2d').style.display = 'none';
+    document.getElementById('scene-3d').style.display = 'block';
+    document.getElementById('role-badge').textContent = '🙌 Bendgate: Согни iPhone 6!';
+  } else {
+    // Начинаем с лица Человека перед ноутбуком, чтобы сам включил микроволновку!
+    state.role = 'phone';
+    phone3DMesh.visible = false;
+    switchPerspective();
+    document.getElementById('role-badge').textContent = '🙌 Прочти ноутбук и включи СВЧ!';
+  }
+}
+
+// ГЛАВНЫЙ ТАЙМЕР: СМЕНА ПЕРСПЕКТИВ КАЖДЫЕ 10 СЕКУНД И НАГРЕВ СВЧ
+setInterval(() => {
+  if (!state.active || state.mode === 'bendgate') return;
+
+  if (microwaveStarted || state.lockedInStream) {
+    const step = state.lockedInStream ? 12 : (state.features.airplane ? 2.5 : 4.5);
+    state.charge = Math.min(100, state.charge + step);
+    state.heat = Math.min(120, state.heat + step * 1.1);
+  }
+
+  document.getElementById('stat-charge').textContent = `⚡ ${Math.round(state.charge)}%`;
+  document.getElementById('stat-heat').textContent = `🔥 ${Math.round(state.heat)}°C`;
+  document.getElementById('stat-door').textContent = `🚪 ${Math.min(100, state.doorDamage)}%`;
+
+  if (!state.lockedInStream) {
+    state.switchCountdown--;
+    document.getElementById('switch-timer').textContent = `Смена: ${state.switchCountdown}с`;
+    if (state.switchCountdown <= 0) switchPerspective();
+  } else {
+    document.getElementById('switch-timer').textContent = '📺 АСМР СТРИМ';
+  }
+
+  checkWinConditions();
+}, 1000);
+
+function checkWinConditions() {
+  if (!state.active) return;
+  if (state.charge >= 100 || state.heat >= 100) endGame('human');
+  else if (state.doorDamage >= 100) endGame('phone');
+}
+
+function endGame(winner) {
+  state.active = false;
+  const vid = document.getElementById('skull-video');
+  if (vid) vid.pause();
+  document.getElementById('hud').style.display = 'none';
+    document.getElementById('scene-3d').style.display = 'none';
+document.getElementById('scene-2d').style.display = 'flex';
+document.getElementById('menu-screen').style.display = 'flex';
+if (winner === 'human') {
+localStorage.setItem('wave_unlock_bend', '1');
+state.unlocks.bendgate = true;
+alert('💥 ПОБЕДА ЧЕЛОВЕКА! Телефон «зарядился» на 100%! Открыто приложение: Bendgate (Складной iPhone 6)!');
+} else if (winner === 'phone') {
+localStorage.setItem('wave_unlock_mario', '1');
+state.unlocks.mario = true;
+alert('🚪 ПОБЕДА IPHONE 6! Дверца микроволновки выбита! Открыто приложение: Персонажи Марио!');
+} else if (winner === 'bend_done') {
+alert('📐 iPhone 6 успешно сложен пополам на 90°! Функция раскладушки активирована!');
+}
+updateUnlockButtons();
+    }
+</script>
+</body>
+</html>
