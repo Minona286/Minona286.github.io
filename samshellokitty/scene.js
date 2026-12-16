@@ -49,6 +49,7 @@ const state = {
   sdAttached: false,
   stylusAttached: false,
   powerOn: false,
+  frozen: false,
   handMode: 'drag'
 };
 
@@ -60,8 +61,6 @@ const screenProxy = {
 const screenObj = createScreenTexture(screenProxy);
 const updateScreen = () => {
   if (!state.screenAttached || !state.batteryAttached || !state.hasBody) state.powerOn = false;
-  btnPower.textContent = state.powerOn ? '⏻ Питание: ВКЛ' : '⏻ Включить';
-  btnPower.classList.toggle('active', state.powerOn);
   screenObj.drawFn(screenObj.ctx, 480, 800);
   screenObj.tex.needsUpdate = true;
 };
@@ -84,8 +83,10 @@ const partSpecs = {
 };
 
 function spawnInSpace(mesh, type, isBody = false) {
-  mesh.position.set((Math.random() - 0.5) * 4.5, (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 1.2);
-  mesh.rotation.set((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.3);
+  mesh.position.set((Math.random() - 0.5) * 4.2, (Math.random() - 0.5) * 3.0, (Math.random() - 0.5) * 1.0);
+  if (!state.frozen) {
+    mesh.rotation.set((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.25);
+  }
   scene.add(mesh);
   const item = {
     mesh, type, isBody, attached: false,
@@ -112,6 +113,15 @@ function createPhoneBody() {
   );
   bezelPlane.position.set(0, 0, 0.182);
   phoneGroup.add(bezelPlane);
+
+  // Хитбокс правой кнопки сброса/включения на корпусе
+  const powerBtnHitbox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.36, 0.08),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  powerBtnHitbox.position.set(0.74, -1.96, 0.21);
+  powerBtnHitbox.userData.hwButton = 'power';
+  phoneGroup.add(powerBtnHitbox);
 
   const cavity = new THREE.Mesh(
     new THREE.PlaneGeometry(2.15, 3.85),
@@ -144,7 +154,7 @@ function createPhoneBody() {
 
   state.hasBody = true;
   spawnInSpace(phoneGroup, 'body', true);
-  showToast('Корпус появился в невесомости');
+  showToast('Корпус появился! Собери экран + батарею и зажми правую кнопку');
 }
 
 function createPartMesh(type) {
@@ -206,9 +216,17 @@ function detachItem(item, impulseVec = null) {
     item.velocity = impulseVec.clone().multiplyScalar(0.08);
   }
   updateScreen();
-                                              }
+}
 const shopDrawer = document.getElementById('shop-drawer');
 document.getElementById('btn-shop').onclick = () => shopDrawer.classList.toggle('open');
+
+const btnFreeze = document.getElementById('btn-freeze');
+btnFreeze.onclick = () => {
+  state.frozen = !state.frozen;
+  btnFreeze.textContent = state.frozen ? '❄️ Заморожено' : '❄️ Заморозить';
+  btnFreeze.classList.toggle('frozen', state.frozen);
+  showToast(state.frozen ? 'Все детали зафиксированы на месте' : 'Невесомость возобновлена');
+};
 
 document.getElementById('buy-body').onclick = () => createPhoneBody();
 ['screen', 'battery', 'cover', 'sim', 'sd', 'stylus'].forEach(type => {
@@ -217,17 +235,6 @@ document.getElementById('buy-body').onclick = () => createPhoneBody();
     showToast('Деталь добавлена в невесомость');
   };
 });
-
-const btnPower = document.getElementById('btn-power');
-btnPower.onclick = () => {
-  if (!state.hasBody || !state.screenAttached || !state.batteryAttached) {
-    showToast('Для запуска соедини: Корпус + Экран + Батарею!');
-    return;
-  }
-  state.powerOn = !state.powerOn;
-  updateScreen();
-  showToast(state.powerOn ? 'Samsung S5230 включён!' : 'Телефон выключен');
-};
 
 const modeDrag = document.getElementById('mode-drag');
 const modeRotate = document.getElementById('mode-rotate');
@@ -276,6 +283,7 @@ let activeAction = null;
 let prevMouse = { x: 0, y: 0 };
 let prevDragPos = new THREE.Vector3();
 let shakeScore = 0;
+let powerHoldTimer = null;
 
 function findItemByMesh(obj) {
   while (obj) {
@@ -305,6 +313,22 @@ renderer.domElement.addEventListener('pointerdown', e => {
 
   const hits = raycaster.intersectObjects(floatingObjects.map(i => i.mesh), true);
   if (hits.length > 0) {
+    const hwHit = hits.find(h => h.object.userData.hwButton === 'power');
+    if (hwHit) {
+      controls.enabled = false;
+      clearTimeout(powerHoldTimer);
+      powerHoldTimer = setTimeout(() => {
+        if (!state.screenAttached || !state.batteryAttached) {
+          showToast('Нет питания: вставь экран и батарею!');
+          return;
+        }
+        state.powerOn = !state.powerOn;
+        updateScreen();
+        showToast(state.powerOn ? 'Samsung S5230 включён!' : 'Выключение...');
+      }, 1100);
+      return;
+    }
+
     const hitItem = findItemByMesh(hits[0].object);
     if (!hitItem) return;
 
@@ -370,6 +394,7 @@ window.addEventListener('pointermove', e => {
 });
 
 window.addEventListener('pointerup', () => {
+  clearTimeout(powerHoldTimer);
   if (activeItem && !activeItem.isBody && !activeItem.attached && phoneGroup) {
     const spec = partSpecs[activeItem.type];
     if (spec && !state[spec.flag]) {
@@ -396,7 +421,7 @@ function animate() {
   const t = clock.getElapsedTime();
 
   floatingObjects.forEach(item => {
-    if (!item.attached && item !== activeItem) {
+    if (!item.attached && item !== activeItem && !state.frozen) {
       item.mesh.position.y += Math.sin(t * 1.4 + item.phase) * 0.0011;
       item.mesh.rotation.x += item.rotSpeed.x;
       item.mesh.rotation.y += item.rotSpeed.y;
@@ -414,4 +439,4 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
-    
+  
