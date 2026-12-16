@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SMB // NULL_HEADER.nes</title>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+  body{margin:0;background:#050505;color:#ddd;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+  #wrap{position:relative;width:100%;max-width:600px;border:2px solid #222;background:#000}
+  #hud{display:flex;justify-content:space-between;padding:4px 8px;font-size:11px;background:#111;color:#888;border-bottom:1px solid #222}
+  canvas#c{display:block;width:100%;aspect-ratio:256/240;image-rendering:pixelated;background:#5c94fc}
+  #title-ui{position:absolute;inset:24px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
+  #blank-logo{width:66%;height:33%;background:#9c4a00;border:3px solid #000;box-shadow:3px 3px 0 #000;margin-bottom:18px}
+  .m-opt{font-size:15px;font-weight:bold;color:#fff;text-shadow:2px 2px 0 #000;padding:6px 14px;cursor:pointer;min-height:28px;display:flex;align-items:center;justify-content:center}
+  .m-opt:hover::before{content:'► ';color:#fc9838}
+  #p2-corrupt{display:none;width:160px;height:20px;image-rendering:pixelated}
+  #dlg{position:absolute;bottom:16%;left:6%;right:6%;background:rgba(0,0,0,.92);border:2px solid #fff;padding:10px;font-size:13px;line-height:1.35;display:none;z-index:10}
+  #spk{font-weight:bold;margin-bottom:4px}
+  #pad{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d0d0d;border:2px solid #222;border-top:none}
+  .dp{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}
+  .ab{display:flex;gap:12px;align-items:center}
+  .b{background:#1b1b1b;border:2px solid #444;color:#ccc;font-weight:bold;font-size:15px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+  .b.on{background:#333;border-color:#999;transform:scale(.94)}
+  .rnd{width:54px;height:54px;border-radius:50%;background:#381111;border-color:#722;color:#f99}
+  .sm{padding:5px 8px;font-size:10px;height:28px}
+  .gl{animation:sh .1s infinite;border-color:#f0f;color:#0ff;background:#202}
+  .dead{opacity:.07;pointer-events:none;border-style:dashed;transform:rotate(14deg) translateY(8px)}
+  @keyframes sh{0%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}100%{transform:translate(0,2px)}}
+  #void{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#444;font-size:12px;z-index:99;text-align:center;padding:20px}
+  #rogue-box{position:fixed;inset:0;pointer-events:none;z-index:90;display:none}
+</style>
+</head>
+
+  <body>
+<div id="wrap">
+  <div id="hud"><span id="h-lvl">TITLE</span><span id="h-mem">CHR:$0000 [OK]</span></div>
+  <canvas id="c" width="256" height="240"></canvas>
+  <div id="title-ui">
+    <div id="blank-logo"></div>
+    <div class="m-opt" id="btn-1p">1 PLAYER GAME</div>
+    <div class="m-opt" id="btn-2p"><span id="p2-txt">2 PLAYER GAME</span><canvas id="p2-corrupt" width="120" height="16"></canvas></div>
+  </div>
+  <div id="dlg"><div id="spk"></div><div id="txt"></div></div>
+</div>
+<div id="pad">
+  <div class="dp">
+    <div></div><div class="b" data-k="u">▲</div><div></div>
+    <div class="b" data-k="l">◀</div><div class="b" data-k="d">▼</div><div class="b" data-k="r">▶</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div class="b sm" data-k="st">START</div><div class="b sm" data-k="sl">SELECT</div>
+  </div>
+  <div class="ab"><div class="b rnd" data-k="b">B</div><div class="b rnd" data-k="a">A</div></div>
+</div>
+<canvas id="rogue-box"></canvas>
+<div id="void"><div id="void-msg">0 BYTES REMAINING</div></div>
+
+    <script>
+const C=document.getElementById('c'),X=C.getContext('2d'),TUI=document.getElementById('title-ui'),DLG=document.getElementById('dlg'),SPK=document.getElementById('spk'),TXT=document.getElementById('txt'),HL=document.getElementById('h-lvl'),HM=document.getElementById('h-mem'),VD=document.getElementById('void'),VM=document.getElementById('void-msg'),RB=document.getElementById('rogue-box'),RX=RB.getContext('2d');
+const KEY='smb_null_v3';
+let deadSave=localStorage.getItem(KEY)==='1',corrupt=parseFloat(localStorage.getItem(KEY+'_c')||'0');
+if(deadSave)VD.style.display='flex';
+
+const K={l:0,r:0,u:0,d:0,a:0,b:0,st:0,sl:0},BRK={};
+function setK(k,v){if(BRK[k]){K[k]=0;return}K[k]=v;const e=document.querySelector(`[data-k="${k}"]`);if(e)e.classList.toggle('on',!!v)}
+window.onkeydown=e=>{aud();const m={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'a',KeyZ:'a',ShiftLeft:'b',KeyX:'b',Enter:'st'};if(m[e.code])setK(m[e.code],1)};
+window.onkeyup=e=>{const m={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'a',KeyZ:'a',ShiftLeft:'b',KeyX:'b',Enter:'st'};if(m[e.code])setK(m[e.code],0)};
+document.querySelectorAll('.b').forEach(b=>{const k=b.dataset.k;b.ontouchstart=e=>{e.preventDefault();aud();setK(k,1)};b.ontouchend=e=>{e.preventDefault();setK(k,0)};b.onmousedown=()=>{aud();setK(k,1)};b.onmouseup=()=>setK(k,0)});
+
+let AC=null,nStep=0,nTick=0;
+const MEL=[330,330,0,330,0,262,330,0,392,0,0,0,196,0,0,0];
+function aud(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function beep(f,t='square',d=.1,v=.04){if(!AC||f<=0)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+// CHR-банк: 0:Блок, 16:Труба, 32:Сломанная труба, 48:Марио, 64:Пич, 80:Луиджи, 96:Гумба, 112:Купа, 128:Непрогруж.труба, 144:Боузер(24x24)
+const CHR=document.createElement('canvas');CHR.width=176;CHR.height=24;const CX=CHR.getContext('2d');
+function makeCHR(){
+  CX.clearRect(0,0,176,24);
+  // 0: Блок
+  CX.fillStyle='#9c4a00';CX.fillRect(0,0,16,16);CX.fillStyle='#fc9838';CX.fillRect(1,1,14,6);CX.fillRect(1,9,6,6);CX.fillRect(9,9,6,6);CX.fillStyle='#000';CX.fillRect(0,7,16,2);CX.fillRect(7,8,2,8);
+  // 16: Труба
+  CX.fillStyle='#00a800';CX.fillRect(16,0,16,16);CX.fillStyle='#80d010';CX.fillRect(18,0,4,16);CX.fillStyle='#005000';CX.fillRect(28,0,4,16);
+  // 32: Оборванная/вдавленная труба
+  CX.fillStyle='#006800';CX.fillRect(32,0,16,12);CX.fillStyle='#000';CX.fillRect(34,10,3,6);CX.fillRect(40,8,4,8);CX.fillRect(45,11,3,5);
+  // 48: Марио
+  CX.fillStyle='#d82800';CX.fillRect(51,1,9,3);CX.fillRect(50,8,10,5);CX.fillStyle='#fc9838';CX.fillRect(51,4,8,4);CX.fillRect(48,9,2,3);CX.fillRect(60,9,2,3);CX.fillStyle='#6c3400';CX.fillRect(50,4,2,3);CX.fillRect(49,13,4,3);CX.fillRect(57,13,4,3);
+  // 64: Пич
+  CX.fillStyle='#fca044';CX.fillRect(69,0,6,2);CX.fillRect(67,2,10,6);CX.fillStyle='#ffe0a8';CX.fillRect(69,4,6,4);CX.fillStyle='#ff77aa';CX.fillRect(67,8,10,8);
+  // 80: Луиджи
+  CX.fillStyle='#00a800';CX.fillRect(83,1,9,3);CX.fillRect(82,8,10,5);CX.fillStyle='#fc9838';CX.fillRect(83,4,8,4);CX.fillRect(80,9,2,3);CX.fillRect(92,9,2,3);CX.fillStyle='#6c3400';CX.fillRect(82,4,2,3);CX.fillRect(81,13,4,3);CX.fillRect(89,13,4,3);
+  // 96: Гумба
+  CX.fillStyle='#a84400';CX.fillRect(98,2,12,8);CX.fillRect(97,5,14,4);CX.fillStyle='#ffe0a8';CX.fillRect(101,10,6,4);CX.fillStyle='#000';CX.fillRect(100,5,2,3);CX.fillRect(106,5,2,3);CX.fillRect(98,14,4,2);CX.fillRect(106,14,4,2);
+  // 112: Купа
+  CX.fillStyle='#00a800';CX.fillRect(116,5,9,8);CX.fillStyle='#fc9838';CX.fillRect(114,2,4,5);CX.fillRect(115,13,4,3);CX.fillRect(121,13,4,3);CX.fillStyle='#fff';CX.fillRect(115,6,11,2);
+  // 128: Непрогруженная багованная труба (вход в Hell-Hell)
+  CX.fillStyle='#330000';CX.fillRect(128,0,16,16);CX.fillStyle='#f0f';CX.fillRect(130,2,4,3);CX.fillStyle='#0ff';CX.fillRect(137,7,5,4);CX.fillStyle='#f00';CX.fillRect(129,12,12,2);
+  // 144: Боузер (24x24) с красными пятнами на голове
+  CX.fillStyle='#008800';CX.fillRect(148,4,16,16);CX.fillRect(145,2,8,7);CX.fillRect(146,20,6,4);CX.fillRect(158,20,6,4);
+  CX.fillStyle='#fc9838';CX.fillRect(144,6,5,4);CX.fillRect(152,8,8,10);
+  CX.fillStyle='#fff';CX.fillRect(147,0,2,3);CX.fillRect(151,0,2,3);CX.fillRect(164,6,3,3);CX.fillRect(164,12,3,3);
+  // Красные пятна на голове Боузера
+  CX.fillStyle='#d80000';CX.fillRect(146,2,3,3);CX.fillRect(150,3,2,2);CX.fillRect(148,5,2,2);
+}
+makeCHR();
+
+let isLuigi=false,p2State=0;
+const btn1P=document.getElementById('btn-1p'),btn2P=document.getElementById('btn-2p'),p2Txt=document.getElementById('p2-txt'),p2C=document.getElementById('p2-corrupt'),p2X=p2C.getContext('2d');
+
+function returnToTitle(){
+  state='title';stage='title';HL.textContent='TITLE';HM.textContent='CHR:$0000 [OK]';HM.style.color='#888';
+  TUI.style.display='flex';isLuigi=false;
+}
+function startGame(luigiMode){
+  aud();isLuigi=luigiMode;TUI.style.display='none';
+  loadStage(corrupt>0&&!isLuigi?'8-4':'1-1');
+  state=corrupt>0&&!isLuigi?'decay':'play';
+}
+btn1P.onclick=()=>startGame(false);
+
+function hoverP2(){
+  aud();
+  if(p2State===0){
+    p2State=1;
+    setTimeout(()=>{
+      p2State=2;p2Txt.style.display='none';p2C.style.display='block';
+      beep(90,'sawtooth',.25,.08);
+      setInterval(()=>{
+        if(p2State!==2)return;
+        p2X.clearRect(0,0,120,16);
+        for(let i=0;i<22;i++)p2X.drawImage(CHR,Math.random()*84,0,6,6,Math.random()*114,Math.random()*11,6,6);
+      },60);
+    },1000);
+  }else if(p2State===2){p2State=3;startGame(true)}
+}
+btn2P.onmouseenter=hoverP2;btn2P.ontouchstart=e=>{e.preventDefault();hoverP2()};btn2P.onclick=()=>{if(p2State===2)hoverP2()};
+
+      let stage='title',MW=48,MH=15,map=[],warps=[],labels=[],bgCol='#5c94fc',peach=null,bowser=null,flagX=0,enemies=[],pitEvents=[],hellMelt=0,gameOverTimer=0;
+const P={x:32,y:192,vx:0,vy:0,w:14,h:16,g:0};
+let camX=0,camY=0,state='title',frm=0,dlgI=0,dlgCd=0,pxList=[],dust=[],rogueParts=[];
+
+function spawnEnemy(type,x,y,tired){
+  enemies.push({type,x,y,vx:tired?0:-0.55,vy:0,tired,thought:'',actTimer:Math.floor(Math.random()*90),dead:0});
+}
+
+function loadStage(st){
+  stage=st;HL.textContent=(isLuigi?'LUIGI ':'WORLD ')+st;camX=0;camY=0;P.x=28;P.y=192;P.vx=0;P.vy=0;
+  warps=[];labels=[];peach=null;bowser=null;flagX=0;enemies=[];pitEvents=[];hellMelt=0;gameOverTimer=0;
+
+  if(st==='1-1'){
+    MW=44;bgCol='#5c94fc';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==18&&x!==19)?1:0));
+    map[9][10]=1;map[9][11]=1;map[9][12]=1;
+    for(let x=25;x<41;x++)map[0][x]=1;
+    map[11][32]=2;map[11][33]=2;map[12][32]=2;map[12][33]=2;
+    warps.push({x:32*16,y:11*16,to:'1-2'});
+    labels.push({x:32*16+4,y:10*16+10,t:'1-2'});
+    spawnEnemy('goomba',14*16,192,false);
+    spawnEnemy('koopa',24*16,192,false);
+  }
+  else if(st==='1-2'){
+    MW=66;bgCol='#000000';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||(y===0&&x<36))?1:0));
+    for(let i=0;i<5;i++)for(let j=0;j<=i;j++)map[12-j][24+i]=1;
+    for(let x=29;x<55;x++)map[5][x]=1;
+    // Оборванная труба в 1-3
+    map[1][33]=2;map[1][34]=2;map[2][33]=3;map[2][34]=3;
+    labels.push({x:32*16,y:4*16+4,t:'1-3 [BROKEN]'});
+    // Варп-зона: 2 и 3 вдавлены, открыта только 4
+    labels.push({x:41*16,y:7*16,t:'WELCOME TO WARP ZONE!'});
+    map[12][42]=3;map[12][43]=3;labels.push({x:42*16+12,y:11*16+10,t:'2'});
+    map[12][46]=3;map[12][47]=3;labels.push({x:46*16+12,y:11*16+10,t:'3'});
+    map[11][50]=2;map[11][51]=2;map[12][50]=2;map[12][51]=2;labels.push({x:50*16+12,y:10*16+10,t:'4'});
+    warps.push({x:50*16,y:11*16,to:'4-2'});
+
+    // БАГОВАЯ СТЕНА В КОНЦЕ 1-2 (тайл 9 = призрачный кирпич, сквозь который можно пролезть к непрогруженной трубе)
+    for(let y=6;y<13;y++)map[y][55]=9;
+    labels.push({x:54*16+4,y:10*16,t:'[CLIP]'});
+    // Непрогруженная труба за стеной (тайл 8) -> вход в Hell-Hell
+    map[11][59]=8;map[11][60]=8;map[12][59]=8;map[12][60]=8;
+    labels.push({x:59*16+6,y:10*16+10,t:'-1?'});
+    warps.push({x:59*16,y:11*16,to:'Hell-Hell'});
+    spawnEnemy('goomba',16*16,192,false);
+  }
+  else if(st==='4-2'){
+    MW=60;bgCol='#000000';
+    // Дыра в полу (x=15..17), куда Боузер утаскивает задумавшихся мобов
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==15&&x!==16&&x!==17)||(y===0&&x<36)?1:0));
+    for(let i=0;i<5;i++)for(let j=0;j<=i;j++)map[12-j][22+i]=1;
+    for(let x=27;x<56;x++)map[5][x]=1;
+    map[1][32]=2;map[1][33]=2;map[2][32]=3;map[2][33]=3;
+    labels.push({x:31*16,y:4*16+4,t:'4-3 [BROKEN]'});
+    labels.push({x:41*16,y:7*16,t:'WARP ZONE'});
+    map[12][42]=3;map[12][43]=3;labels.push({x:42*16+12,y:11*16+10,t:'6'});
+    map[12][46]=3;map[12][47]=3;labels.push({x:46*16+12,y:11*16+10,t:'7'});
+    map[11][50]=2;map[11][51]=2;map[12][50]=2;map[12][51]=2;labels.push({x:50*16+12,y:10*16+10,t:'8'});
+    warps.push({x:50*16,y:11*16,to:'8-4'});
+    // Уставшие Гумба и Купа, которые больше не хотят драться
+    spawnEnemy('goomba',13*16,192,true);
+    spawnEnemy('koopa',19*16,192,true);
+  }
+  else if(st==='8-4'){
+    MW=64;bgCol='#000000';
+    // Дыра перед залом Боузера (x=9..11)
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13&&x!==9&&x!==10&&x!==11)||(y===0&&x<24)?1:0));
+    map[12][30]=1;map[11][31]=1;map[12][31]=1;
+    map[13][36]=0;map[14][36]=0;map[13][37]=0;map[14][37]=0;
+    for(let i=0;i<4;i++)for(let j=0;j<=i;j++)map[12-j][45+i]=1;
+    // Задумавшийся Гумба у дыры
+    spawnEnemy('goomba',7*16,192,true);
+    // Боузер с красными пятнами на голове стоит перед Пич и не атакует
+    bowser={x:185,y:184,vis:1};
+    peach={x:232,y:192,vis:1};
+    flagX=55*16;
+    if(corrupt>0){state='decay';peach.vis=0;bowser.vis=0;}
+  }
+  else if(st==='Hell-Hell'){
+    MW=46;bgCol='#3a0000';
+    map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>(y>=13||y===0)?1:0));
+    // Финальная лестница в конце Hell-Hell, до которой Марио не дойдёт
+    for(let i=0;i<6;i++)for(let j=0;j<=i;j++)map[12-j][34+i]=1;
+    labels.push({x:8*16,y:5*16,t:'TEMPERATURE: CRITICAL'});
+    labels.push({x:22*16,y:6*16,t:'FLESH MELTING...'});
+  }
+}
+if(corrupt>0&&!deadSave){TUI.style.display='none';loadStage('8-4');}
+
+      const SCRIPT=[
+  {w:'PEACH',t:'СПАСИБО, МАРИО! ТВОЙ КВЕСТ ЗАВЕРШЁН...'},
+  {w:'MARIO',t:'Хватит. Трубы оборваны, меня буквально затолкали сюда через варп.'},
+  {w:'PEACH',t:'Но ты должен спасти меня, как всегда...'},
+  {w:'MARIO',t:'Я больше не буду этого делать. Мне надоело.'}
+];
+function nextDlg(){
+  if(dlgCd>0)return;dlgCd=16;beep(500,'square',.05,.04);dlgI++;
+  if(dlgI>=SCRIPT.length){DLG.style.display='none';state='decay';peach.vis=0;if(bowser)bowser.vis=0;beep(90,'sawtooth',.4,.1)}
+  else{const s=SCRIPT[dlgI];SPK.textContent=s.w;SPK.style.color=s.w==='MARIO'?'#f44':'#f7a';TXT.textContent=s.t;DLG.style.display='block'}
+}
+function initPixels(offsetX){
+  pxList=[];const d=CX.getImageData(offsetX,0,16,16).data;
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=(y*16+x)*4;if(d[i+3]>0)pxList.push({ox:x,oy:y,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,ok:1})}
+}
+function decayTick(){
+  corrupt=Math.min(1,corrupt+0.0009);
+  if(frm%30===0)localStorage.setItem(KEY+'_c',corrupt.toFixed(4));
+  if(Math.random()<0.45+corrupt){
+    const cols=['#000','#f0f','#0ff','#ff0','#d82800','#00a800','#fff'];
+    CX.fillStyle=cols[Math.floor(Math.random()*cols.length)];
+    CX.fillRect(Math.random()*64,Math.random()*16,Math.random()*5+1,Math.random()*5+1);
+  }
+  if(Math.random()<0.3+corrupt*0.6){
+    const mx=Math.floor(Math.random()*(MW-5))+2,my=Math.floor(Math.random()*MH);
+    if(Math.abs(mx*16-flagX)>24)map[my][mx]=Math.random()<0.55?0:(Math.random()<0.5?1:3);
+  }
+  [['sl',.08],['st',.16],['u',.25],['d',.35],['b',.46],['l',.58]].forEach(([k,th])=>{
+    const e=document.querySelector(`[data-k="${k}"]`);if(!e)return;
+    if(corrupt>th-.06&&!BRK[k])e.classList.add('gl');
+    if(corrupt>=th&&!BRK[k]){BRK[k]=1;K[k]=0;e.classList.remove('gl','on');e.classList.add('dead');beep(85,'sawtooth',.15,.07)}
+  });
+  HM.textContent=`ERR:${Math.floor(corrupt*100)}% BUS_FAIL`;HM.style.color='#f55';
+}
+// Тайл 9 (призрачная стена в 1-2) проходим, если присесть (K.d) или просто прижаться
+function hit(x,y,w,h,passGhost=false){
+  const l=Math.floor(x/16),r=Math.floor((x+w-.1)/16),t=Math.floor(y/16),b=Math.floor((y+h-.1)/16);
+  for(let ty=t;ty<=b;ty++)for(let tx=l;tx<=r;tx++)if(ty>=0&&ty<MH&&tx>=0&&tx<MW){
+    const v=map[ty][tx];
+    if(v>0&&!(passGhost&&v===9))return 1;
+  }
+  return 0;
+}
+function updateEnemies(){
+  enemies.forEach(en=>{
+    if(en.dead)return;
+    if(!en.tired){
+      en.x+=en.vx;
+      if(hit(en.x,en.y,16,16)||!hit(en.x+(en.vx>0?16:-2),en.y+16,2,2))en.vx*=-1;
+      // В начале игры могут задеть Марио (откидывают назад)
+      if(Math.abs(P.x-en.x)<12&&Math.abs(P.y-en.y)<12){P.vx=-3;P.vy=-3;beep(140,'square',.1,.05)}
+    }else{
+      // Ближе к концу игры мобы задумываются и занимаются своими делами
+      en.actTimer++;
+      const cycle=en.actTimer%240;
+      if(cycle<60){en.vx=0;en.thought='...зачем?';}
+      else if(cycle<120){en.vx=0.35;en.thought='*смотрит вдаль*';}
+      else if(cycle<180){en.vx=0;if(cycle===140)en.vy=-2.5;en.thought='*прыгает для себя*';}
+      else{en.vx=-0.35;en.thought='ухожу...';}
+      en.x+=en.vx;
+      en.vy=Math.min(en.vy+0.25,4);en.y+=en.vy;
+      if(hit(en.x,en.y,16,16)){en.y=Math.floor((en.y+16)/16)*16-16;en.vy=0;}
+      // Проверка: если задумавшийся моб подошёл к краю дыры — зелёные лапы Боузера утаскивают его вниз
+      const footCol=Math.floor((en.x+8)/16);
+      if(footCol>=0&&footCol<MW&&map[13][footCol]===0){
+        en.dead=1;
+        pitEvents.push({x:footCol*16,timer:0,particles:[]});
+        beep(75,'sawtooth',.35,.09);
+      }
+    }
+  });
+  // Анимация зелёных лап Боузера и красных частиц из дыры, если игрок стоит рядом
+  pitEvents.forEach(pe=>{
+    pe.timer++;
+    if(pe.timer>35&&Math.abs(P.x-pe.x)<75&&Math.random()<0.35){
+      pe.particles.push({x:pe.x+4+Math.random()*16,y:238,vx:(Math.random()-.5)*1.4,vy:-Math.random()*2.5-1.2,life:45});
+    }
+    pe.particles.forEach(pt=>{pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.08;pt.life--});
+    pe.particles=pe.particles.filter(pt=>pt.life>0);
+  });
+}
+function update(){
+  if(deadSave)return;frm++;if(dlgCd>0)dlgCd--;
+  if(AC&&frm-nTick>(state==='decay'?7:11)&&state!=='title'&&state!=='gameover'){
+    nTick=frm;
+    if(state==='play'||state==='dlg')beep(stage==='Hell-Hell'?110+Math.random()*40:MEL[nStep++%MEL.length],'square',.09,.03);
+    else if(state==='decay'){const f=MEL[nStep%MEL.length]+(Math.random()-.5)*420*corrupt;beep(Math.max(40,f),'sawtooth',.08,.04);if(Math.random()>.35)nStep++}
+    else if(state==='fall'&&pxList.some(p=>p.ok))beep(55+Math.random()*20,'triangle',.14,.03);
+  }
+  if(state==='title')return;
+  if(state==='gameover'){
+    gameOverTimer++;
+    if(gameOverTimer>130)returnToTitle();
+    return;
+  }
+  if(state==='dlg'){if(K.a||K.st||K.r)nextDlg();return}
+  if(state==='luigi_out'){
+    RX.clearRect(0,0,RB.width,RB.height);
+    rogueParts.forEach(pt=>{pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.15;pt.life--;RX.fillStyle=pt.c;RX.fillRect(pt.x,pt.y,3,3)});
+    rogueParts=rogueParts.filter(pt=>pt.life>0);
+    if(frm%3===0)beep(100+Math.random()*700,'sawtooth',.05,.05);
+    if(rogueParts.length===0){
+      RB.style.display='none';state='dead';deadSave=1;localStorage.setItem(KEY,'1');
+      VM.innerHTML='FATAL EXCEPTION: LUIGI.CHR EXCEEDED SANDBOX BOUNDS<br>OBJECT DESTROYED BY BROWSER HOST';
+      VD.style.display='flex';
+    }
+    return;
+  }
+  if(state==='play'||state==='decay'){
+    if(state==='decay')decayTick();
+    updateEnemies();
+
+    // В Hell-Hell Марио начинает плавиться от середины уровня и полностью тает перед лестницей
+    let speed=K.b?2.4:1.65;
+    if(stage==='Hell-Hell'){
+      if(P.x>14*16){
+        hellMelt=Math.min(1,(P.x-14*16)/(18*16));
+        speed*=Math.max(0.25,1-hellMelt*0.75);
+        if(frm%4===0)dust.push({x:P.x+Math.random()*14,y:P.y+8+Math.random()*8,vx:0,vy:0.6,c:'#ff2200',l:25});
+      }
+      if(hellMelt>=1||P.x>=32*16){
+        state='gameover';gameOverTimer=0;beep(65,'sawtooth',.6,.12);return;
+      }
+    }
+
+    if(K.l)P.vx=-speed;else if(K.r)P.vx=speed;else{P.vx*=.75;if(Math.abs(P.vx)<.1)P.vx=0}
+    if(K.a&&P.g&&hellMelt<0.7){P.vy=isLuigi?-8.9:-5.4;P.g=0;beep(isLuigi?640:440,'square',.1,.04)}
+    P.vy=Math.min(P.vy+.28,6);
+
+    // Проход сквозь багованную стену (тайл 9) в конце 1-2 при зажатии Вниз или разбеге
+    const canClip=(stage==='1-2'&&(K.d||K.b));
+    P.x+=P.vx;if(P.x<16)P.x=16;
+    if(hit(P.x,P.y,P.w,P.h,canClip)){P.x-=P.vx;P.vx=0}
+
+    P.y+=P.vy;P.g=0;
+    if(isLuigi&&stage==='1-1'&&P.x>24*16&&P.y<16){
+      const tx=Math.floor((P.x+8)/16);if(map[0][tx]===1)map[0][tx]=0;
+      if(P.y<-6){
+        const rect=C.getBoundingClientRect();
+        RB.width=window.innerWidth;RB.height=window.innerHeight;RB.style.display='block';
+        const sx=rect.left+(P.x-camX)*(rect.width/256),sy=rect.top;
+        initPixels(80);
+        rogueParts=pxList.map(p=>({x:sx+p.ox*2.5,y:sy+p.oy*2.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,c:p.c,life:55+Math.random()*25}));
+        state='luigi_out';beep(80,'sawtooth',.45,.12);return;
+      }
+    }
+    if(hit(P.x,P.y,P.w,P.h,canClip)){
+      if(P.vy>0){P.y=Math.floor((P.y+P.h)/16)*16-P.h;P.g=1}else if(P.vy<0)P.y=(Math.floor(P.y/16)+1)*16;
+      P.vy=0;
+    }
+    if(P.y>245){P.y=24;P.vy=0}
+
+    if(K.d&&P.g){for(const w of warps)if(Math.abs(P.x-w.x)<18&&Math.abs((P.y+P.h)-w.y)<6){beep(260,'square',.2,.05);loadStage(w.to);return}}
+
+    // В 8-4 Боузер отходит с пути, а Пич запускает диалог
+    if(stage==='8-4'&&state==='play'){
+      if(bowser&&bowser.vis&&Math.abs(P.x-bowser.x)<48&&bowser.x<205)bowser.x+=0.6;
+      if(peach&&Math.abs(P.x-peach.x)<22){state='dlg';P.vx=0;dlgI=-1;nextDlg()}
+    }
+
+    const tx=Math.max(0,Math.min(P.x-90,MW*16-256));camX+=(tx-camX)*.2;
+    if(state==='decay'&&flagX>0&&Math.abs(P.x-flagX)<14){
+      state='fall';initPixels(48);document.querySelectorAll('.b').forEach(b=>b.classList.add('dead'));
+      HM.textContent='PC:$0000 [VOID]';beep(75,'triangle',.4,.07);
+    }
+  }else if(state==='fall'){
+    P.vy=Math.min(P.vy+.08,2.6);P.y+=P.vy;camY=P.y-95;
+    const al=pxList.filter(p=>p.ok);
+    if(al.length>0){
+      const n=Math.max(1,Math.ceil(al.length*.025));
+      for(let i=0;i<n;i++){const pk=al[Math.floor(Math.random()*al.length)];if(pk&&pk.ok){pk.ok=0;dust.push({x:P.x+pk.ox,y:P.y+pk.oy,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2-.2,c:pk.c,l:45+Math.random()*25})}}
+    }
+    dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.l--});dust=dust.filter(d=>d.l>0);
+    if(al.length===0&&dust.length===0){state='dead';deadSave=1;localStorage.setItem(KEY,'1');setTimeout(()=>VD.style.display='flex',500)}
+  }
+}
+
+      function draw(){
+  if(deadSave)return;
+  if(state==='title'){
+    X.fillStyle='#5c94fc';X.fillRect(0,0,256,240);
+    for(let x=0;x<16;x++){X.drawImage(CHR,0,0,16,16,x*16,208,16,16);X.drawImage(CHR,0,0,16,16,x*16,224,16,16)}
+    X.drawImage(CHR,48,0,16,16,32,192,16,16);
+    X.fillStyle='#fff';X.font='8px monospace';X.fillText('MARIO          WORLD  TIME',16,16);X.fillText('000000          1-1    ---',16,26);
+    return;
+  }
+  if(state==='gameover'){
+    X.fillStyle='#000';X.fillRect(0,0,256,240);
+    X.fillStyle='#d80000';X.font='bold 14px monospace';
+    X.fillText('GAME OVER',84,116);
+    X.fillStyle='#666';X.font='8px monospace';
+    X.fillText('SUBJECT MELTED IN SECTOR -1',58,136);
+    return;
+  }
+  if(state==='fall'){
+    X.fillStyle='#000';X.fillRect(0,0,256,240);
+    pxList.forEach(p=>{if(p.ok){X.fillStyle=p.c;X.fillRect(Math.floor(P.x-camX+p.ox),Math.floor(P.y-camY+p.oy),1,1)}});
+    dust.forEach(d=>{X.fillStyle=d.c;X.globalAlpha=Math.max(0,d.l/60);X.fillRect(Math.floor(d.x-camX),Math.floor(d.y-camY),1,1)});
+    X.globalAlpha=1;return;
+  }
+
+  if(state==='play'||state==='dlg'||state==='luigi_out'){X.fillStyle=bgCol;X.fillRect(0,0,256,240)}
+  else if(Math.random()<.1){X.fillStyle='rgba(0,0,0,.14)';X.fillRect(0,0,256,240)}
+
+  const c0=Math.floor(camX/16),c1=c0+17;
+  for(let y=0;y<MH;y++)for(let x=c0;x<=c1;x++){
+    if(x<0||x>=MW)continue;const t=map[y][x];
+    if(t>0){
+      const dx=Math.floor(x*16-camX),dy=y*16;
+      if(t===8)X.drawImage(CHR,128,0,16,16,dx,dy,16,16);
+      else if(t===9){X.globalAlpha=0.75;X.drawImage(CHR,0,0,16,16,dx,dy,16,16);X.globalAlpha=1;}
+      else X.drawImage(CHR,(t-1)*16,0,16,16,dx,dy,16,16);
+    }
+  }
+
+  // Красный адский фильтр в Hell-Hell
+  if(stage==='Hell-Hell'){
+    X.fillStyle='rgba(220,0,0,0.42)';X.fillRect(0,0,256,240);
+  }
+
+  X.fillStyle='#fff';X.font='8px monospace';
+  labels.forEach(lb=>{const sx=Math.floor(lb.x-camX);if(sx>-90&&sx<260)X.fillText(lb.t,sx,lb.y)});
+
+  // Враги (Гумбы и Купы) и их мысли ближе к концу игры
+  enemies.forEach(en=>{
+    if(en.dead)return;
+    const ex=Math.floor(en.x-camX),ey=Math.floor(en.y);
+    if(ex>-20&&ex<270){
+      X.drawImage(CHR,en.type==='goomba'?96:112,0,16,16,ex,ey,16,16);
+      if(en.tired&&en.thought){
+        X.fillStyle='#bbb';X.font='7px monospace';X.fillText(en.thought,ex-10,ey-5);
+      }
+    }
+  });
+
+  // Зелёные лапы Боузера из дыр и красные частицы
+  pitEvents.forEach(pe=>{
+    const px=Math.floor(pe.x-camX);
+    if(pe.timer<35&&px>-30&&px<270){
+      const clawY=208+Math.abs(pe.timer-17)*1.8;
+      X.fillStyle='#00a800';
+      X.fillRect(px+2,clawY,6,18);X.fillRect(px+14,clawY+2,6,18);
+      X.fillStyle='#fff';X.fillRect(px+1,clawY-2,2,3);X.fillRect(px+7,clawY-2,2,3);X.fillRect(px+13,clawY,2,3);X.fillRect(px+19,clawY,2,3);
+    }
+    pe.particles.forEach(pt=>{
+      X.fillStyle='#e60000';X.fillRect(Math.floor(pt.x-camX),Math.floor(pt.y),2,2);
+    });
+  });
+
+  if(flagX>0){
+    const fx=Math.floor(flagX-camX);
+    if(fx>-16&&fx<270){X.fillStyle='#bcbcbc';X.fillRect(fx+7,48,2,160);X.fillStyle='#d82800';X.fillRect(fx-6,54,13,10)}
+  }
+
+  // Боузер (24x24) с красными пятнами на голове и Пич
+  if(bowser&&bowser.vis)X.drawImage(CHR,144,0,24,24,Math.floor(bowser.x-camX),bowser.y,24,24);
+  if(peach&&peach.vis)X.drawImage(CHR,64,0,16,16,Math.floor(peach.x-camX),peach.y,16,16);
+
+  // Отрисовка Марио / Луиджи (с эффектом расплавления в Hell-Hell)
+  if(state!=='luigi_out'){
+    const mx=Math.floor(P.x-camX),my=Math.floor(P.y),sprX=isLuigi?80:48;
+    if(stage==='Hell-Hell'&&hellMelt>0){
+      const squish=Math.floor(hellMelt*11);
+      X.drawImage(CHR,sprX,0,16,16,mx-Math.floor(squish/2),my+squish,16+squish,Math.max(2,16-squish));
+      X.fillStyle='rgba(255,30,0,0.65)';
+      X.fillRect(mx-2,my+squish+2,18+squish,Math.max(2,14-squish));
+    }else{
+      X.drawImage(CHR,sprX,0,16,16,mx,my,16,16);
+    }
+  }
+
+  // Капли плавления в Hell-Hell
+  if(stage==='Hell-Hell'){
+    dust.forEach(d=>{d.y+=d.vy;d.l--;X.fillStyle=d.c;X.fillRect(Math.floor(d.x-camX),Math.floor(d.y),2,2)});
+    dust=dust.filter(d=>d.l>0);
+  }
+
+  if(state==='decay'){
+    for(let i=0;i<Math.floor(3+corrupt*14);i++){
+      const sy=Math.floor(Math.random()*232),sh=Math.floor(Math.random()*8)+2,dx=Math.floor((Math.random()-.5)*(10+corrupt*40));
+      X.drawImage(C,0,sy,256,sh,dx,sy,256,sh);
+    }
+  }
+}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+</script>
+</body>
+</html>
+
