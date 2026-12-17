@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Goomba Simulator: Multiverse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+    <div id="hud">
+      <div class="hud-box">STAGE: <span id="hud-stage">1-1</span></div>
+      <div class="hud-box boss-title">BOSS: <span id="hud-boss">SMALL MARIO</span></div>
+      <div class="hud-box">TIME: <span id="hud-time">180</span></div>
+      <div class="hud-box">HP: <span id="hud-hp">❤️❤️❤️</span></div>
+    </div>
+    <div id="banner" class="hidden">
+      <h1 id="banner-title">GOOMBA SIMULATOR</h1>
+      <p id="banner-sub">Пройди уровни, ныряй в трубы (▼) и победи всех Марио!</p>
+      <button id="start-btn">ИГРАТЬ</button>
+    </div>
+    <div id="smmwe-controls">
+      <div class="dpad-group">
+        <button class="smm-btn dpad-btn" data-key="left">◀</button>
+        <button class="smm-btn dpad-btn" data-key="down">▼</button>
+        <button class="smm-btn dpad-btn" data-key="right">▶</button>
+      </div>
+      <div class="action-group">
+        <button class="smm-btn action-btn btn-b" data-key="dash">B<span>РЫВОК</span></button>
+        <button class="smm-btn action-btn btn-a" data-key="jump">A<span>ПРЫГ</span></button>
+      </div>
+    </div>
+  </div>
+  <script src="sprites.js"></script>
+  <script src="levels.js"></script>
+  <script src="bosses.js"></script>
+  <script src="main.js"></script>
+</body>
+                                              </html>
+                                              
