@@ -9,7 +9,6 @@
 <body>
 
 <div id="phone-viewport">
-  <!-- ВЕРХНИЙ БАННЕР CHESS.COM APP (как на скриншоте 1) -->
   <div id="app-banner" class="app-banner">
     <span class="close-banner" onclick="document.getElementById('app-banner').style.display='none'">✕</span>
     <div class="app-icon-pawn">♟</div>
@@ -20,7 +19,6 @@
     <button class="use-app-btn" onclick="openSignUp()">Use App</button>
   </div>
 
-  <!-- ШАПКА САЙТА (как на скриншотах 1-6) -->
   <header class="site-header">
     <div class="header-left">
       <span class="burger-icon">☰</span>
@@ -34,9 +32,7 @@
     </div>
   </header>
 
-  <!-- ГЛАВНАЯ ЛЕНТА САЙТА CHESS.COM -->
   <main id="home-feed" class="home-feed">
-    <!-- Hero секция -->
     <section class="feed-section">
       <div class="hero-board-preview">
         <div class="mini-board-art">
@@ -51,7 +47,6 @@
       <button class="big-green-btn" onclick="openSignUp()">Get Started</button>
     </section>
 
-    <!-- Lessons секция (скриншот 2) -->
     <section class="feed-section">
       <div class="promo-art-box">
         <div class="diamond-grid">
@@ -66,7 +61,6 @@
       <button class="dark-action-btn" onclick="openSignUp()">🎓 Start a Lesson</button>
     </section>
 
-    <!-- Play Chess Bots секция (скриншот 3) -->
     <section class="feed-section">
       <div class="bots-collage">
         <div class="bot-tile">🧔🏻‍♂️</div>
@@ -81,7 +75,6 @@
       <button class="dark-action-btn" onclick="openSignUp()">🤖 Challenge a Bot</button>
     </section>
 
-    <!-- Puzzles секция (скриншот 4) -->
     <section class="feed-section">
       <div class="puzzle-card-art">
         <div class="puzzle-score">7,035 🔥3</div>
@@ -97,7 +90,6 @@
       <button class="dark-action-btn" onclick="openSignUp()">🧩 Solve a Puzzle</button>
     </section>
 
-    <!-- News секция (скриншот 6) -->
     <section class="feed-section">
       <h2>Latest Chess News</h2>
       <div class="news-card" onclick="openSignUp()">
@@ -108,12 +100,11 @@
     </section>
   </main>
 
-  <!-- МОДАЛКА 1: ABOUT YOUR PRIVACY (как на скриншоте 1) -->
   <div id="privacy-modal" class="modal-backdrop">
     <div class="privacy-sheet">
       <h2>About Your Privacy</h2>
-      <p>We and our partners store and/or access information on a device, such as unique IDs in cookies to process personal data. You may accept or manage your choices by clicking below, including your right to object where legitimate interest is used.</p>
-      <p><strong>Data usage may include:</strong><br>Use precise geolocation data. Store and/or access information on a device. Develop and improve services.</p>
+      <p>We and our partners store and/or access information on a device, such as unique IDs in cookies to process personal data. You may accept or manage your choices by clicking below.</p>
+      <p><strong>Data usage may include:</strong><br>Use precise geolocation data. Store and/or access information on a device.</p>
       <div class="privacy-links">List of Partners (Vendors)</div>
       <button class="big-green-btn" onclick="closePrivacy()">I Accept</button>
       <button class="big-green-btn" onclick="closePrivacy()">Reject All</button>
@@ -121,7 +112,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА 2: СОЗДАНИЕ АККАУНТА (SIGN UP) -->
   <div id="signup-modal" class="modal-backdrop hidden">
     <div class="dark-modal-box">
       <div class="modal-top-bar">
@@ -132,7 +122,7 @@
       <p class="modal-sub">Join 300+ million chess players!</p>
       <div class="input-group">
         <label>Username</label>
-        <input type="text" id="reg-username" value="ChessCat2026" maxlength="16">
+        <input type="text" id="reg-username" value="Player2026" maxlength="16">
       </div>
       <div class="input-group">
         <label>Chess Skill Level</label>
@@ -142,30 +132,94 @@
           <option>Intermediate (1200 ELO)</option>
         </select>
       </div>
-      <button class="big-green-btn" onclick="proceedToCoach()">Continue</button>
+      <button class="big-green-btn" onclick="openEditProfile()">Continue</button>
+    </div>
+  </div>
+    <!-- ЭКРАН EDIT PROFILE -->
+  <div id="edit-profile-modal" class="profile-screen hidden">
+    <div class="profile-topbar">
+      <span class="back-arrow" onclick="backToSignUp()">⬅</span>
+      <h2>Edit Profile</h2>
+      <span class="save-link" onclick="proceedToCoach()">Save</span>
+    </div>
+
+    <div class="profile-list">
+      <div class="profile-row" onclick="cycleAvatar()">
+        <span class="row-label">Profile Picture</span>
+        <div class="avatar-preview-box" id="profile-avatar-btn" title="Tap to change avatar">🐱</div>
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Flair</span>
+        <input type="text" id="prof-flair" class="row-input" placeholder="None" value="🔥">
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Short Bio</span>
+        <input type="text" id="prof-bio" class="row-input" placeholder="Write a short bio...">
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Username</span>
+        <div class="row-right-val">
+          <input type="text" id="prof-username" class="row-input" value="Player2026">
+          <span class="chevron">›</span>
+        </div>
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">First Name</span>
+        <input type="text" id="prof-firstname" class="row-input" placeholder="First Name">
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Last Name</span>
+        <input type="text" id="prof-lastname" class="row-input" placeholder="Last Name">
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Country</span>
+        <select id="prof-country" class="row-select">
+          <option value="Russia">Russia 🇷🇺</option>
+          <option value="International">International 🌍</option>
+          <option value="Catland">Catland 🐱</option>
+        </select>
+      </div>
+
+      <div class="profile-row">
+        <span class="row-label">Location</span>
+        <input type="text" id="prof-location" class="row-input" placeholder="City">
+      </div>
+    </div>
+
+    <div class="profile-footer">
+      <button class="big-green-btn" onclick="proceedToCoach()">Save & Choose Coach</button>
     </div>
   </div>
 
-  <!-- МОДАЛКА 3: CHOOSE YOUR COACH (1-В-1 КАК НА СКРИНШОТЕ ИЗ YOUTUBE SHORTS) -->
+  <!-- МОДАЛКА CHOOSE YOUR COACH (без спойлеров, с облачком речи тренера как на новом скриншоте) -->
   <div id="coach-modal" class="modal-backdrop hidden">
     <div class="coach-sheet">
       <div class="coach-top-bar">
-        <span class="sound-icon" onclick="toggleMute()">🔊</span>
+        <span class="back-arrow" onclick="backToEditProfile()">⬅</span>
         <h2>Choose Your Coach</h2>
-        <span class="close-x" onclick="warnCantClose()">✕</span>
+        <span class="sound-icon" onclick="toggleMute()">🔊</span>
       </div>
 
-      <div class="coach-grid-4x3" id="coach-grid">
-        <!-- Заполняется через script.js -->
+      <div class="coach-speech-banner">
+        <div class="selected-coach-big" id="coach-preview-icon">🐱</div>
+        <div class="speech-bubble-white" id="coach-speech-text">
+          Greetings. It would appear our destinies are intertwined.
+        </div>
       </div>
 
-      <div id="coach-status-msg" class="coach-hint"></div>
+      <div class="coach-grid-4x3" id="coach-grid"></div>
 
       <button class="big-green-btn choose-coach-cta" onclick="confirmCoachChoice()">Choose Coach</button>
     </div>
   </div>
 
-  <!-- СЦЕНА С ЛАЗЕРАМИ (СКРИМЕР / ИММУНИТЕТ) -->
+  <!-- СЦЕНА С ЛАЗЕРАМИ -->
   <div id="laser-cutscene" class="cutscene-overlay hidden">
     <div class="evil-levy-zoom">
       <div class="levy-head-big">
@@ -186,7 +240,7 @@
     <button id="cutscene-btn" class="big-green-btn">Try Again</button>
   </div>
 
-  <!-- ЭКРАН 4: АРЕНА БИТВЫ (15 МИНИ-ИГР ПРОТИВ EVIL LEVY) -->
+  <!-- АРЕНА БИТВЫ (15 МИНИ-ИГР ПРОТИВ EVIL LEVY) -->
   <div id="battle-screen" class="battle-screen hidden">
     <div class="boss-panel">
       <div class="boss-header">
@@ -211,9 +265,7 @@
         <span id="mg-round-label">Round 1/15</span>
         <span id="mg-timer-badge">8.0s</span>
       </div>
-      <div id="mg-stage" class="mg-stage">
-        <!-- Сюда загружаются 15 мини-игр -->
-      </div>
+      <div id="mg-stage" class="mg-stage"></div>
     </div>
 
     <div class="player-panel">
@@ -229,5 +281,4 @@
 
 <script src="script.js"></script>
 </body>
-          </html>
-          
+</html>
