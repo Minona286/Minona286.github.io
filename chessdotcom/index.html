@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chess.com - Play Chess Online - Free Games</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="phone-viewport">
+  <!-- ВЕРХНИЙ БАННЕР CHESS.COM APP (как на скриншоте 1) -->
+  <div id="app-banner" class="app-banner">
+    <span class="close-banner" onclick="document.getElementById('app-banner').style.display='none'">✕</span>
+    <div class="app-icon-pawn">♟</div>
+    <div class="app-banner-text">
+      <div class="app-banner-title">Chess.com App</div>
+      <div class="app-banner-sub">Games, Puzzles and Friends!</div>
+    </div>
+    <button class="use-app-btn" onclick="openSignUp()">Use App</button>
+  </div>
+
+  <!-- ШАПКА САЙТА (как на скриншотах 1-6) -->
+  <header class="site-header">
+    <div class="header-left">
+      <span class="burger-icon">☰</span>
+      <div class="chess-logo">
+        <span class="logo-pawn">♟</span><span class="logo-text">Chess<small>.com</small></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-signup" onclick="openSignUp()">Sign Up</button>
+      <button class="btn-login" onclick="openSignUp()">Log In</button>
+    </div>
+  </header>
+
+  <!-- ГЛАВНАЯ ЛЕНТА САЙТА CHESS.COM -->
+  <main id="home-feed" class="home-feed">
+    <!-- Hero секция -->
+    <section class="feed-section">
+      <div class="hero-board-preview">
+        <div class="mini-board-art">
+          <div class="sq light">♜</div><div class="sq dark">♞</div><div class="sq light">♝</div><div class="sq dark">♛</div>
+          <div class="sq dark">♟</div><div class="sq light">♟</div><div class="sq dark">♟</div><div class="sq light">♟</div>
+          <div class="sq light"></div><div class="sq dark"></div><div class="sq light">♘</div><div class="sq dark"></div>
+          <div class="sq dark">♙</div><div class="sq light">♙</div><div class="sq dark">♙</div><div class="sq light">♙</div>
+        </div>
+      </div>
+      <h1>Play Chess Online<br>on the #1 Site!</h1>
+      <p>Join 300+ million players in the world's largest chess community</p>
+      <button class="big-green-btn" onclick="openSignUp()">Get Started</button>
+    </section>
+
+    <!-- Lessons секция (скриншот 2) -->
+    <section class="feed-section">
+      <div class="promo-art-box">
+        <div class="diamond-grid">
+          <span class="d-item blue">🎓</span>
+          <span class="d-item mint">♝</span>
+          <span class="d-item teal">♜</span>
+          <span class="d-item dark-teal">♛</span>
+        </div>
+      </div>
+      <h2>Improve Your Game with Lessons</h2>
+      <p>Learn with quick, fun lessons designed for players of all levels.</p>
+      <button class="dark-action-btn" onclick="openSignUp()">🎓 Start a Lesson</button>
+    </section>
+
+    <!-- Play Chess Bots секция (скриншот 3) -->
+    <section class="feed-section">
+      <div class="bots-collage">
+        <div class="bot-tile">🧔🏻‍♂️</div>
+        <div class="bot-tile featured">🧔🏽‍♂️<div class="crowns">👑👑👑</div></div>
+        <div class="bot-tile">🧑🏼‍🦱</div>
+        <div class="bot-tile">🧔🏾‍♂️</div>
+        <div class="bot-tile">👱🏼‍♀️</div>
+        <div class="bot-tile">🧔🏻</div>
+      </div>
+      <h2>Play Chess Bots</h2>
+      <p>Play against unique chess personalities ranging in skill and playstyle.</p>
+      <button class="dark-action-btn" onclick="openSignUp()">🤖 Challenge a Bot</button>
+    </section>
+
+    <!-- Puzzles секция (скриншот 4) -->
+    <section class="feed-section">
+      <div class="puzzle-card-art">
+        <div class="puzzle-score">7,035 🔥3</div>
+        <div class="mini-board-art small">
+          <div class="sq light"></div><div class="sq dark">♚</div><div class="sq light"></div><div class="sq dark">♜</div>
+          <div class="sq dark">♟</div><div class="sq light">♟</div><div class="sq dark">♖</div><div class="sq light"></div>
+          <div class="sq light"></div><div class="sq dark"></div><div class="sq light">♛</div><div class="sq dark"></div>
+          <div class="sq dark">♙</div><div class="sq light">♙</div><div class="sq dark"></div><div class="sq light">♔</div>
+        </div>
+      </div>
+      <h2>Level Up With Chess Puzzles</h2>
+      <p>Sharpen your skills and improve your game with thousands of puzzles.</p>
+      <button class="dark-action-btn" onclick="openSignUp()">🧩 Solve a Puzzle</button>
+    </section>
+
+    <!-- News секция (скриншот 6) -->
+    <section class="feed-section">
+      <h2>Latest Chess News</h2>
+      <div class="news-card" onclick="openSignUp()">
+        <div class="news-banner">IMPROVEMENT<br><small>CHALLENGE 2027</small></div>
+        <div class="news-meta">CHESScom • Dec 17, 2026</div>
+        <h3>Join The 2027 Chess.com Improvement Challenge And Reach Your Chess Goals</h3>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛКА 1: ABOUT YOUR PRIVACY (как на скриншоте 1) -->
+  <div id="privacy-modal" class="modal-backdrop">
+    <div class="privacy-sheet">
+      <h2>About Your Privacy</h2>
+      <p>We and our partners store and/or access information on a device, such as unique IDs in cookies to process personal data. You may accept or manage your choices by clicking below, including your right to object where legitimate interest is used.</p>
+      <p><strong>Data usage may include:</strong><br>Use precise geolocation data. Store and/or access information on a device. Develop and improve services.</p>
+      <div class="privacy-links">List of Partners (Vendors)</div>
+      <button class="big-green-btn" onclick="closePrivacy()">I Accept</button>
+      <button class="big-green-btn" onclick="closePrivacy()">Reject All</button>
+      <button class="privacy-gray-btn" onclick="closePrivacy()">Privacy Settings</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА 2: СОЗДАНИЕ АККАУНТА (SIGN UP) -->
+  <div id="signup-modal" class="modal-backdrop hidden">
+    <div class="dark-modal-box">
+      <div class="modal-top-bar">
+        <span></span>
+        <h2>Create Your Account</h2>
+        <span class="close-x" onclick="closeSignUp()">✕</span>
+      </div>
+      <p class="modal-sub">Join 300+ million chess players!</p>
+      <div class="input-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" value="ChessCat2026" maxlength="16">
+      </div>
+      <div class="input-group">
+        <label>Chess Skill Level</label>
+        <select id="reg-level">
+          <option>New to Chess (400 ELO)</option>
+          <option>Beginner (800 ELO)</option>
+          <option>Intermediate (1200 ELO)</option>
+        </select>
+      </div>
+      <button class="big-green-btn" onclick="proceedToCoach()">Continue</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА 3: CHOOSE YOUR COACH (1-В-1 КАК НА СКРИНШОТЕ ИЗ YOUTUBE SHORTS) -->
+  <div id="coach-modal" class="modal-backdrop hidden">
+    <div class="coach-sheet">
+      <div class="coach-top-bar">
+        <span class="sound-icon" onclick="toggleMute()">🔊</span>
+        <h2>Choose Your Coach</h2>
+        <span class="close-x" onclick="warnCantClose()">✕</span>
+      </div>
+
+      <div class="coach-grid-4x3" id="coach-grid">
+        <!-- Заполняется через script.js -->
+      </div>
+
+      <div id="coach-status-msg" class="coach-hint"></div>
+
+      <button class="big-green-btn choose-coach-cta" onclick="confirmCoachChoice()">Choose Coach</button>
+    </div>
+  </div>
+
+  <!-- СЦЕНА С ЛАЗЕРАМИ (СКРИМЕР / ИММУНИТЕТ) -->
+  <div id="laser-cutscene" class="cutscene-overlay hidden">
+    <div class="evil-levy-zoom">
+      <div class="levy-head-big">
+        <div class="levy-hair"></div>
+        <div class="levy-eyes-row">
+          <div class="levy-eye-glow"></div>
+          <div class="levy-eye-glow"></div>
+        </div>
+        <div class="levy-beard"></div>
+      </div>
+      <div class="laser-beams-container" id="laser-beams">
+        <div class="laser-ray left-ray"></div>
+        <div class="laser-ray right-ray"></div>
+      </div>
+    </div>
+    <h2 id="cutscene-title">LEVY CHILL TF OUT 😭</h2>
+    <p id="cutscene-desc"></p>
+    <button id="cutscene-btn" class="big-green-btn">Try Again</button>
+  </div>
+
+  <!-- ЭКРАН 4: АРЕНА БИТВЫ (15 МИНИ-ИГР ПРОТИВ EVIL LEVY) -->
+  <div id="battle-screen" class="battle-screen hidden">
+    <div class="boss-panel">
+      <div class="boss-header">
+        <div class="boss-mini-portrait" id="boss-portrait">
+          <div class="mini-eyes"><span></span><span></span></div>
+        </div>
+        <div class="boss-stats">
+          <div class="boss-name-row">
+            <span>EVIL LEVY (BOSS)</span>
+            <span id="boss-elo">1500 ELO</span>
+          </div>
+          <div class="hp-bar-bg">
+            <div class="hp-bar-fill" id="boss-hp-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="boss-speech" id="boss-speech">«Твой жалкий кот не переживёт мои лазеры!»</div>
+    </div>
+
+    <div class="minigame-card">
+      <div class="mg-top">
+        <span id="mg-round-label">Round 1/15</span>
+        <span id="mg-timer-badge">8.0s</span>
+      </div>
+      <div id="mg-stage" class="mg-stage">
+        <!-- Сюда загружаются 15 мини-игр -->
+      </div>
+    </div>
+
+    <div class="player-panel">
+      <div class="mittens-badge" onclick="sfxMeow()">🐱</div>
+      <div class="player-info">
+        <div class="player-title"><strong id="hud-username">Player</strong> & Mittens (1 ELO)</div>
+        <div class="player-sub">🛡️ Laser Immunity • Lives: <span id="hud-lives">❤️❤️❤️</span></div>
+      </div>
+      <button class="mute-mini-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+          </html>
+          
