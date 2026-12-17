@@ -1,0 +1,20 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+body { background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'Courier New', monospace; }
+#game-wrapper { position: relative; width: 100vw; height: 100vh; max-width: 1200px; max-height: 675px; background: #5c94fc; }
+canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#hud { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; z-index: 5; }
+.hud-box { background: rgba(0,0,0,0.7); border: 2px solid #fff; color: #fff; padding: 5px 10px; font-weight: bold; font-size: 15px; border-radius: 6px; }
+.boss-title { color: #ffde00; }
+#banner { position: absolute; inset: 0; background: rgba(0,0,0,0.78); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; text-align: center; z-index: 20; padding: 20px; }
+#banner.hidden { display: none; }
+#banner h1 { font-size: 34px; color: #ffde00; text-shadow: 3px 3px #b80000; margin-bottom: 10px; }
+#banner p { font-size: 17px; margin-bottom: 22px; max-width: 520px; }
+#start-btn { background: #e52521; color: #fff; border: 4px solid #fff; padding: 12px 30px; font-size: 20px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+#smmwe-controls { display: none; position: absolute; bottom: 18px; left: 18px; right: 18px; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 15; }
+body.is-mobile #smmwe-controls { display: flex; }
+.dpad-group, .action-group { display: flex; gap: 12px; pointer-events: auto; }
+.smm-btn { background: rgba(255,255,255,0.28); border: 3px solid rgba(255,255,255,0.8); color: #fff; font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.smm-btn.active { background: rgba(255,222,0,0.6); border-color: #ffde00; transform: scale(0.92); }
+.dpad-btn { width: 64px; height: 64px; border-radius: 14px; font-size: 26px; }
+.action-btn { width: 70px; height: 70px; border-radius: 50%; font-size: 22px; line-height: 1; }
+.action-btn span { font-size: 10px; margin-top: 2px; }
