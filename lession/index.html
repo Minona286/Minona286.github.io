@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Последняя Парта: Выживание на Контрольной</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --line: #b8cde0;
+    --ink: #1e293b;
+  }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #0b0f19;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #game-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    max-height: 860px;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #334155;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    z-index: 10;
+  }
+  .screen.active { display: flex; }
+
+  /* Главное меню */
+  #menu-screen {
+    padding: 14px;
+    background: rgba(244, 241, 234, 0.96);
+    overflow-y: auto;
+  }
+  .title-box {
+    text-align: center;
+    border-bottom: 2px dashed #ef4444;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .title-box h1 { margin: 0; font-size: 21px; color: #1e3a8a; text-transform: uppercase; }
+  .title-box p { margin: 3px 0 0; font-size: 11px; color: #475569; }
+  .lessons-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+  .lesson-card {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .lesson-card.locked { opacity: 0.5; cursor: not-allowed; background: #e2e8f0; }
+  .lesson-card.completed { border-color: #16a34a; background: #f0fdf4; }
+  .lesson-card.boss { border-color: #dc2626; background: #fef2f2; }
+  .lesson-info h3 { margin: 0; font-size: 13px; color: #0f172a; }
+  .lesson-info p { margin: 2px 0 0; font-size: 10px; color: #64748b; }
+  .lesson-badge { font-size: 10px; font-weight: bold; padding: 4px 7px; border-radius: 6px; background: #e2e8f0; }
+
+  .rewards-panel {
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    border-radius: 10px;
+    padding: 9px;
+    margin-top: auto;
+  }
+  .rewards-panel h4 { margin: 0 0 6px; font-size: 12px; color: #92400e; }
+  .reward-item {
+    font-size: 11px;
+    padding: 4px 2px;
+    border-bottom: 1px dashed #fcd34d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-mini {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  /* HUD и сцена класса */
+  #play-screen { justify-content: space-between; }
+  .hud-top {
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 20;
+  }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bar-wrap { background: #334155; border-radius: 6px; height: 14px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; transition: width 0.15s linear; }
+  .bar-label {
+    position: absolute; inset: 0; font-size: 10px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 2px #000;
+  }
+  .classroom-view {
+    flex: 1; position: relative; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 8px; overflow: hidden;
+  }
+  .front-wall { display: flex; justify-content: space-between; align-items: flex-start; height: 110px; }
+  .door-box {
+    width: 66px; height: 102px; background: #92400e; border: 3px solid #451a03;
+    border-radius: 4px 4px 0 0; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; overflow: hidden;
+  }
+  .door-visitor { font-size: 34px; transform: translateY(105%); transition: transform 0.25s ease; }
+  .door-visitor.active { transform: translateY(-4px); }
+  .door-tag {
+    position: absolute; top: 2px; font-size: 9px; background: #fef08a;
+    color: #000; padding: 1px 4px; border-radius: 3px; font-weight: bold;
+  }
+  .blackboard {
+    flex: 1; margin: 0 8px; height: 90px; background: #14532d; border: 4px solid #78350f;
+    border-radius: 4px; color: #dcfce7; padding: 6px; font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .teacher-sprite { font-size: 36px; position: relative; }
+  .teacher-alert {
+    position: absolute; top: -10px; right: -14px; background: #ef4444; color: #fff;
+    font-weight: 900; font-size: 13px; width: 20px; height: 20px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+  }
+  .teacher-alert.show { display: flex; }
+
+  .snitch {
+    position: absolute; top: 120px; width: 66px; background: rgba(255,255,255,0.92);
+    border: 2px solid #64748b; border-radius: 10px; padding: 4px; text-align: center; cursor: pointer; z-index: 12;
+  }
+  .snitch.left { left: 6px; }
+  .snitch.right { right: 6px; }
+  .snitch.danger { border-color: #ef4444; background: #fee2e2; }
+  .snitch-meter { height: 5px; background: #cbd5e1; border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  .snitch-fill { height: 100%; width: 0%; background: #ef4444; }
+
+  .front-peer-zone {
+    height: 130px; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; margin-top: auto;
+  }
+  .peer-avatar { font-size: 62px; line-height: 1; transition: transform 0.25s ease; }
+  .peer-status {
+    font-size: 11px; font-weight: bold; background: rgba(15,23,42,0.86);
+    color: #fff; padding: 3px 10px; border-radius: 12px; margin-top: 4px;
+  }
+  .back-hand {
+    position: absolute; bottom: 8px; font-size: 42px; cursor: pointer; z-index: 25; display: none;
+  }
+  .back-hand.left { left: 10px; }
+  .back-hand.right { right: 10px; }
+  .back-hand.show { display: block; }
+
+  .desk-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px;
+    background: #78350f; border-top: 3px solid #451a03; z-index: 20;
+  }
+  .action-btn {
+    border: none; border-radius: 8px; padding: 9px 6px; font-size: 12px; font-weight: bold;
+    color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .btn-copy { background: #2563eb; }
+  .btn-phone { background: #059669; }
+  .btn-chaos { background: #dc2626; grid-column: span 2; }
+    /* Смартфон под партой */
+  #phone-overlay {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 100%);
+    width: 312px;
+    height: 485px;
+    background: #090d16;
+    border: 6px solid #334155;
+    border-bottom: none;
+    border-radius: 26px 26px 0 0;
+    z-index: 40;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 35px rgba(0,0,0,0.8);
+  }
+  #phone-overlay.up { transform: translate(-50%, 0%); }
+  #phone-overlay.gold { border-color: #fbbf24; box-shadow: 0 -10px 35px rgba(251, 191, 36, 0.55); }
+
+  .phone-statusbar {
+    background: #000;
+    color: #fff;
+    font-size: 10px;
+    padding: 5px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .phone-body {
+    flex: 1;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-home {
+    padding: 14px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    align-content: start;
+    flex: 1;
+  }
+  .app-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .app-icon:active { background: rgba(255,255,255,0.12); }
+  .app-tile {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  }
+  .app-name { color: #f8fafc; font-size: 10px; text-align: center; line-height: 1.1; }
+
+  .phone-dock {
+    background: rgba(255,255,255,0.12);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .folder-modal {
+    position: absolute;
+    inset: 28px 16px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid #475569;
+    border-radius: 18px;
+    padding: 14px;
+    display: none;
+    flex-direction: column;
+    z-index: 15;
+  }
+  .folder-modal.active { display: flex; }
+  .folder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+
+  .app-view {
+    position: absolute;
+    inset: 0;
+    background: #f8fafc;
+    color: #0f172a;
+    display: none;
+    flex-direction: column;
+    z-index: 5;
+  }
+  .app-view.active { display: flex; }
+  .app-header {
+    background: #1e293b;
+    color: #fff;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Мобильный YouTube как на скриншотах */
+  .yt-app { background: #0f0f0f; color: #fff; }
+  .yt-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: #0f0f0f;
+  }
+  .yt-logo { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+  .yt-logo-badge { background: #ff0000; color: #fff; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+  .yt-top-icons { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .yt-bell { position: relative; }
+  .yt-bell-count {
+    position: absolute; top: -4px; right: -6px; background: #cc0000;
+    color: #fff; font-size: 8px; padding: 0 3px; border-radius: 6px; font-weight: bold;
+  }
+  .yt-chips {
+    display: flex; gap: 6px; padding: 4px 10px 7px; overflow-x: auto;
+    border-bottom: 1px solid #27272a; flex-shrink: 0;
+  }
+  .yt-chips::-webkit-scrollbar { display: none; }
+  .yt-chip {
+    background: #27272a; color: #f1f1f1; font-size: 10px; padding: 4px 9px;
+    border-radius: 6px; white-space: nowrap; font-weight: 600;
+  }
+  .yt-chip.active { background: #f1f1f1; color: #0f0f0f; }
+
+  .yt-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  /* Закреплённый стрим skullchefASMR */
+  .yt-live-box {
+    background: #18181b;
+    border-bottom: 1px solid #27272a;
+    padding: 8px 10px;
+  }
+  .yt-video-stage {
+    width: 100%;
+    height: 126px;
+    background: #000;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .yt-video-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .yt-stage-fallback {
+    text-align: center;
+    padding: 8px;
+    font-size: 11px;
+    color: #e4e4e7;
+  }
+  .yt-live-pill {
+    position: absolute; top: 6px; left: 6px; background: #cc0000;
+    color: #fff; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; z-index: 2;
+  }
+  .yt-controls-row {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 4px;
+  }
+
+  /* Полка Shorts */
+  .yt-shorts-section { padding: 0 10px; }
+  .yt-shorts-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: bold; margin-bottom: 6px;
+  }
+  .yt-shorts-carousel {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .yt-shorts-carousel::-webkit-scrollbar { display: none; }
+  .yt-short-item {
+    width: 88px; height: 138px; border-radius: 8px; flex-shrink: 0;
+    position: relative; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 6px;
+    border: 1px solid #27272a;
+  }
+  .yt-short-item span {
+    font-size: 9px; font-weight: 700; color: #fff; line-height: 1.15;
+    text-shadow: 0 1px 3px #000; z-index: 2;
+  }
+
+  /* Карточка поста сообщества @hank.m */
+  .yt-community-card {
+    margin: 0 10px; background: #18181b; border: 1px solid #27272a;
+    border-radius: 10px; padding: 9px;
+  }
+  .yt-comm-banner {
+    background: linear-gradient(90deg, #312e81, #701a75);
+    border-radius: 6px; padding: 7px; text-align: center; margin: 6px 0;
+  }
+  .yt-comm-btn {
+    width: 100%; background: #27272a; color: #fff; border: none;
+    border-radius: 14px; padding: 5px; font-size: 10px; font-weight: bold; margin-top: 5px;
+  }
+
+  /* Обычное видео в ленте */
+  .yt-feed-video { background: #0f0f0f; cursor: pointer; }
+  .yt-feed-thumb {
+    width: 100%; height: 124px; position: relative;
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+  }
+  .yt-duration {
+    position: absolute; bottom: 5px; right: 6px; background: rgba(0,0,0,0.85);
+    color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold;
+  }
+  .yt-feed-info { padding: 7px 10px; display: flex; gap: 8px; }
+  .yt-avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #334155;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+  }
+  .yt-feed-title { font-size: 11px; font-weight: 600; color: #f4f4f5; line-height: 1.2; }
+  .yt-feed-sub { font-size: 9px; color: #a1a1aa; margin-top: 2px; }
+
+  /* Спиннер в самом низу ленты */
+  .yt-bottom-spinner {
+    padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .spinner-ring {
+    width: 26px; height: 26px; border: 3px solid #27272a; border-top-color: #3b82f6;
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .yt-bottom-nav {
+    background: #0f0f0f; border-top: 1px solid #27272a;
+    display: flex; justify-content: space-around; padding: 5px 0; font-size: 13px;
+  }
+
+  /* Навигация телефона и экраны */
+  .phone-navbar {
+    background: #000; padding: 6px; display: flex; justify-content: space-around;
+    border-top: 1px solid #1e293b;
+  }
+  .nav-btn {
+    background: #1e293b; color: #fff; border: none; border-radius: 6px;
+    padding: 4px 14px; font-size: 12px; cursor: pointer;
+  }
+  #toast {
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95); color: #fef08a; border: 1px solid #f59e0b;
+    padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: bold;
+    z-index: 60; display: none; white-space: nowrap;
+  }
+  #result-screen {
+    background: rgba(15, 23, 42, 0.96); color: #fff; padding: 24px 18px;
+    justify-content: center; align-items: center; text-align: center; z-index: 80;
+  }
+  .result-card {
+    background: #1e293b; border: 2px solid #475569; border-radius: 16px; padding: 20px; width: 100%;
+  }
+  .code-box {
+    background: #0f172a; border: 2px dashed #fbbf24; color: #fbbf24; font-family: monospace;
+    font-size: 14px; padding: 10px; border-radius: 8px; margin: 12px 0; word-break: break-all;
+  }
+  .btn-primary {
+    background: #2563eb; color: #fff; border: none; border-radius: 8px;
+    padding: 11px 18px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<style>
+  /* Полноэкранный плеер Shorts (открывается при клике на шортс) */
+  .shorts-player-modal {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 25;
+    display: none;
+    flex-direction: column;
+  }
+  .shorts-player-modal.active { display: flex; }
+  .shorts-player-top {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 30;
+    color: #fff;
+    font-size: 16px;
+  }
+  .shorts-feed-scroller {
+    flex: 1;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+  .shorts-feed-scroller::-webkit-scrollbar { display: none; }
+  .short-slide {
+    height: 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: #111;
+    overflow: hidden;
+  }
+  .short-slide video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .short-fallback-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    text-align: center;
+    padding: 16px;
+  }
+  .short-right-actions {
+    position: absolute;
+    right: 8px;
+    bottom: 58px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    align-items: center;
+    color: #fff;
+    font-size: 10px;
+    text-shadow: 0 1px 3px #000;
+    z-index: 5;
+  }
+  .short-bottom-meta {
+    position: relative;
+    z-index: 5;
+    padding: 10px 44px 12px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    color: #fff;
+  }
+  .short-author-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .short-sub-btn {
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: bold;
+  }
+  .short-freeze-slide {
+    height: 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    background: #09090b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #a1a1aa;
+    text-align: center;
+    padding: 16px;
+  }
+</style>
+
+<div id="game-container">
+  <div id="toast">Уведомление</div>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div id="menu-screen" class="screen active">
+    <div class="title-box">
+      <h1>📓 Последняя Парта</h1>
+      <p>7 уроков выживания • Спиши всё или сорви финал</p>
+    </div>
+    <div id="lessons-list" class="lessons-list"></div>
+    <div class="rewards-panel">
+      <h4>🏆 Дневник наград и трофеев</h4>
+      <div id="rewards-list"></div>
+    </div>
+  </div>
+
+  <!-- ИГРОВОЙ ЭКРАН -->
+  <div id="play-screen" class="screen">
+    <div class="hud-top">
+      <div class="hud-row">
+        <span id="hud-lesson-title">Урок 1: География</span>
+        <span id="hud-timer">⏱ 60с</span>
+        <button class="btn-mini" style="background:#475569" onclick="abortLesson()">Выйти</button>
+      </div>
+      <div class="bars-grid">
+        <div class="bar-wrap">
+          <div id="bar-progress" class="bar-fill" style="background:#22c55e;"></div>
+          <div id="label-progress" class="bar-label">Списано: 0%</div>
+        </div>
+        <div class="bar-wrap">
+          <div id="bar-suspicion" class="bar-fill" style="background:#ef4444;"></div>
+          <div id="label-suspicion" class="bar-label">Палево: 0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="classroom-view">
+      <div class="front-wall">
+        <div class="door-box">
+          <div class="door-tag">Дверь</div>
+          <div id="door-visitor" class="door-visitor">👩‍🍳</div>
+        </div>
+        <div class="blackboard">
+          <div id="board-topic" style="font-size:10px;opacity:0.8;">Тема урока</div>
+          <div id="teacher-sprite" class="teacher-sprite">👩‍🏫<div id="teacher-alert" class="teacher-alert">!</div></div>
+          <div id="teacher-state-text" style="font-size:10px;margin-top:2px;">Пишет на доске...</div>
+        </div>
+      </div>
+
+      <div id="snitch-left" class="snitch left" onclick="shushSnitch('left')">
+        <div style="font-size:24px;">🤓</div>
+        <div style="font-size:10px;font-weight:bold;">Ябеда Петя</div>
+        <div class="snitch-meter"><div id="snitch-fill-left" class="snitch-fill"></div></div>
+      </div>
+
+      <div id="snitch-right" class="snitch right" onclick="shushSnitch('right')">
+        <div style="font-size:24px;">🧐</div>
+        <div style="font-size:10px;font-weight:bold;">Ябеда Аня</div>
+        <div class="snitch-meter"><div id="snitch-fill-right" class="snitch-fill"></div></div>
+      </div>
+
+      <div id="hand-left" class="back-hand left" onclick="slapHand('left')">🖐️</div>
+      <div id="hand-right" class="back-hand right" onclick="slapHand('right')">🤚</div>
+
+      <div class="front-peer-zone">
+        <div id="peer-avatar" class="peer-avatar">🧍‍♂️</div>
+        <div id="peer-status" class="peer-status">Сидит ровно (Ты прикрыт)</div>
+      </div>
+    </div>
+
+    <div class="desk-actions">
+      <button id="btn-copy-peer" class="action-btn btn-copy"
+        onmousedown="startPeerCopy()" onmouseup="stopPeerCopy()" onmouseleave="stopPeerCopy()"
+        ontouchstart="startPeerCopy(event)" ontouchend="stopPeerCopy()">
+        <span>👀 Списать у друга</span>
+        <span style="font-size:9px;opacity:0.85;">Зажми (нужно укрытие)</span>
+      </button>
+      <button class="action-btn btn-phone" onclick="togglePhone(true)">
+        <span>📱 Достать телефон</span>
+        <span style="font-size:9px;opacity:0.85;">ГДЗ / VPN / YouTube</span>
+      </button>
+      <button id="btn-chaos-action" class="action-btn btn-chaos" style="display:none;" onclick="doDeskPrank()">
+        <span>🤪 Скрипнуть стулом / Пустить зайчика (+Срыв)</span>
+      </button>
+    </div>
+
+    <!-- СМАРТФОН ПОД ПАРТОЙ -->
+    <div id="phone-overlay">
+      <div class="phone-statusbar">
+        <span id="phone-vpn-status">🔴 VPN: Откл</span>
+        <span id="phone-sound-status">🔇 Тихо</span>
+        <span id="phone-bat-status">🔋 100%</span>
+      </div>
+
+      <div class="phone-body">
+        <!-- Рабочий стол -->
+        <div class="phone-home">
+          <div class="app-icon" onclick="openApp('vpn')">
+            <div class="app-tile" style="background:#2563eb;">🛡️</div>
+            <div class="app-name">Turbo VPN</div>
+          </div>
+          <div class="app-icon" onclick="triggerLoudTrap('tiktok')">
+            <div class="app-tile" style="background:#000;">🎵</div>
+            <div class="app-name">TikTok</div>
+          </div>
+          <div class="app-icon" onclick="openApp('gdz')">
+            <div class="app-tile" style="background:#16a34a;">📘</div>
+            <div class="app-name">ГДЗ Решебник</div>
+          </div>
+          <div class="app-icon" onclick="triggerLoudTrap('mario')">
+            <div class="app-tile" style="background:#dc2626;">🍄</div>
+            <div class="app-name">NES Mario</div>
+          </div>
+          <div class="app-icon" onclick="triggerLoudTrap('vishnya')">
+            <div class="app-tile" style="background:#9333ea;">🍒</div>
+            <div class="app-name">Вишня FM</div>
+          </div>
+          <div class="app-icon" onclick="openApp('notes')">
+            <div class="app-tile" style="background:#eab308;">📝</div>
+            <div class="app-name">Шпоры</div>
+          </div>
+        </div>
+
+        <!-- Панель быстрого доступа (Док) -->
+        <div class="phone-dock">
+          <div class="app-icon" onclick="openApp('gdz')">
+            <div class="app-tile" style="width:40px;height:40px;background:#0284c7;font-size:20px;">🌐</div>
+          </div>
+          <div class="app-icon" onclick="toggleFolder(true)">
+            <div class="app-tile" style="width:40px;height:40px;background:rgba(255,255,255,0.22);font-size:20px;">📁</div>
+          </div>
+          <div class="app-icon" onclick="muteAllPhoneSound()">
+            <div class="app-tile" style="width:40px;height:40px;background:#334155;font-size:20px;">🔇</div>
+          </div>
+        </div>
+
+        <!-- Папка в доке -->
+        <div id="dock-folder" class="folder-modal">
+          <div style="display:flex;justify-content:space-between;color:#fff;font-size:13px;font-weight:bold;">
+            <span>📂 Быстрый доступ</span>
+            <span style="cursor:pointer;" onclick="toggleFolder(false)">✕</span>
+          </div>
+          <div class="folder-grid">
+            <div class="app-icon" onclick="toggleFolder(false);openApp('youtube')">
+              <div class="app-tile" style="background:#dc2626;">▶️</div>
+              <div class="app-name">YouTube</div>
+            </div>
+            <div class="app-icon" onclick="toggleFolder(false);openApp('vpn')">
+              <div class="app-tile" style="background:#2563eb;">🛡️</div>
+              <div class="app-name">VPN</div>
+            </div>
+            <div class="app-icon" onclick="toggleFolder(false);openApp('notes')">
+              <div class="app-tile" style="background:#eab308;">📝</div>
+              <div class="app-name">Заметки</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Приложение: VPN -->
+        <div id="app-vpn" class="app-view">
+          <div class="app-header"><span>🛡️ Turbo VPN</span><button class="btn-mini" onclick="goHomePhone()">Домой</button></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;">
+            <div id="vpn-big-icon" style="font-size:48px;margin-bottom:8px;">🔌</div>
+            <div id="vpn-text" style="font-weight:bold;margin-bottom:12px;">VPN отключён</div>
+            <button id="btn-vpn-connect" class="btn-primary" onclick="connectVPN()">Подключить VPN</button>
+                        <button id="btn-vpn-connect" class="btn-primary" onclick="connectVPN()">Подключить VPN</button>
+            <p style="font-size:11px;color:#64748b;margin-top:10px;">Без VPN сайт ГДЗ заблокирован школьным Wi-Fi.</p>
+          </div>
+        </div>
+
+        <!-- Приложение: ГДЗ -->
+        <div id="app-gdz" class="app-view">
+          <div class="app-header"><span>📘 ГДЗ Онлайн</span><button class="btn-mini" onclick="goHomePhone()">Домой</button></div>
+          <div id="gdz-content" style="flex:1;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;"></div>
+        </div>
+
+        <!-- Приложение: YouTube -->
+        <div id="app-youtube" class="app-view yt-app">
+          <div class="yt-topbar">
+            <div class="yt-logo"><span class="yt-logo-badge">▶</span> YouTube</div>
+            <div class="yt-top-icons">
+              <span class="yt-bell">🔔<span class="yt-bell-count">9+</span></span>
+              <span>🔍</span>
+              <button class="btn-mini" style="background:#27272a;" onclick="goHomePhone()">✕</button>
+            </div>
+          </div>
+          <div class="yt-chips">
+            <span class="yt-chip">+</span>
+            <span class="yt-chip active">Home</span>
+            <span class="yt-chip">Subs</span>
+            <span class="yt-chip">Music</span>
+            <span class="yt-chip">Live</span>
+            <span class="yt-chip">Podcasts</span>
+          </div>
+
+          <div id="yt-scroll-area" class="yt-scroll-area" onscroll="onMainYTScroll(this)">
+            <!-- Закреплённый стрим skullchefASMR -->
+            <div class="yt-live-box">
+              <div class="yt-video-stage">
+                <span class="yt-live-pill">🔴 ПРЯМОЙ ЭФИР • ЗАПИСЬ</span>
+                <video id="yt-main-video" playsinline loop></video>
+                <div id="yt-stage-fallback" class="yt-stage-fallback">
+                  <div style="font-size:28px;">🎙️👨‍🍳</div>
+                  <div><strong>skullchefASMR</strong> — Шёпот и стук по столу</div>
+                </div>
+              </div>
+              <div class="yt-controls-row">
+                <button class="btn-mini" style="background:#27272a;" onclick="playYTMain('asmr.mp4', 'skullchefASMR Live', false)">▶ Тихо</button>
+                <button class="btn-mini" style="background:#dc2626;" onclick="playYTMain('asmr.mp4', 'skullchefASMR Live', true)">🔊 На всю</button>
+                <button class="btn-mini" style="background:#18181b;border:1px solid #52525b;" onclick="stopAllPhoneMedia()">⏹ Стоп</button>
+              </div>
+            </div>
+
+            <!-- Полка Shorts (выбор ветки: Family Guy или Mario) -->
+            <div class="yt-shorts-section">
+              <div class="yt-shorts-head"><span>⚡ Shorts</span><span>⋮</span></div>
+              <div class="yt-shorts-carousel">
+                <div class="yt-short-item" style="background:linear-gradient(160deg,#9a3412,#1e293b);" onclick="openShortsBranch('family')">
+                  <div style="font-size:32px;margin:auto;">🍗👨🏻</div>
+                  <span>Ranking Peter Griffin's Dumbest Moments 😂</span>
+                </div>
+                <div class="yt-short-item" style="background:linear-gradient(160deg,#0369a1,#1e1b4b);" onclick="openShortsBranch('mario')">
+                  <div style="font-size:32px;margin:auto;">🍄🌟</div>
+                  <span>The Most Powerful Mario Wonder System</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Контейнер остальной ленты (пост @hank.m, видео, спиннер) -->
+            <div id="yt-dynamic-feed"></div>
+          </div>
+
+          <!-- Полноэкранный плеер Shorts (тематическая лента по выбранному герою) -->
+          <div id="shorts-player-modal" class="shorts-player-modal">
+            <div class="shorts-player-top">
+              <span style="cursor:pointer;background:rgba(0,0,0,0.6);padding:3px 8px;border-radius:12px;font-size:12px;" onclick="closeShortsBranch()">← Назад</span>
+              <span style="font-size:11px;font-weight:bold;background:rgba(0,0,0,0.6);padding:3px 8px;border-radius:12px;">Shorts</span>
+            </div>
+            <div id="shorts-feed-scroller" class="shorts-feed-scroller" onscroll="onShortsFeedScroll(this)"></div>
+          </div>
+
+          <div class="yt-bottom-nav">
+            <span>🏠</span><span>⚡</span><span>➕</span><span>📺</span><span>👤</span>
+          </div>
+        </div>
+
+        <!-- Приложение: Шпоры -->
+        <div id="app-notes" class="app-view">
+          <div class="app-header"><span>📝 Шпоры и пасхалки</span><button class="btn-mini" onclick="goHomePhone()">Домой</button></div>
+          <div style="padding:12px;font-size:11px;line-height:1.45;overflow-y:auto;">
+            <p><b>Памятка выжившего:</b></p>
+            <p>• Списывай у соседа, только когда он сидит ровно!</p>
+            <p>• Повариха и Завуч в дверях палят телефон моментально.</p>
+            <p>• В YouTube можно зайти в Shorts про <b>Питера Гриффина</b> или <b>Марио</b> и листать тематическую ленту вниз — но если доскроллишь до зависания страницы, VPN сдохнет до конца урока!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-navbar">
+        <button class="nav-btn" onclick="goHomePhone()">◁ Назад</button>
+        <button class="nav-btn" onclick="goHomePhone()">○ Домой</button>
+        <button class="nav-btn" onclick="togglePhone(false)">⬇ Спрятать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ИТОГОВ УРОКА -->
+  <div id="result-screen" class="screen">
+    <div class="result-card">
+      <div id="res-emoji" style="font-size:52px;">🎉</div>
+      <h2 id="res-title" style="margin:8px 0;">Урок пройден!</h2>
+      <p id="res-desc" style="font-size:13px;color:#cbd5e1;"></p>
+      <div id="res-reward-box" style="display:none;">
+        <div style="font-size:12px;color:#fcd34d;margin-top:10px;">Твоя награда:</div>
+        <div id="res-reward-code" class="code-box"></div>
+        <button class="btn-primary" style="background:#059669;" onclick="copyCurrentReward()">📋 Скопировать награду</button>
+      </div>
+      <button class="btn-primary" onclick="backToMenu()">В дневник уроков</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= 1. ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API) ================= */
+const SoundFX = {
+  ctx: null,
+  activeTimer: null,
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  beep(freq, dur, type = 'square', vol = 0.08) {
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + dur);
+  },
+  stopLoop() {
+    if (this.activeTimer) {
+      clearInterval(this.activeTimer);
+      this.activeTimer = null;
+    }
+  },
+  playMelody(kind) {
+    this.stopLoop();
+    const patterns = {
+      mario:,
+      vishnya:,
+      tiktok:,
+      asmr: [140, 0, 110, 0, 160, 0, 95, 0]
+    };
+    const notes = patterns[kind] || patterns.tiktok;
+    let i = 0;
+    this.activeTimer = setInterval(() => {
+      const f = notes[i % notes.length];
+      if (f > 0) {
+        this.beep(f, 0.14, kind === 'asmr' ? 'sine' : 'square', kind === 'asmr' ? 0.03 : 0.12);
+      }
+      i++;
+    }, 170);
+  }
+};
+
+/* ================= 2. БАЗА 7 УРОКОВ И НАГРАД ================= */
+const LESSONS = [
+  {
+    id: 1, title: "Урок 1: География", topic: "Контурные карты и столицы",
+    desc: "Разминка: сосед спереди, повариха в дверях и кривой VPN.",
+    duration: 55, copySpeed: 3.4, gdzSpeed: 6, vpnDropRate: 13,
+    snitches: false, backGrab: false, patrol: false, drainBat: false, isBoss: false,
+    rewardTitle: "Промокод Classic Launcher",
+    rewardCode: "CL-LASTDESK-2026-VIP"
+  },
+  {
+    id: 2, title: "Урок 2: История", topic: "Даты дворцовых переворотов",
+    desc: "Добавляются ябеды по бокам — следи за их шкалой и шикай!",
+    duration: 60, copySpeed: 3.1, gdzSpeed: 6, vpnDropRate: 11,
+    snitches: true, backGrab: false, patrol: false, drainBat: false, isBoss: false,
+    rewardTitle: "Пароли школьного Wi-Fi (VPN x2 быстрее)",
+    rewardCode: "WIFI-TURBO-SPEED"
+  },
+  {
+    id: 3, title: "Урок 3: Физика", topic: "Законы Ньютона и трение",
+    desc: "Чел сзади пытается выхватить мобилу и врубить Вишню!",
+    duration: 65, copySpeed: 2.9, gdzSpeed: 6, vpnDropRate: 10,
+    snitches: true, backGrab: true, patrol: false, drainBat: false, isBoss: false,
+    rewardTitle: "Антишпионская плёнка (-35% палева от экрана)",
+    rewardCode: "STEALTH-SCREEN-PRO"
+  },
+  {
+    id: 4, title: "Урок 4: Химия", topic: "Окислительно-восстановительные реакции",
+    desc: "Училка ходит по рядам! В рейде телефон должен быть спрятан.",
+    duration: 70, copySpeed: 2.8, gdzSpeed: 6, vpnDropRate: 9,
+    snitches: true, backGrab: true, patrol: true, drainBat: false, isBoss: false,
+    rewardTitle: "Кряк ГДЗ Премиум (ответы грузятся в 2 раза быстрее)",
+    rewardCode: "GDZ-CRACK-ULTRA"
+  },
+  {
+    id: 5, title: "Урок 5: Литература", topic: "Сочинение по «Войне и миру»",
+    desc: "Заряд телефона всего 25% и тает, когда экран поднят!",
+    duration: 75, copySpeed: 2.7, gdzSpeed: 6, vpnDropRate: 9,
+    snitches: true, backGrab: true, patrol: true, drainBat: true, isBoss: false,
+    rewardTitle: "Анти-Вишня (чел сзади запускает тихих сверчков)",
+    rewardCode: "ANTI-VISHNYA-MOD"
+  },
+  {
+    id: 6, title: "Урок 6: Алгебра", topic: "Логарифмы и тригонометрия",
+    desc: "Полный хардкор: быстрая училка, ябеды, рейд и завуч в дверях.",
+    duration: 80, copySpeed: 2.5, gdzSpeed: 5.5, vpnDropRate: 8,
+    snitches: true, backGrab: true, patrol: true, drainBat: true, isBoss: false,
+    rewardTitle: "Чит-меню (-20% стартового палева на всех уроках)",
+    rewardCode: "DEV-CHILL-MODE"
+  },
+  {
+    id: 7, title: "Урок 7: Итоговая у Директора", topic: "ОПЕРАЦИЯ: СРЫВ УРОКА",
+    desc: "Веди себя как отбитый и доведи училку до срыва (100%), но не спались!",
+    duration: 85, copySpeed: 0, gdzSpeed: 0, vpnDropRate: 8,
+    snitches: true, backGrab: true, patrol: true, drainBat: false, isBoss: true,
+    rewardTitle: "🏆 ЗОЛОТОЙ ТЕЛЕФОН + Диплом Легенды Последней Парты",
+    rewardCode: "LEGEND-GOLD-PHONE-777"
+  }
+];
+
+/* ================= 3. ДАННЫЕ YOUTUBE И ВЕТОК SHORTS ================= */
+const SHORTS_BRANCHES = {
+  family: [
+    {
+      file: "short_peter1.mp4",
+      author: "@Tholvex-Clips",
+      title: "Ranking Peter Griffin's Dumbest Moments 😂",
+      likes: "3.1K", comments: "10", bg: "#7c2d12", emoji: "🍗👨🏻"
+    },
+    {
+      file: "short_peter2.mp4",
+      author: "@FamilyGuyBest",
+      title: "Top 5 Funniest Overweight Moments In Family Guy 🎺",
+      likes: "14K", comments: "84", bg: "#581c87", emoji: "🎺🍔"
+    },
+    {
+      file: "short_peter3.mp4",
+      author: "@QuahogClips",
+      title: "Cleveland Bathtub Fall — What The Hell?! No No No!",
+      likes: "29K", comments: "215", bg: "#1e3a8a", emoji: "🛁💥"
+    }
+  ],
+  mario: [
+    {
+      file: "short_mario1.mp4",
+      author: "@Rimea",
+      title: "The Most Powerful Mario Wonder System (Bind Link)",
+      likes: "7.4K", comments: "123", bg: "#0369a1", emoji: "🍄🌟"
+    },
+    {
+      file: "short_mario2.mp4",
+      author: "@RetroEvo",
+      title: "Mario Evolution: NES vs SNES vs Switch (World 1-1 & 1-6)",
+      likes: "18K", comments: "96", bg: "#15803d", emoji: "👾🎮"
+    },
+    {
+      file: "short_mario3.mp4",
+      author: "@ConsoleHistory",
+      title: "Super Mario Across 7 Consoles: NES, Sega, MSX, Scratch, PS2, Wii",
+      likes: "41K", comments: "310", bg: "#b91c1c", emoji: "🕹️🔥"
+    }
+  ]
+};
+
+const YT_MAIN_VIDEOS = [
+  {
+    file: "video_sumo.mp4",
+    title: "What If Sumo Bro Was in Super Mario Maker 2?",
+    channel: "@MatyasYT • 493K • 6y ago",
+    dur: "1:57", avatar: "👱‍♂️", bg: "linear-gradient(90deg,#9a3412,#15803d,#1d4ed8)"
+  },
+  {
+    file: "video_work.mp4",
+    title: "Где он работает? Не скажу",
+    channel: "@luvmexpp707 • 56K • 9d ago",
+    dur: "0:18", avatar: "🐱", bg: "linear-gradient(135deg,#27272a,#451a03)"
+  },
+  {
+    file: "video_ads.mp4",
+    title: "Реклама в мультсериалах (Фиксики, Простоквашино.) 1 часть",
+    channel: "@korzhik08channel • 457K • 2y ago",
+    dur: "1:44", avatar: "🎬", bg: "linear-gradient(90deg,#1e1b4b,#0369a1)"
+  }
+];
+</script>
+<script>
+/* Подстраховка мелодий синтезатора */
+SoundFX.playMelody = function(kind) {
+  this.stopLoop();
+  const patterns = {
+    mario:,
+    vishnya:,
+    tiktok:,
+    asmr: [140, 0, 110, 0, 160, 0, 95, 0]
+  };
+  const notes = patterns[kind] || patterns.tiktok;
+  let i = 0;
+  this.activeTimer = setInterval(() => {
+    const f = notes[i % notes.length];
+    if (f > 0) {
+      this.beep(f, 0.14, kind === 'asmr' ? 'sine' : 'square', kind === 'asmr' ? 0.035 : 0.12);
+    }
+    i++;
+  }, 175);
+};
+
+/* ================= 4. СОСТОЯНИЕ ИГРЫ И СОХРАНЕНИЯ ================= */
+let saveData = JSON.parse(localStorage.getItem('lastDeskSave_v1') || '{"unlocked":1,"completed":[]}');
+function persistSave() { localStorage.setItem('lastDeskSave_v1', JSON.stringify(saveData)); }
+
+let state = {
+  active: false, lesson: null, timeLeft: 60,
+  progress: 0, suspicion: 0,
+  peerPose: 'straight', peerTimer: 4,
+  teacherState: 'write', teacherTimer: 5,
+  doorState: 'closed', doorTimer: 11, doorWho: 'cook',
+  snitchL: 0, snitchR: 0,
+  handL: false, handR: false, handTimer: 9,
+  copyingPeer: false, phoneUp: false,
+  vpnConnected: false, vpnDeadForever: false, vpnConnecting: false,
+  battery: 100, loudNoise: false, prankCooldown: 0,
+  lastCopiedReward: ''
+};
+
+let loopInterval = null;
+let toastTimeout = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.style.display = 'none', 2300);
+}
+
+/* ================= 5. МЕНЮ И ДНЕВНИК НАГРАД ================= */
+function renderMenu() {
+  const list = document.getElementById('lessons-list');
+  const rewList = document.getElementById('rewards-list');
+  list.innerHTML = '';
+  rewList.innerHTML = '';
+
+  LESSONS.forEach(les => {
+    const isUnlocked = les.id <= saveData.unlocked;
+    const isDone = saveData.completed.includes(les.id);
+    const card = document.createElement('div');
+    card.className = 'lesson-card' + (!isUnlocked ? ' locked' : '') + (isDone ? ' completed' : '') + (les.isBoss ? ' boss' : '');
+    card.innerHTML = `
+      <div class="lesson-info">
+        <h3>${les.title}</h3>
+        <p>${les.desc}</p>
+      </div>
+      <div class="lesson-badge">${isDone ? '✅ Сдано' : (isUnlocked ? '▶ Играть' : '🔒 Закрыто')}</div>
+    `;
+    if (isUnlocked) card.onclick = () => startLesson(les.id);
+    list.appendChild(card);
+
+    const rItem = document.createElement('div');
+    rItem.className = 'reward-item';
+    if (isDone) {
+      rItem.innerHTML = `
+        <span><b>Урок ${les.id}:</b> ${les.rewardTitle}</span>
+        <button class="btn-mini" onclick="copyText('${les.rewardCode}')">Код</button>
+      `;
+    } else {
+      rItem.innerHTML = `<span style="color:#92400e;opacity:0.65;">🔒 Урок ${les.id}: Пройди урок, чтобы открыть приз</span>`;
+    }
+    rewList.appendChild(rItem);
+  });
+
+  if (saveData.completed.includes(7)) {
+    document.getElementById('phone-overlay').classList.add('gold');
+  }
+}
+
+function copyText(txt) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast('Скопировано: ' + txt);
+}
+
+/* ================= 6. ЗАПУСК И ЦИКЛ УРОКА ================= */
+function startLesson(id) {
+  const les = LESSONS.find(x => x.id === id);
+  if (!les) return;
+
+  SoundFX.init();
+  stopAllPhoneMedia();
+
+  state = {
+    active: true, lesson: les, timeLeft: les.duration,
+    progress: 0, suspicion: saveData.completed.includes(6) ? 0 : 0,
+    peerPose: 'straight', peerTimer: 4,
+    teacherState: 'write', teacherTimer: 5,
+    doorState: 'closed', doorTimer: 10, doorWho: 'cook',
+    snitchL: 0, snitchR: 0,
+    handL: false, handR: false, handTimer: 8,
+    copyingPeer: false, phoneUp: false,
+    vpnConnected: false, vpnDeadForever: false, vpnConnecting: false,
+    battery: les.drainBat ? 25 : 100,
+    loudNoise: false, prankCooldown: 0,
+    lastCopiedReward: les.rewardCode
+  };
+
+  document.getElementById('menu-screen').classList.remove('active');
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('play-screen').classList.add('active');
+
+  document.getElementById('hud-lesson-title').textContent = les.title;
+  document.getElementById('board-topic').textContent = les.topic;
+  document.getElementById('snitch-left').style.display = les.snitches ? 'block' : 'none';
+  document.getElementById('snitch-right').style.display = les.snitches ? 'block' : 'none';
+
+  const copyBtn = document.getElementById('btn-copy-peer');
+  const chaosBtn = document.getElementById('btn-chaos-action');
+  if (les.isBoss) {
+    copyBtn.style.display = 'none';
+    chaosBtn.style.display = 'flex';
+    document.getElementById('label-progress').textContent = 'Срыв урока: 0%';
+    document.getElementById('label-suspicion').textContent = 'К директору: 0%';
+  } else {
+    copyBtn.style.display = 'flex';
+    chaosBtn.style.display = 'none';
+    document.getElementById('label-progress').textContent = 'Списано: 0%';
+    document.getElementById('label-suspicion').textContent = 'Палево: 0%';
+  }
+
+  togglePhone(false);
+  goHomePhone();
+  buildYoutubeMainFeed();
+  updateHUD();
+
+  clearInterval(loopInterval);
+  loopInterval = setInterval(gameTick, 250);
+}
+
+function gameTick() {
+  if (!state.active) return;
+  const dt = 0.25;
+  const les = state.lesson;
+
+  state.timeLeft -= dt;
+  if (state.prankCooldown > 0) state.prankCooldown -= dt;
+
+  // 1. Позы соседа спереди (каждые ~4-5 сек)
+  state.peerTimer -= dt;
+  if (state.peerTimer <= 0) {
+    const poses = ['straight', 'straight', 'lean', 'slouch'];
+    state.peerPose = poses[Math.floor(Math.random() * poses.length)];
+    state.peerTimer = les.isBoss ? 3.5 : 4.8;
+    renderPeer();
+  }
+
+  // 2. ИИ Училки
+  state.teacherTimer -= dt;
+  if (state.teacherTimer <= 0) {
+    if (state.teacherState === 'write') {
+      state.teacherState = 'warn';
+      state.teacherTimer = les.isBoss ? 1.1 : 1.4;
+      SoundFX.beep(880, 0.12, 'sawtooth', 0.06);
+    } else if (state.teacherState === 'warn') {
+      if (les.patrol && Math.random() < 0.38) {
+        state.teacherState = 'patrol';
+        state.teacherTimer = 3.5;
+      } else {
+        state.teacherState = 'look';
+        state.teacherTimer = 2.6;
+      }
+    } else {
+      state.teacherState = 'write';
+      state.teacherTimer = les.isBoss ? 3.5 : 4.8;
+    }
+    renderTeacher();
+  }
+
+  // 3. Повариха / Завуч в дверях
+  state.doorTimer -= dt;
+  if (state.doorTimer <= 0) {
+    if (state.doorState === 'closed') {
+      state.doorState = 'open';
+      state.doorWho = (les.id >= 6 && Math.random() < 0.5) ? 'director' : 'cook';
+      state.doorTimer = 2.6;
+      showToast(state.doorWho === 'cook' ? '👩‍🍳 Повариха считает головы!' : '👓 Завуч проверяет класс!');
+    } else {
+      state.doorState = 'closed';
+      state.doorTimer = les.isBoss ? 8 : 11;
+    }
+    renderDoor();
+  }
+
+  // 4. Ябеды по бокам
+  if (les.snitches) {
+    const stealthMult = saveData.completed.includes(3) ? 0.65 : 1;
+    const noticeSpeed = (state.phoneUp || state.copyingPeer) ? (7.5 * stealthMult) : -5;
+    state.snitchL = Math.max(0, Math.min(100, state.snitchL + noticeSpeed * dt));
+    state.snitchR = Math.max(0, Math.min(100, state.snitchR + (noticeSpeed * 0.9) * dt));
+
+    if (state.snitchL >= 100 || state.snitchR >= 100) {
+      if (les.isBoss && !state.phoneUp && !state.loudNoise) {
+        state.progress += 18;
+        showToast('🤪 Ябеда наврал! Училка орёт на него (+18% срыва)');
+      } else {
+        state.suspicion += 32;
+        showToast('🗣️ Ябеда сдал тебя училке! (+32% палева)');
+      }
+      state.snitchL = 0;
+      state.snitchR = 0;
+    }
+  }
+
+  // 5. Чел сзади (охотник за телефоном)
+  if (les.backGrab && state.phoneUp) {
+    state.handTimer -= dt;
+    if (state.handTimer <= 0 && !state.handL && !state.handR) {
+      if (Math.random() < 0.5) state.handL = true; else state.handR = true;
+      state.handTimer = 2.2;
+      document.getElementById('hand-left').classList.toggle('show', state.handL);
+      document.getElementById('hand-right').classList.toggle('show', state.handR);
+    } else if ((state.handL || state.handR) && state.handTimer <= 0) {
+      state.handL = false; state.handR = false;
+      document.getElementById('hand-left').classList.remove('show');
+      document.getElementById('hand-right').classList.remove('show');
+      state.handTimer = 7;
+      if (saveData.completed.includes(5)) {
+        showToast('🦗 Сработал мод Анти-Вишня: чел запустил сверчков!');
+      } else {
+        triggerLoudTrap('vishnya');
+        showToast('🍒 Чел сзади выхватил телефон и врубил Вишню!');
+      }
+    }
+  }
+
+  // 6. Случайный отвал VPN
+  if (state.vpnConnected && !state.vpnDeadForever && Math.random() < (dt / les.vpnDropRate)) {
+    state.vpnConnected = false;
+    updatePhoneStatusbar();
+    renderGDZ();
+    showToast('🔌 Тупой VPN отвалился!');
+  }
+
+  // 7. Батарея телефона
+  if (les.drainBat && state.phoneUp) {
+    state.battery = Math.max(0, state.battery - 1.6 * dt);
+    if (state.battery <= 0) {
+      togglePhone(false);
+      showToast('🪫 Телефон сел в ноль!');
+    }
+  }
+
+  // 8. Прогресс списывания у друга
+  if (state.copyingPeer && !les.isBoss) {
+    if (state.peerPose === 'straight' && state.teacherState === 'write' && state.doorState === 'closed') {
+      state.progress += les.copySpeed * dt;
+    } else {
+      state.suspicion += 22 * dt;
+    }
+  }
+
+  // 9. Проверка палева от училки и двери
+  const exposed = (state.peerPose !== 'straight') || (state.teacherState === 'patrol');
+  if (state.teacherState === 'look' || state.teacherState === 'patrol') {
+    if (state.copyingPeer) state.suspicion += 38 * dt;
+    if (state.phoneUp && exposed) state.suspicion += 34 * dt;
+      if (state.loudNoise) state.suspicion += 55 * dt;
+  }
+  if (state.doorState === 'open' && (state.phoneUp || state.copyingPeer || state.loudNoise)) {
+    state.suspicion += 42 * dt;
+  }
+
+  if (les.isBoss && state.loudNoise && state.teacherState === 'write') {
+    state.progress += 11 * dt;
+  }
+
+  updateHUD();
+
+  if (state.suspicion >= 100) {
+    endLesson(false, les.isBoss ? 'Тебя поймали с поличным и повели к Директору!' : 'Училка спалила тебя! Два в журнал.');
+  } else if (state.progress >= 100) {
+    endLesson(true, les.isBoss ? 'Училка в истерике убежала из класса! Урок сорван!' : 'Ты успел списать всё до звонка!');
+  } else if (state.timeLeft <= 0) {
+    endLesson(false, les.isBoss ? 'Звонок прозвенел, а училка так и не сорвалась!' : 'Дзынь! Звонок с урока, ты не успел дописать.');
+  }
+}
+
+function renderPeer() {
+  const av = document.getElementById('peer-avatar');
+  const st = document.getElementById('peer-status');
+  if (state.peerPose === 'straight') {
+    av.textContent = '🧍‍♂️'; av.style.transform = 'translateX(0) scale(1)';
+    st.textContent = 'Сидит ровно (Ты прикрыт)'; st.style.background = 'rgba(22,163,74,0.9)';
+  } else if (state.peerPose === 'lean') {
+    av.textContent = '🤸‍♂️'; av.style.transform = 'translateX(48px) rotate(18deg)';
+    st.textContent = 'Наклонился вбок (Тебя видно!)'; st.style.background = 'rgba(217,119,6,0.9)';
+  } else {
+    av.textContent = '🙇‍♂️'; av.style.transform = 'translateY(28px) scale(0.8)';
+    st.textContent = 'Сполз под парту (Ты как на ладони!)'; st.style.background = 'rgba(220,38,38,0.9)';
+  }
+}
+
+function renderTeacher() {
+  const sp = document.getElementById('teacher-sprite');
+  const al = document.getElementById('teacher-alert');
+  const tx = document.getElementById('teacher-state-text');
+  al.classList.remove('show');
+  if (state.teacherState === 'write') {
+    sp.firstChild.textContent = '👩‍🏫'; tx.textContent = 'Пишет на доске...';
+  } else if (state.teacherState === 'warn') {
+    sp.firstChild.textContent = '👩‍🏫'; al.classList.add('show'); tx.textContent = 'Замерла... Сейчас обернётся!';
+  } else if (state.teacherState === 'look') {
+    sp.firstChild.textContent = '👀'; tx.textContent = 'СМОТРИТ НА КЛАСС!';
+  } else {
+    sp.firstChild.textContent = '🚶‍♀️'; tx.textContent = 'ИДЁТ ПО РЯДАМ!';
+  }
+}
+
+function renderDoor() {
+  const vis = document.getElementById('door-visitor');
+  const tag = document.getElementById('door-tag');
+  vis.textContent = state.doorWho === 'cook' ? '👩‍🍳' : '👓';
+  tag.textContent = state.doorState === 'open' ? (state.doorWho === 'cook' ? 'Повариха!' : 'Завуч!') : 'Дверь';
+  vis.classList.toggle('active', state.doorState === 'open');
+}
+
+function updateHUD() {
+  const les = state.lesson;
+  document.getElementById('hud-timer').textContent = `⏱ ${Math.max(0, Math.ceil(state.timeLeft))}с`;
+  document.getElementById('bar-progress').style.width = Math.min(100, state.progress) + '%';
+  document.getElementById('bar-suspicion').style.width = Math.min(100, state.suspicion) + '%';
+  document.getElementById('label-progress').textContent = `${les.isBoss ? 'Срыв урока' : 'Списано'}: ${Math.floor(state.progress)}%`;
+  document.getElementById('label-suspicion').textContent = `${les.isBoss ? 'К директору' : 'Палево'}: ${Math.floor(state.suspicion)}%`;
+
+  document.getElementById('snitch-fill-left').style.width = state.snitchL + '%';
+  document.getElementById('snitch-fill-right').style.width = state.snitchR + '%';
+  document.getElementById('snitch-left').classList.toggle('danger', state.snitchL > 65);
+  document.getElementById('snitch-right').classList.toggle('danger', state.snitchR > 65);
+}
+
+function startPeerCopy(e) { if (e) e.preventDefault(); if (!state.phoneUp) state.copyingPeer = true; }
+function stopPeerCopy() { state.copyingPeer = false; }
+
+function shushSnitch(side) {
+  SoundFX.beep(220, 0.08, 'triangle', 0.08);
+  if (side === 'left') state.snitchL = Math.max(0, state.snitchL - 45);
+  else state.snitchR = Math.max(0, state.snitchR - 45);
+  updateHUD();
+}
+
+function slapHand(side) {
+  SoundFX.beep(150, 0.1, 'square', 0.12);
+  if (side === 'left') { state.handL = false; document.getElementById('hand-left').classList.remove('show'); }
+  else { state.handR = false; document.getElementById('hand-right').classList.remove('show'); }
+  state.handTimer = 7;
+  showToast('👋 Дал по рукам! Телефон спасён.');
+}
+
+function doDeskPrank() {
+  if (!state.lesson.isBoss || state.prankCooldown > 0) return;
+  state.prankCooldown = 3.5;
+  SoundFX.beep(120, 0.25, 'sawtooth', 0.1);
+  if (state.teacherState === 'write' && state.doorState === 'closed') {
+    state.progress += 14;
+    showToast('🤪 Скрипнул партой! Училка бесится (+14% срыва)');
+  } else {
+    state.suspicion += 28;
+    showToast('🚨 Тебя поймали на пакости! (+28% к директору)');
+  }
+  updateHUD();
+  }
+  /* ================= 8. СМАРТФОН, VPN, ГДЗ И YOUTUBE SHORTS ================= */
+function togglePhone(show) {
+  if (show && state.battery <= 0) { showToast('🪫 Батарея на нуле!'); return; }
+  state.phoneUp = show;
+  if (show) state.copyingPeer = false;
+  document.getElementById('phone-overlay').classList.toggle('up', show);
+  updatePhoneStatusbar();
+}
+
+function toggleFolder(open) {
+  document.getElementById('dock-folder').classList.toggle('active', open);
+}
+
+function goHomePhone() {
+  document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+  closeShortsBranch();
+}
+
+function openApp(name) {
+  goHomePhone();
+  const target = document.getElementById('app-' + name);
+  if (target) target.classList.add('active');
+  if (name === 'vpn') renderVPN();
+  if (name === 'gdz') renderGDZ();
+}
+
+function updatePhoneStatusbar() {
+  const vpnEl = document.getElementById('phone-vpn-status');
+  if (state.vpnDeadForever) vpnEl.textContent = '💀 VPN: УМЕР';
+  else vpnEl.textContent = state.vpnConnected ? '🟢 VPN: ОК' : '🔴 VPN: Откл';
+  document.getElementById('phone-sound-status').textContent = state.loudNoise ? '🔊 ОРЁТ!' : '🔇 Тихо';
+  document.getElementById('phone-bat-status').textContent = `🔋 ${Math.ceil(state.battery)}%`;
+}
+
+function renderVPN() {
+  const icon = document.getElementById('vpn-big-icon');
+  const txt = document.getElementById('vpn-text');
+  const btn = document.getElementById('btn-vpn-connect');
+  if (state.vpnDeadForever) {
+    icon.textContent = '💀';
+    txt.textContent = 'VPN заблокирован до конца урока (ты залип в ленту YouTube)!';
+    btn.style.display = 'none';
+  } else if (state.vpnConnected) {
+    icon.textContent = '🛡️';
+    txt.textContent = 'VPN подключён! ГДЗ работает.';
+    btn.style.display = 'none';
+  } else {
+    icon.textContent = '🔌';
+    txt.textContent = state.vpnConnecting ? 'Подключение к серверу...' : 'VPN отключён';
+    btn.style.display = 'block';
+  }
+}
+
+function connectVPN() {
+  if (state.vpnDeadForever || state.vpnConnecting || state.vpnConnected) return;
+  state.vpnConnecting = true;
+  renderVPN();
+  const delay = saveData.completed.includes(2) ? 750 : 1500;
+  setTimeout(() => {
+    if (!state.active) return;
+    state.vpnConnecting = false;
+    state.vpnConnected = true;
+    renderVPN();
+    updatePhoneStatusbar();
+    showToast('🟢 VPN подключён!');
+  }, delay);
+}
+
+function renderGDZ() {
+  const box = document.getElementById('gdz-content');
+  if (state.lesson.isBoss) {
+    box.innerHTML = `<div style="font-size:36px;">🤪</div><p><b>В финале ГДЗ не нужен!</b><br>Врубай музон в YouTube или на рабочем столе и срывай урок!</p>`;
+    return;
+  }
+  if (!state.vpnConnected) {
+    box.innerHTML = `
+      <div style="font-size:38px;">🚫</div>
+      <p><b>Ошибка 403: Доступ запрещён</b><br>Включи Turbo VPN, чтобы открыть ответы.</p>
+      <button class="btn-primary" onclick="openApp('vpn')">Открыть VPN</button>
+    `;
+  } else {
+    const step = saveData.completed.includes(4) ? 14 : 7;
+    box.innerHTML = `
+      <div style="font-size:38px;">✅</div>
+      <p><b>Ответы загружены!</b><br>Жми кнопку, чтобы переписывать решение в тетрадь.</p>
+      <button class="btn-primary" style="background:#16a34a;" onclick="copyFromGDZ(${step})">✍️ Переписать (+${step}%)</button>
+    `;
+  }
+}
+
+function copyFromGDZ(amount) {
+  if (!state.vpnConnected) { renderGDZ(); return; }
+  state.progress = Math.min(100, state.progress + amount);
+  SoundFX.beep(520, 0.06, 'sine', 0.06);
+  updateHUD();
+  if (state.progress >= 100) endLesson(true, 'Ты списал весь вариант с ГДЗ до звонка!');
+}
+
+function triggerLoudTrap(kind) {
+  state.loudNoise = true;
+  updatePhoneStatusbar();
+  const vid = document.getElementById('yt-main-video');
+  if (kind === 'vishnya') {
+    vid.src = 'vishnya.mp4';
+    vid.muted = false;
+    vid.play().catch(() => SoundFX.playMelody('vishnya'));
+  } else {
+    SoundFX.playMelody(kind);
+  }
+  showToast('🔊 ОЙ! На весь класс орёт ' + kind.toUpperCase() + '! Жми 🔇!');
+}
+
+function muteAllPhoneSound() {
+  stopAllPhoneMedia();
+  showToast('🔇 Звук выключен!');
+}
+
+function stopAllPhoneMedia() {
+  state.loudNoise = false;
+  SoundFX.stopLoop();
+  const vid = document.getElementById('yt-main-video');
+  if (vid) { vid.pause(); vid.style.display = 'none'; }
+  document.querySelectorAll('#shorts-feed-scroller video').forEach(v => v.pause());
+  updatePhoneStatusbar();
+}
+
+/* ================= 9. ЛЕНТА YOUTUBE И ТЕМАТИЧЕСКИЕ SHORTS ================= */
+function buildYoutubeMainFeed() {
+  const dyn = document.getElementById('yt-dynamic-feed');
+  let html = `
+    <div class="yt-community-card">
+      <div style="font-size:10px;color:#a1a1aa;margin-bottom:4px;">хэнк.м's Community ></div>
+      <div class="yt-comm-banner">
+        <div style="font-weight:900;font-size:13px;">ХЭНК.М • @hank.m</div>
+        <div style="font-size:9px;opacity:0.85;">472 подписчика • всё ещё не отпустил удаление angry birds...</div>
+        <button class="yt-comm-btn">👥 Сообщество</button>
+      </div>
+      <div style="font-size:11px;margin-top:4px;">Оказывается у меня есть какая-то кнопка с сообществом, это что вообще</div>
+    </div>
+  `;
+
+  YT_MAIN_VIDEOS.forEach(v => {
+    html += `
+      <div class="yt-feed-video" onclick="playYTMain('${v.file}', '${v.title.replace(/'/g, '')}', true)">
+        <div class="yt-feed-thumb" style="background:${v.bg};">
+          <span>🎬</span>
+          <span class="yt-duration">${v.dur}</span>
+        </div>
+        <div class="yt-feed-info">
+          <div class="yt-avatar">${v.avatar}</div>
+          <div>
+            <div class="yt-feed-title">${v.title}</div>
+            <div class="yt-feed-sub">${v.channel}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="yt-bottom-spinner">
+      <div class="spinner-ring"></div>
+      <div style="font-size:10px;color:#71717a;">Загрузка рекомендаций...</div>
+    </div>
+  `;
+  dyn.innerHTML = html;
+}
+
+function playYTMain(file, title, loud) {
+  stopAllPhoneMedia();
+  const vid = document.getElementById('yt-main-video');
+  const fb = document.getElementById('yt-stage-fallback');
+  fb.innerHTML = `<div style="font-size:26px;">▶️</div><div><strong>${title}</strong></div>`;
+  vid.src = file;
+  vid.muted = !loud;
+  vid.style.display = 'block';
+  vid.play().catch(() => {
+    vid.style.display = 'none';
+    SoundFX.playMelody(file.includes('asmr') ? 'asmr' : 'mario');
+  });
+  if (loud) {
+    state.loudNoise = true;
+    updatePhoneStatusbar();
+    showToast('🔊 Видео играет со звуком!');
+  } else {
+    showToast('🎧 Включено без звука');
+  }
+}
+
+function killVpnByDoomscroll() {
+  if (state.vpnDeadForever) return;
+  state.vpnDeadForever = true;
+  state.vpnConnected = false;
+  updatePhoneStatusbar();
+  SoundFX.beep(110, 0.35, 'sawtooth', 0.12);
+  showToast('💀 Страница зависла! VPN сдох до конца урока!');
+}
+
+function onMainYTScroll(el) {
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 18) {
+    killVpnByDoomscroll();
+  }
+}
+
+function openShortsBranch(branchKey) {
+  stopAllPhoneMedia();
+  const items = SHORTS_BRANCHES[branchKey] || [];
+  const scroller = document.getElementById('shorts-feed-scroller');
+  scroller.innerHTML = '';
+
+  items.forEach(item => {
+    const slide = document.createElement('div');
+    slide.className = 'short-slide';
+    slide.innerHTML = `
+      <div class="short-fallback-bg" style="background:${item.bg};">
+        <div>${item.emoji}</div>
+        <div style="font-size:12px;margin-top:8px;opacity:0.85;">${item.file}</div>
+      </div>
+      <video src="${item.file}" playsinline loop></video>
+      <div class="short-right-actions">
+        <div>❤️<br>${item.likes}</div>
+        <div>💬<br>${item.comments}</div>
+        <div>🔖<br>Save</div>
+        <div>↗️<br>Share</div>
+      </div>
+      <div class="short-bottom-meta">
+        <div class="short-author-row">
+          <span>${item.author}</span>
+          <button class="short-sub-btn">Subscribe</button>
+        </div>
+        <div style="font-size:11px;">${item.title}</div>
+      </div>
+    `;
+    const v = slide.querySelector('video');
+    v.onerror = () => { v.style.display = 'none'; };
+    scroller.appendChild(slide);
+  });
+
+  const freeze = document.createElement('div');
+  freeze.className = 'short-freeze-slide';
+  freeze.innerHTML = `
+    <div class="spinner-ring" style="margin-bottom:10px;"></div>
+    <div style="font-size:12px;color:#fff;font-weight:bold;">Лента Shorts зависла...</div>
+    <div style="font-size:10px;margin-top:4px;">Школьный роутер разорвал соединение VPN</div>
+  `;
+  scroller.appendChild(freeze);
+
+  document.getElementById('shorts-player-modal').classList.add('active');
+  scroller.scrollTop = 0;
+  state.loudNoise = true;
+  updatePhoneStatusbar();
+  SoundFX.playMelody(branchKey === 'mario' ? 'mario' : 'tiktok');
+}
+
+function onShortsFeedScroll(el) {
+  const slideH = el.clientHeight || 380;
+  const idx = Math.round(el.scrollTop / slideH);
+  const videos = el.querySelectorAll('video');
+  videos.forEach((v, i) => {
+    if (i === idx) v.play().catch(() => {});
+    else v.pause();
+  });
+  if (idx >= videos.length) {
+    killVpnByDoomscroll();
+  }
+}
+
+function closeShortsBranch() {
+  document.getElementById('shorts-player-modal').classList.remove('active');
+  stopAllPhoneMedia();
+}
+
+/* ================= 10. ЗАВЕРШЕНИЕ УРОКА И ВЫХОД ================= */
+function endLesson(win, reason) {
+  state.active = false;
+  clearInterval(loopInterval);
+  stopAllPhoneMedia();
+
+  document.getElementById('play-screen').classList.remove('active');
+  document.getElementById('result-screen').classList.add('active');
+
+  const les = state.lesson;
+  document.getElementById('res-emoji').textContent = win ? '🏆' : '💀';
+  document.getElementById('res-title').textContent = win ? 'Урок пройден!' : 'Провал!';
+  document.getElementById('res-desc').textContent = reason;
+
+  const rewBox = document.getElementById('res-reward-box');
+  if (win) {
+      if (!saveData.completed.includes(les.id)) saveData.completed.push(les.id);
+    if (les.id < 7 && saveData.unlocked <= les.id) saveData.unlocked = les.id + 1;
+    persistSave();
+
+    rewBox.style.display = 'block';
+    document.getElementById('res-reward-code').textContent = les.rewardTitle + ' — ' + les.rewardCode;
+  } else {
+    rewBox.style.display = 'none';
+  }
+}
+
+function copyCurrentReward() {
+  copyText(state.lastCopiedReward);
+}
+
+function abortLesson() {
+  state.active = false;
+  clearInterval(loopInterval);
+  stopAllPhoneMedia();
+  backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('play-screen').classList.remove('active');
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('menu-screen').classList.add('active');
+  renderMenu();
+}
+
+renderMenu();
+</script>
+</body>
+</html>
