@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Android 1.0 — Outfit7 AI Mod Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="glitch-canvas"></canvas>
+
+  <div id="kernel-panic" class="hidden">
+    <div class="kp-box">
+      <h1>*** SITE KERNEL PANIC (0x0000DEAD) ***</h1>
+      <p>FATAL_EXCEPTION_IN_MOD_CORE: DOM_TREE_CORRUPTED</p>
+      <p>Несанкционированный запрос на восстановление вырезанных секторов вызвал разрушение видеопамяти (8x8 block overflow).</p>
+      <p class="kp-hint">SYSTEM_LOG: Доступ к архивам возможен только через аппаратный переключатель в Подвале (Настройки).</p>
+      <p class="kp-blink">ОБНОВИТЕ СТРАНИЦУ БРАУЗЕРА (F5), ЧТОБЫ ПЕРЕЗАГРУЗИТЬ ЯДРО...</p>
+    </div>
+  </div>
+
+  <div id="android-screen">
+    <!-- Верхний статус-бар -->
+    <div id="status-bar" onclick="toggleNotificationShade()">
+      <span class="sb-left">O7-Net 3G</span>
+      <span class="sb-right">
+        <span id="cassette-hud">📼 0/5</span>
+        <span>🔋 100%</span>
+        <span id="clock">12:00</span>
+      </span>
+    </div>
+
+    <!-- Выдвижная шторка (только котик) -->
+    <div id="notification-shade">
+      <div class="shade-header">O7-Net 3G — Уведомления</div>
+      <div class="cat-box" onclick="petShadeCat()">
+        <pre id="shade-cat">
+  /\_/\  
+ ( o.o ) 
+  > ^ <  
+        </pre>
+        <div id="cat-status">Просто котик в шторке. Нажми, чтобы погладить.</div>
+      </div>
+      <div class="shade-handle" onclick="toggleNotificationShade()">▲ Закрыть шторку</div>
+    </div>
+
+    <!-- Рабочий стол Android 1.0 -->
+    <div id="desktop">
+      <div class="widget-search" onclick="openApp('archive')">
+        <span class="g-logo">G</span> Поиск в архиве Outfit7 (2010–2026)...
+      </div>
+
+      <div class="desktop-grid" id="desktop-icons">
+        <div class="app-icon" onclick="openApp('studio')">
+          <div class="icon-box ic-green">🤖</div>
+          <span>AI Mod Studio</span>
+        </div>
+        <div class="app-icon" onclick="openApp('archive')">
+          <div class="icon-box ic-blue">🌐</div>
+          <span>O7 Archive</span>
+        </div>
+        <div class="app-icon" onclick="openApp('gallery')">
+          <div class="icon-box ic-orange">🖼</div>
+          <span>Gallery</span>
+        </div>
+        <div class="app-icon" onclick="openApp('docs')">
+          <div class="icon-box ic-gray">📄</div>
+          <span>DevDocs</span>
+        </div>
+        <div class="app-icon" onclick="openApp('settings')">
+          <div class="icon-box ic-dark">⚙</div>
+          <span>Settings</span>
+        </div>
+      </div>
+
+      <!-- Секретный экран после концовки 446F206E6F74207761746368 -->
+      <div id="void-settings" class="hidden">
+        <div class="void-card">
+          <div class="void-title">⚙ SYSTEM_OVERRIDE // UNLOCKED</div>
+          <p class="void-text">
+            Зачем ты сюда полез, это приложение было сделано для создания модов на игру про кота!!! Ладно, система вернула свой прежний вид, сделал Minona286, зацени мои другие проекты!
+          </p>
+          <div class="void-links">
+            <a id="link-chess" href="#" target="_blank" class="retro-btn">♟ minona286.github.io/chessdotcom</a>
+            <a id="link-home" href="#" target="_blank" class="retro-btn">📱 minona286.github.io/home</a>
+            <a id="link-tom" href="#" target="_blank" class="retro-btn">🐱 minona286.github.io/tom</a>
+          </div>
+          <button class="retro-btn small-reset" onclick="resetFullSystem()">↺ Вернуть обычный сайт</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Нижний язычок меню приложений -->
+    <div id="drawer-tab" onclick="toggleAppDrawer()">▲ Приложения</div>
+    <div id="app-drawer">
+      <div class="drawer-header" onclick="toggleAppDrawer()">▼ Закрыть меню</div>
+      <div class="drawer-grid">
+        <div class="app-icon" onclick="openApp('studio')">
+          <div class="icon-box ic-green">🤖</div>
+          <span>AI Mod Studio</span>
+        </div>
+        <div class="app-icon" onclick="openApp('archive')">
+          <div class="icon-box ic-blue">🌐</div>
+          <span>O7 Archive</span>
+        </div>
+        <div class="app-icon" onclick="openApp('gallery')">
+          <div class="icon-box ic-orange">🖼</div>
+          <span>Gallery</span>
+        </div>
+        <div class="app-icon" onclick="openApp('docs')">
+          <div class="icon-box ic-gray">📄</div>
+          <span>DevDocs</span>
+        </div>
+        <div class="app-icon" onclick="openApp('settings')">
+          <div class="icon-box ic-dark">⚙</div>
+          <span>Settings</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Окно 1: AI Mod Studio -->
+    <div id="win-studio" class="app-window hidden">
+      <div class="win-bar">
+        <span>🤖 AI Mod Studio (Outfit7 Core)</span>
+        <button class="close-btn" onclick="closeAllApps()">✕</button>
+      </div>
+      <div class="win-body">
+        <div class="card">
+          <label class="lbl">1. Файл игры (.apk / .ipa / .zip) или шаблон:</label>
+          <input type="file" id="apk-input" accept=".apk,.ipa,.zip" onchange="handleFileUpload(this)">
+          <div id="file-info" class="sub-txt">Файл не выбран (можно сгенерировать веб-мод без APK)</div>
+          <div class="secret-trigger" onclick="collectCassette(1)">[v1.0_legacy_assets.pak]</div>
+        </div>
+
+        <div class="card">
+          <label class="lbl">2. Опиши мод для нейросети:</label>
+          <div id="prompt-wrapper" onclick="handleCrackedPromptClick()">
+            <textarea id="mod-prompt" rows="3" placeholder="Например: Сделай Тома золотым, фон киберпанк, голос писклявый..."></textarea>
+            <svg id="crack-overlay" class="hidden" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <path id="crack-path-1" d="M20,0 L45,35 L15,70 L60,100" stroke="#fff" stroke-width="2" fill="none"/>
+              <path id="crack-path-2" class="hidden" d="M150,0 L130,40 L175,60 L140,100" stroke="#fff" stroke-width="2.5" fill="none"/>
+              <path id="crack-path-3" class="hidden" d="M260,0 L220,45 L280,80 L230,100 M45,35 L130,40 L220,45" stroke="#ff5555" stroke-width="3" fill="none"/>
+            </svg>
+          </div>
+          <div id="crack-warning" class="err-txt hidden"></div>
+          <button id="btn-generate" class="retro-btn primary" onclick="startModGeneration()">▶ Начать создание</button>
+        </div>
+
+        <div id="ai-console" class="card console-box">
+          <div id="ai-log">Система готова. Жду задачу...</div>
+        </div>
+
+        <div id="output-actions" class="card hidden">
+          <button class="retro-btn" onclick="downloadGeneratedMod()">💾 Скачать готовый мод (.apk/.zip)</button>
+          <button class="retro-btn" onclick="launchWebEmulator()">🕹 Эмулировать мод в браузере</button>
+        </div>
+
+        <div id="web-emulator" class="card hidden">
+          <div class="emu-header">
+            <span>📱 Эмулятор: Talking Mod Runtime</span>
+            <button class="small-btn" onclick="closeEmulator()">Стоп</button>
+          </div>
+          <canvas id="emu-canvas" width="280" height="220"></canvas>
+          <div class="emu-controls">
+            <button class="retro-btn" onclick="emuAction('pet')">✋ Погладить</button>
+            <button class="retro-btn" onclick="emuAction('milk')">🥛 Молоко</button>
+            <button class="retro-btn" onclick="emuAction('poke')">👆 Ткнуть</button>
+            <button class="retro-btn" onclick="emuAction('talk')">🎤 Повторить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Окно 2: O7 Archive -->
+    <div id="win-archive" class="app-window hidden">
+      <div class="win-bar">
+        <span>🌐 O7 Archive (2010–2026)</span>
+        <button class="close-btn" onclick="closeAllApps()">✕</button>
+      </div>
+      <div class="win-body">
+        <div class="card"><b>Talking Tom Cat (2010)</b> — Поддержка APK v1.0–3.8. Статус: Активен.</div>
+        <div class="card"><b>Talking Ben the Dog (2011)</b> — Лаборатория и телефон. Статус: Активен.</div>
+        <div class="card deleted-game">
+          <b>Talking Gina the Giraffe (2011)</b> — Статус: <span class="err-txt">УДАЛЕНА ИЗ СТОРОВ</span>
+          <br><button class="small-btn" onclick="collectCassette(2)">📼 Извлечь остаток кеша (1970)</button>
+        </div>
+        <div class="card"><b>My Talking Tom 1 & 2 (2013–2026)</b> — Поддержка бандлов Unity/IL2CPP.</div>
+      </div>
+    </div>
+
+    <!-- Окно 3: Gallery -->
+    <div id="win-gallery" class="app-window hidden">
+      <div class="win-bar">
+        <span>🖼 Gallery — Сравнение билдов</span>
+        <button class="close-btn" onclick="closeAllApps()">✕</button>
+      </div>
+      <div class="win-body">
+        <div class="card">
+          <p>Предпросмотр текстур персонажа:</p>
+          <div id="gallery-preview" class="preview-box">Скин: Стандартный (2026)</div>
+          <button class="retro-btn" onclick="switchGalleryEra()">Переключить на архивный билд 2010</button>
+          <div id="cassette-3-spot" class="hidden" style="margin-top:8px;">
+            <button class="retro-btn" onclick="collectCassette(3)">📼 Подобрать выпавшую кассету №3</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Окно 4: DevDocs -->
+    <div id="win-docs" class="app-window hidden">
+      <div class="win-bar">
+        <span>📄 DevDocs — Архитектура патчера</span>
+        <button class="close-btn" onclick="closeAllApps()">✕</button>
+      </div>
+      <div class="win-body">
+        <div class="card">
+          <p><b>Как работает ИИ-моддер:</b></p>
+          <p>1. Распаковка контейнера APK/IPA через JSZip прямо в ОЗУ браузера.</p>
+          <p>2. Генерация новых текстур, цветов и параметров через нейросеть.</p>
+          <p>3. Пересборка архива или запуск в Canvas-эмуляторе.</p>
+          <p class="hidden-ink" onclick="collectCassette(4)">[СЕКРЕТНЫЙ СЕКТОР: Нажми сюда, чтобы забрать Кассету №4]</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Окно 5: Settings -->
+    <div id="win-settings" class="app-window hidden">
+      <div class="win-bar">
+        <span>⚙ Settings (Android 1.0)</span>
+        <button class="close-btn" onclick="closeAllApps()">✕</button>
+      </div>
+      <div class="win-body">
+        <div class="card">
+          <label class="lbl">Креативность ИИ (Температура):</label>
+          <input type="range" id="ai-temp" min="-10" max="100" value="50" oninput="checkTempSlider(this.value)">
+          <div id="temp-val" class="sub-txt">Значение: 50%</div>
+          <div id="cassette-5-spot" class="hidden">
+            <button class="retro-btn" onclick="collectCassette(5)">📼 Шкала треснула! Забрать Кассету №5</button>
+          </div>
+        </div>
+
+        <div class="card locked-row" onclick="clickLockedFeature()">
+          <span>🔒 [ЗАБЛОКИРОВАННЫЙ СЕКТОР]</span>
+          <span class="sub-txt">Требуется физический сброс</span>
+        </div>
+
+        <div class="card basement-entry" onclick="enterBasement()">
+          <span>🪜 Спуститься в Подвал</span>
+          <span class="sub-txt">Служебный уровень</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Комната Подвала -->
+    <div id="win-basement" class="app-window basement-theme hidden">
+      <div class="win-bar">
+        <span>🕯 ПОДВАЛ // СЕКТОР 0</span>
+        <button class="close-btn" onclick="exitBasement()">Выйти наверх</button>
+      </div>
+      <div class="win-body">
+        <div class="crt-tv">
+          <div id="tv-screen" class="tv-off">НЕТ СИГНАЛА</div>
+          <div class="vcr-slot">Вставьте кассету ниже:</div>
+          <div id="vcr-tapes" class="tape-rack"></div>
+        </div>
+
+        <div class="iron-door">
+          <div>🚪 <b>ЖЕЛЕЗНАЯ ДВЕРЬ</b></div>
+          <div class="sub-txt">Введите 5-значный код с кассет:</div>
+          <div class="door-controls">
+            <input type="text" id="door-code-input" maxlength="5" placeholder="*****">
+            <button class="retro-btn" onclick="checkDoorCode()">Открыть</button>
+          </div>
+          <div id="lever-box" class="hidden">
+            <p class="warn-txt">⚠ РУБИЛЬНИК РЕСТАВРАЦИИ АРХИВОВ:</p>
+            <button class="retro-btn danger" onclick="pullRestorationLever()">⚡ ДЁРНУТЬ РУБИЛЬНИК</button>
+          </div>
+        </div>
+
+        <div id="secret-wall" class="concrete-wall" onclick="hitSecretWall()">
+          <span id="wall-text">Обычная бетонная стена подвала.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="white-void-flash" class="hidden"></div>
+  </div>
+
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
