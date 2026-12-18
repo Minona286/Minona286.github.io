@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zaycev.net</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash">
+    <div class="splash-rings">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="splash-logo">ZAYCEV<span class="dot">.</span>NET</div>
+  </div>
+
+  <!-- Боковое меню (Navigation Drawer) -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="nav-drawer" class="nav-drawer">
+    <div class="drawer-header">
+      <div class="drawer-rabbit">🐰🎧</div>
+      <div class="drawer-title">ZAYCEV.NET</div>
+    </div>
+    <ul class="drawer-menu">
+      <li class="active" data-nav="HOME"><span class="nav-dot"></span>HOME</li>
+      <li data-nav="MY MUSIC"><span class="nav-dot"></span>MY MUSIC</li>
+      <li data-nav="LISTENED TO"><span class="nav-dot"></span>LISTENED TO</li>
+      <li data-nav="RADIO"><span class="nav-dot"></span>RADIO <sup class="ads-badge">ads</sup></li>
+      <li data-nav="SETTINGS"><span class="nav-dot"></span>SETTINGS</li>
+    </ul>
+    <div class="drawer-upload-box">
+      <label for="local-mp3-input" class="upload-btn">+ Загрузить свои MP3</label>
+      <input type="file" id="local-mp3-input" accept="audio/*" multiple hidden />
+    </div>
+  </aside>
+
+  <!-- Главный экран -->
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="top-row" id="header-normal">
+        <button id="btn-menu" class="icon-btn" aria-label="Menu">☰</button>
+        <h1 id="header-title">HOME</h1>
+        <div class="top-actions">
+          <span id="source-badge" class="source-pill" title="Текущий источник">AUTO</span>
+          <button id="btn-search-open" class="icon-btn" aria-label="Search">🔍</button>
+        </div>
+      </div>
+
+      <div class="top-row search-row hidden" id="header-search">
+        <button id="btn-search-back" class="icon-btn">←</button>
+        <input type="text" id="search-input" placeholder="Исполнитель или трек..." autocomplete="off" />
+        <button id="btn-search-clear" class="icon-btn">✕</button>
+      </div>
+
+      <nav class="tabs-bar" id="home-tabs">
+        <button class="tab-btn active" data-tab="POPULAR">POPULAR</button>
+        <button class="tab-btn" data-tab="MUSICSETS">MUSICSETS</button>
+        <button class="tab-btn" data-tab="GENRES">GENRES</button>
+        <div class="tab-indicator" id="tab-indicator"></div>
+      </nav>
+    </header>
+
+    <main id="content-area" class="content-area">
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+        <span id="loader-text">Загрузка треков...</span>
+      </div>
+      <div id="view-container"></div>
+    </main>
+
+    <!-- Нижний мини-плеер -->
+    <div id="mini-player" class="mini-player hidden">
+      <button id="mini-play-btn" class="mini-play">▶</button>
+      <div id="mini-info" class="mini-info">
+        <div id="mini-artist" class="mini-artist">Artist</div>
+        <div id="mini-title" class="mini-title">Track title</div>
+      </div>
+      <div class="mini-note-badge">♫</div>
+    </div>
+  </div>
+
+  <!-- Развёрнутый плеер (Full Player) -->
+  <section id="full-player" class="full-player hidden">
+    <div class="fp-header">
+      <button id="fp-collapse" class="icon-btn">⌄</button>
+      <div class="fp-titles">
+        <div id="fp-artist" class="fp-artist">DEN BAURIN</div>
+        <div id="fp-title" class="fp-title">Танцуй!</div>
+      </div>
+      <div class="fp-right-actions">
+        <button id="fp-download" class="icon-btn" title="Сохранить в MY MUSIC">⬇</button>
+        <button id="fp-more" class="icon-btn" title="Меню">⋮</button>
+      </div>
+    </div>
+
+    <!-- Выпадающее меню ⋮ как на скриншоте -->
+    <div id="fp-popup-menu" class="fp-popup hidden">
+      <button data-action="all-tracks"><span>◎</span> All tracks</button>
+      <button data-action="info"><span>👤</span> Information</button>
+      <button data-action="share"><span>🔗</span> Share</button>
+      <button data-action="eq"><span>🎚️</span> Equalizer</button>
+      <button data-action="timer"><span>🕒</span> Timer</button>
+      <div class="fp-popup-bottom">
+        <button data-action="delete" title="Удалить из кэша">🗑️</button>
+        <button data-action="add-local" title="Добавить файл">＋</button>
+        <button data-action="fav" title="В избранное">★</button>
+      </div>
+    </div>
+
+    <!-- Центральный диск с концентрическими кругами -->
+    <div class="fp-disc-wrap">
+      <div class="fp-rings" id="fp-rings">
+        <div class="ring r1"></div>
+        <div class="ring r2 orange"></div>
+        <div class="ring r3"></div>
+        <div class="ring r4 orange"></div>
+        <div class="fp-disc-center">
+          <span class="fp-note">♫</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Прогресс и кнопки управления -->
+    <div class="fp-controls-wrap">
+      <div class="fp-progress-row">
+        <span id="fp-time-cur">0:00</span>
+        <input type="range" id="fp-seek" min="0" max="100" value="0" step="0.1" />
+        <span id="fp-time-dur">0:00</span>
+      </div>
+      <div class="fp-buttons-row">
+        <button id="fp-repeat" class="ctrl-btn" title="Повтор">🔁</button>
+        <button id="fp-prev" class="ctrl-btn big">⏮</button>
+        <button id="fp-play" class="ctrl-btn play-main">▶</button>
+        <button id="fp-next" class="ctrl-btn big">⏭</button>
+        <button id="fp-shuffle" class="ctrl-btn" title="Перемешать">🔀</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальное окно (Настройки, Эквалайзер, Таймер, Инфо) -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Настройки</h3>
+        <button id="modal-close" class="icon-btn dark">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <audio id="audio-engine" crossorigin="anonymous"></audio>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
