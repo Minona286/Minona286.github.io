@@ -3,519 +3,680 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>КадроПоиск — Архив черновиков и ранних версий</title>
+<title>КадроПоиск — Архив бета-версий</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #141414;
-    color: #ffffff;
+    background: #0f0f0f;
+    color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
   }
 
-  /* Верхняя панель в стиле нового КП */
+  /* Шапка главного экрана */
   .topbar {
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: rgba(20, 20, 20, 0.88);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 12px 16px;
+    z-index: 20;
+    background: rgba(15, 15, 15, 0.9);
+    backdrop-filter: blur(10px);
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .brand-title {
+  .logo {
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: -0.5px;
-    color: #fff;
-  }
-  .brand-title span {
-    background: linear-gradient(90deg, #ff5500, #ff9900);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .brand-pill {
-    background: rgba(255, 102, 0, 0.16);
-    color: #ff7700;
-    border: 1px solid rgba(255, 102, 0, 0.35);
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
     text-transform: uppercase;
   }
+  .logo span { color: #ff5500; }
 
-  .search-input {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    padding: 7px 12px;
+  /* Сетка постеров на главном экране */
+  .main-container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .grid-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .posters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 16px 12px;
+  }
+  .grid-card {
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .grid-card:active { transform: scale(0.97); }
+  .grid-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    background: #1c1c1c;
+    overflow: hidden;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .grid-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .grid-name {
+    font-size: 14px;
+    font-weight: 700;
     color: #fff;
-    font-size: 13px;
-    width: 170px;
-    outline: none;
-    transition: 0.2s;
+    line-height: 1.25;
+    margin-bottom: 4px;
   }
-  .search-input:focus {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: #ff6600;
-    width: 210px;
+  .grid-meta {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.35;
+  }
+  .status-yes { color: #3bb33b; font-weight: 600; }
+  .status-no { color: #777; }
+
+  /* Меню выбранного фильма (открывается при клике на постер) */
+  .movie-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0f0f0f;
+    z-index: 50;
+    overflow-y: auto;
+  }
+  .btn-back {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
   }
 
-  /* Главный геройский блок (Hero) с широким баннером */
-  .hero {
+  /* Верхний постер с плавным переходом в меню */
+  .movie-hero {
     position: relative;
     width: 100%;
-    min-height: 360px;
-    background-color: #1e1e1e;
+    min-height: 460px;
+    background-color: #1a1a1a;
     background-size: cover;
     background-position: center top;
     display: flex;
-    align-items: flex-end;
-    padding: 24px 16px;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 90px 16px 24px;
   }
-  .hero::after {
+  .movie-hero::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, #141414 8%, rgba(20,20,20,0.75) 55%, rgba(20,20,20,0.2) 100%);
+    background: linear-gradient(
+      to top,
+      #0f0f0f 4%,
+      rgba(15, 15, 15, 0.9) 36%,
+      rgba(15, 15, 15, 0.3) 75%,
+      rgba(15, 15, 15, 0.45) 100%
+    );
   }
-  .hero-content {
+  .hero-overlay {
     position: relative;
     z-index: 2;
     max-width: 720px;
     width: 100%;
     margin: 0 auto;
   }
-  .hero-badge {
-    display: inline-block;
-    background: #3bb33b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 5px;
-    margin-bottom: 8px;
-  }
   .hero-title {
     font-size: 26px;
     font-weight: 800;
     line-height: 1.15;
-    margin-bottom: 6px;
-  }
-  .hero-meta {
-    color: #a3a3a3;
-    font-size: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .hero-desc {
-    color: #e0e0e0;
-    font-size: 13px;
-    margin-bottom: 16px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 12px;
+    color: #d4d4d4;
+    margin-bottom: 8px;
   }
-
-  /* Фирменная оранжевая градиентная кнопка нового КП */
-  .btn-kp-main {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  .hero-cut {
+    font-size: 11px;
+    color: #ff8844;
+    margin-bottom: 18px;
+  }
+  .btn-watch-big {
+    display: block;
+    width: 100%;
+    max-width: 340px;
     background: linear-gradient(90deg, #ff5500 0%, #ff8800 100%);
     color: #fff;
-    font-weight: 700;
-    font-size: 14px;
-    padding: 11px 22px;
-    border-radius: 99px;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    box-shadow: 0 6px 20px rgba(255, 85, 0, 0.35);
-    transition: transform 0.15s;
-  }
-  .btn-kp-main:active { transform: scale(0.97); }
-
-  /* Контейнер и горизонтальные чипсы-фильтры */
-  .container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 16px;
-  }
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    scrollbar-width: none;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    background: #242424;
-    color: #ccc;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .chip.active {
-    background: #fff;
-    color: #141414;
-  }
-
-  /* Карточки списка */
-  .section-heading {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 14px;
-  }
-  .movie-card {
-    display: flex;
-    gap: 14px;
-    background: #1c1c1c;
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .movie-card:hover { background: #252525; }
-  .poster-thumb {
-    position: relative;
-    width: 88px;
-    height: 126px;
-    border-radius: 8px;
-    background: #2a2a2a;
-    flex-shrink: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .poster-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .score-pill {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    background: #3bb33b;
-    color: #fff;
-    font-weight: 800;
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .score-pill.raw { background: #ff6600; }
-
-  .movie-details { flex: 1; min-width: 0; }
-  .movie-title {
     font-size: 16px;
     font-weight: 700;
-    color: #fff;
-    margin-bottom: 3px;
-  }
-  .movie-sub {
-    font-size: 12px;
-    color: #999;
-    margin-bottom: 6px;
-  }
-  .movie-tag {
-    display: inline-block;
-    background: rgba(255,255,255,0.08);
-    color: #ddd;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 5px;
-    margin-bottom: 6px;
-  }
-  .movie-prov {
-    font-size: 11px;
-    color: #777;
+    text-align: center;
+    padding: 14px 24px;
+    border-radius: 99px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 85, 0, 0.4);
   }
 
-  /* Модальное окно (Bottom-sheet / Карточка фильма) */
-  .modal-bg {
+  /* Нижняя часть меню фильма (Актёры, инфо, отзывы) */
+  .movie-details-body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 10px 16px 40px;
+  }
+  .sub-heading {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 20px 0 10px;
+  }
+  .actors-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .actors-strip::-webkit-scrollbar { display: none; }
+  .actor-box {
+    background: #181818;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 135px;
+    flex-shrink: 0;
+  }
+  .actor-name { font-size: 12px; font-weight: 700; color: #fff; }
+  .actor-char { font-size: 11px; color: #888; margin-top: 2px; }
+
+  .specs-card {
+    background: #181818;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px;
+    gap: 12px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-k { color: #777; }
+  .spec-v { color: #e5e5e5; text-align: right; }
+
+  .kp-review {
+    background: #181818;
+    border-left: 3px solid #3bb33b;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .kp-review-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 5px;
+  }
+  .kp-review-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .kp-review-body { font-size: 12px; color: #ccc; line-height: 1.5; }
+
+  /* Полноэкранный плеер */
+  .player-fullscreen {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(6px);
+    background: #000;
     z-index: 100;
+    flex-direction: column;
     justify-content: center;
-    align-items: flex-end;
+    align-items: center;
   }
-  .modal-sheet {
-    background: #1c1c1c;
-    width: 100%;
-    max-width: 720px;
-    max-height: 92vh;
-    overflow-y: auto;
-    border-radius: 18px 18px 0 0;
-    padding: 18px 16px 28px;
-    position: relative;
-  }
-  .modal-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .close-circle {
-    background: rgba(255,255,255,0.12);
+  .player-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 110;
+    background: rgba(255,255,255,0.18);
     color: #fff;
     border: none;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-weight: bold;
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-weight: 700;
     cursor: pointer;
-    flex-shrink: 0;
   }
-  .player-box {
+  .player-fullscreen video {
     width: 100%;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #000;
-    margin-bottom: 14px;
-  }
-  .player-box video { width: 100%; max-height: 360px; display: block; }
-  .diff-card {
-    background: #252525;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-top: 14px;
-  }
-  .diff-card h4 {
-    color: #ff7700;
-    font-size: 13px;
-    margin-bottom: 8px;
-  }
-  .diff-card ul { padding-left: 16px; color: #ccc; font-size: 12px; }
-  .diff-card li { margin-bottom: 4px; }
-
-  .footer {
-    max-width: 720px;
-    margin: 20px auto 0;
-    padding: 16px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    color: #666;
-    font-size: 11px;
+    height: 100%;
+    max-height: 100vh;
   }
 </style>
 </head>
 <body>
 
-  <!-- Верхняя панель -->
+  <!-- Главный экран: список постеров -->
   <header class="topbar">
-    <a class="brand" onclick="filterItems('all')">
-      <div class="brand-title">КАДРО<span>ПОИСК</span></div>
-      <span class="brand-pill">Архив</span>
-    </a>
-    <input type="text" class="search-input" id="searchInput" placeholder="Поиск черновиков..." onkeyup="searchItems()">
+    <div class="logo">КАДРО<span>ПОИСК</span></div>
+    <div style="font-size: 11px; color: #888;">Архив бета-версий</div>
   </header>
 
-  <!-- Главный баннер (Hero) с широким постером -->
-  <section class="hero" id="heroBanner" style="background-image: url('posters/banner_domoy.jpg');">
-    <div class="hero-content">
-      <span class="hero-badge">68% готовности • Редкий скан</span>
-      <h1 class="hero-title">Смешарики: Долгая дорога домой</h1>
-      <div class="hero-meta">2009–2010 • Рабочая версия «Смешарики. Начало» • Архив @Шароскоп</div>
-      <p class="hero-desc">
-        Тихая и размеренная жизнь в Ромашковой долине заканчивается в тот день, когда Крош и Ёжик откапывают на берегу телевизор. Увидев на экране супергероя Люсьена, друзья отправляются на плоту в огромный мегаполис спасать Копатыча.
-      </p>
-      <button class="btn-kp-main" onclick="openModal(1)">▶ Смотреть в архиве</button>
-    </div>
-  </section>
-
-  <!-- Каталог -->
-  <main class="container">
-    <div class="chips">
-      <button class="chip active" onclick="filterItems('all', this)">Все версии</button>
-      <button class="chip" onclick="filterItems('rebrand', this)">Смена названия</button>
-      <button class="chip" onclick="filterItems('concept', this)">Концепт и питчинг</button>
-      <button class="chip" onclick="filterItems('workprint', this)">Рабочий монтаж</button>
-    </div>
-
-    <h2 class="section-heading" id="listTitle">Найдено в архиве: 3</h2>
-    <div id="catalog"></div>
+  <main class="main-container">
+    <h1 class="grid-title">Бета-версии и черновики</h1>
+    <div class="posters-grid" id="postersGrid"></div>
   </main>
 
-  <!-- Подвал -->
-  <footer class="footer">
-    «КадроПоиск» — некоммерческий фанатский каталог и исследовательский архив рабочих версий анимации и кино. Сайт не размещает нелицензионные полные копии фильмов. Все права на персонажей и материалы принадлежат их законным правообладателям.
-  </footer>
+  <!-- Меню фильма (открывается по клику на постер) -->
+  <div class="movie-screen" id="movieScreen">
+    <button class="btn-back" onclick="closeMovieScreen()">← Назад</button>
 
-  <!-- Карточка фильма (Bottom Sheet) -->
-  <div class="modal-bg" id="modalBg" onclick="closeModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <div class="modal-top">
-        <div>
-          <h3 id="mTitle" style="font-size:20px; font-weight:800; line-height:1.2;"></h3>
-          <div id="mAka" style="font-size:12px; color:#999; margin-top:4px;"></div>
-        </div>
-        <button class="close-circle" onclick="closeModal()">✕</button>
+    <div class="movie-hero" id="mHero">
+      <div class="hero-overlay">
+        <h2 class="hero-title" id="mTitle"></h2>
+        <p class="hero-desc" id="mDesc"></p>
+        <p class="hero-cut" id="mCut"></p>
+        <button class="btn-watch-big" onclick="openFullscreenPlayer()">▶ Посмотреть</button>
       </div>
+    </div>
 
-      <div class="player-box" id="mPlayer"></div>
+    <div class="movie-details-body">
+      <h3 class="sub-heading">Актёры озвучки</h3>
+      <div class="actors-strip" id="mActors"></div>
 
-      <p id="mDesc" style="color:#e5e5e5; font-size:13px; line-height:1.55;"></p>
+      <h3 class="sub-heading">О бета-версии</h3>
+      <div class="specs-card" id="mSpecs"></div>
 
-      <div class="diff-card">
-        <h4>Что пошло под нож (отличия от финала)</h4>
-        <ul id="mDiffs"></ul>
-      </div>
+      <h3 class="sub-heading">Отзывы с Кинопоиска на финальный релиз</h3>
+      <div id="mReviews"></div>
     </div>
   </div>
 
-<script>
+  <!-- Полноэкранный плеер с управлением как в YouTube и мини-окном -->
+  <div class="player-fullscreen" id="playerFullscreen">
+    <div id="playerTopBar" style="position:absolute; top:0; left:0; right:0; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom, rgba(0,0,0,0.85), transparent); z-index:130;">
+      <button onclick="toggleMiniPlayer()" id="miniBtn" style="background:rgba(255,255,255,0.18); color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">🗗 Мини-окно</button>
+      <span id="playerTitle" style="font-size:13px; font-weight:700; color:#ddd; text-align:center; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+      <button onclick="closeFullscreenPlayer()" style="background:rgba(255,50,50,0.8); color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">✕ Выйти</button>
+    </div>
+
+    <!-- Зоны двойного тапа (-10с / +10с) -->
+    <div id="tapLeft" ondblclick="skipTime(-10)" onclick="togglePlayPause()" style="position:absolute; top:55px; bottom:95px; left:0; width:45%; z-index:115; display:flex; align-items:center; justify-content:center;">
+      <span id="seekBadgeLeft" style="opacity:0; background:rgba(0,0,0,0.7); color:#fff; padding:8px 14px; border-radius:99px; font-weight:700; transition:opacity 0.2s; pointer-events:none;">« -10 сек</span>
+    </div>
+    <div id="tapRight" ondblclick="skipTime(10)" onclick="togglePlayPause()" style="position:absolute; top:55px; bottom:95px; right:0; width:45%; z-index:115; display:flex; align-items:center; justify-content:center;">
+      <span id="seekBadgeRight" style="opacity:0; background:rgba(0,0,0,0.7); color:#fff; padding:8px 14px; border-radius:99px; font-weight:700; transition:opacity 0.2s; pointer-events:none;">+10 сек »</span>
+    </div>
+
+    <div id="playerStage" style="width:100%; height:100%; display:flex; justify-content:center; align-items:center;"></div>
+
+    <!-- Нижняя панель: Таймлайн, Пауза, Яркость, Скорость, Качество -->
+    <div id="playerBottomBar" style="position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, rgba(0,0,0,0.95) 60%, transparent); padding:14px 14px 12px; z-index:130;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <button id="playPauseBtn" onclick="togglePlayPause()" style="background:#ff5500; color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-weight:bold; cursor:pointer; flex-shrink:0;">❚❚</button>
+        <span id="timeCurrent" style="font-size:11px; color:#ccc; min-width:38px;">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="scrubVideo(this.value)" style="flex:1; accent-color:#ff5500; cursor:pointer;">
+        <span id="timeTotal" style="font-size:11px; color:#888; min-width:38px;">0:00</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; font-size:11px; color:#bbb;">
+        <label style="display:flex; align-items:center; gap:5px;">
+          ☀️ <input type="range" id="brightRange" min="30" max="150" value="100" oninput="changeBrightness(this.value)" style="width:75px; accent-color:#ff5500;">
+        </label>
+        <label style="display:flex; align-items:center; gap:5px;">
+          Скорость:
+          <select id="speedSelect" onchange="changeSpeed(this.value)" style="background:#222; color:#fff; border:1px solid #444; padding:3px 6px; border-radius:6px;">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </label>
+        <label style="display:flex; align-items:center; gap:5px;">
+          Качество:
+          <select id="qualitySelect" onchange="changeQuality(this.value)" style="background:#222; color:#fff; border:1px solid #444; padding:3px 6px; border-radius:6px;"></select>
+        </label>
+      </div>
+    </div>
+  </div>
+  <script>
 const database = [
   {
     id: 1,
     workTitle: "Смешарики: Долгая дорога домой",
     finalTitle: "Смешарики. Начало (2011)",
-    year: "2009–2010",
     readiness: 68,
-    stage: "rebrand",
-    stageLabel: "Смена названия / Аниматик",
-    provenance: "Книга «Секреты Смешариков» (2010 г., архив @Шароскоп)",
     poster: "posters/poster_domoy.jpg",
     banner: "posters/banner_domoy.jpg",
-    videoUrl: "", // Сюда вставь прямую ссылку с catbox.moe
-    kpSynopsis: "Тихая и размеренная жизнь в Ромашковой долине заканчивается в тот день, когда Крош и Ёжик откапывают на берегу удивительное устройство — телевизор. Увидев на экране отважного супергероя Люсьена, сражающегося со злом в огромном мегаполисе, друзья решают, что их другу Копатычу срочно нужна помощь, а мир необходимо спасти. Смастерив самодельный плот, вся компания отправляется в опасное путешествие через океан в незнакомый каменный город, даже не подозревая, какой долгой и непростой окажется их дорога домой.",
-    diffs: [
-      "Рабочее название «Долгая дорога домой» перед прокатом сменили на «Начало», чтобы привлечь зрителей, не знакомых с сериалом.",
-      "Первоначальный акцент на роуд-муви и возвращении домой после прихода продюсеров сместился в сторону супергеройской пародии.",
-      "Ранние рендеры персонажей и освещение мегаполиса заметно отличались от финальной кинотеатральной версии 2011 года."
+    sources: {
+      "720p": "",
+      "480p": "",
+      "360p": ""
+    },
+    shortDesc: "Тихая жизнь в Ромашковой долине заканчивается, когда Крош и Ёжик откапывают на берегу телевизор. Увидев супергероя Люсьена, друзья отправляются на плоту в огромный мегаполис спасать Копатыча.",
+    cutSummary: "Под нож попали: оригинальное название «Долгая дорога домой», акцент на роуд-муви вместо супергеройской пародии и ранний рендер сцен в городе.",
+    actors: [
+      { name: "Антон Виноградов", char: "Крош" },
+      { name: "Владимир Постников", char: "Ёжик" },
+      { name: "Вадим Бочанов", char: "Бараш" },
+      { name: "Светлана Письмиченко", char: "Нюша" },
+      { name: "Михаил Черняк", char: "Пин / Лосяш / Копатыч" },
+      { name: "Сергей Мардарь", char: "Кар-Карыч / Совунья" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики. Начало (2011)" },
+      { k: "Годы разработки", v: "2008–2011" },
+      { k: "Готовность сборки", v: "68% (ранний рендер и промо)" },
+      { k: "Студия", v: "СКА «Петербург» / Рики" },
+      { k: "Провенанс", v: "Книга «Секреты Смешариков» (2010), архив @Шароскоп" }
+    ],
+    reviews: [
+      {
+        author: "Зритель Кинопоиска",
+        rating: "8.5 / 10",
+        title: "Доброе и неожиданное путешествие в большой мир",
+        text: "Перенос круглых героев в 3D и декорации огромного мегаполиса сработал на отлично. Юмор стал взрослее, отсылки к киноклассике считываются с улыбкой, а дух старой Ромашковой долины никуда не делся."
+      },
+      {
+        author: "Киноман_2011",
+        rating: "7.8 / 10",
+        title: "Больше чем просто серия на полтора часа",
+        text: "Приятно удивило, что создатели не стали растягивать обычный эпизод, а сделали полноценную приключенческую историю про столкновение наивных героев с реальностью телевидения."
+      }
     ]
   },
   {
     id: 2,
     workTitle: "Сластёны",
     finalTitle: "Смешарики (2003)",
-    year: "2001–2002",
     readiness: 15,
-    stage: "concept",
-    stageLabel: "Концепт и питчинг",
-    provenance: "Студийные наброски С. Шайхинурова / печатные архивы",
     poster: "posters/poster_slasteny.jpg",
-    banner: "",
-    videoUrl: "",
-    kpSynopsis: "Задолго до появления привычной Ромашковой долины проект задумывался как серия коротких рекламных роликов для кондитерского производства, где главными действующими лицами выступали круглые конфеты и пирожные. В процессе разработки концепция переросла рамки рекламы, а сладкие персонажи постепенно превратились в знакомых всем зверей.",
-    diffs: [
-      "Вместо Копатыча фигурировал гусь Гусений, вместо Нюши — свинка Хрюняша, а Бараш был фиолетового цвета.",
-      "Ёжик на ранних эскизах был ярко-розовым, без очков и с кудрявыми колючками-пружинками.",
-      "Проект полностью сменил целевую аудиторию и формат до выхода пилотной серии «Скамейка»."
+    banner: "posters/poster_slasteny.jpg",
+    sources: {
+      "480p": ""
+    },
+    shortDesc: "Самый ранний концепт 2001–2002 годов, где круглые герои задумывались как ожившие конфеты и пирожные для рекламы кондитерской фабрики.",
+    cutSummary: "Под нож попали: гусь Гусений (стал Копатычем), свинка Хрюняша (стала Нюшей), фиолетовый Бараш и розовый Ёжик без очков.",
+    actors: [
+      { name: "Салават Шайхинуров", char: "Художник-постановщик (концепт)" },
+      { name: "Илья Попов", char: "Продюсер проекта" },
+      { name: "Денис Чернов", char: "Режиссёр-постановщик" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики (сериал, 2003)" },
+      { k: "Годы разработки", v: "2001–2002" },
+      { k: "Готовность сборки", v: "15% (эскизы и питч-библия)" },
+      { k: "Провенанс", v: "Ранние наброски студии «Петербург»" }
+    ],
+    reviews: [
+      {
+        author: "Фан_Долины",
+        rating: "9.4 / 10",
+        title: "Мультфильм, который одинаково любят дети и взрослые",
+        text: "Удивительно, как из простой идеи круглых персонажей выросла целая философская вселенная. Каждая серия пересматривается спустя годы совсем по-новому."
+      }
     ]
   },
   {
     id: 3,
-    workTitle: "Смешарики: Удалённые сцены (DVD Workprint)",
-    finalTitle: "Смешарики. Начало — Бонусный раздел (2012)",
-    year: "2011",
+    workTitle: "Долгая дорога домой: Удалённые сцены",
+    finalTitle: "Смешарики. Начало — DVD Бонус (2012)",
     readiness: 82,
-    stage: "workprint",
-    stageLabel: "Рабочий монтаж",
-    provenance: "Оцифровка коллекционного DVD/Blu-Ray издания",
     poster: "posters/poster_dvd.jpg",
-    banner: "",
-    videoUrl: "",
-    kpSynopsis: "Подборка рабочих материалов с коллекционного издания 2012 года, включающая эпизоды, не вошедшие в финальный хронометраж из-за изменения темпа повествования. В ряде кадров отсутствует финальная цветокоррекция, спецэффекты и чистовая озвучка.",
-    diffs: [
-      "Часть сцен осталась на стадии черновой 3D-анимации без финальных текстур и теней.",
-      "Иной монтаж переходов в сценах с полицией мегаполиса и телестудией."
+    banner: "posters/banner_domoy.jpg",
+    sources: {
+      "720p": "",
+      "480p": ""
+    },
+    shortDesc: "Вырезанные перед кинопрокатом эпизоды с черновым рендером, недоделанным освещением и альтернативным монтажом сцен в мегаполисе.",
+    cutSummary: "Под нож попали: расширенные сцены в полицейском участке, черновая озвучка и фрагменты без финальных спецэффектов.",
+    actors: [
+      { name: "Михаил Черняк", char: "Пин / Лосяш / Копатыч" },
+      { name: "Антон Виноградов", char: "Крош" },
+      { name: "Владимир Постников", char: "Ёжик" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики. Начало (2011)" },
+      { k: "Готовность сборки", v: "82% (рабочий монтаж)" },
+      { k: "Провенанс", v: "Оцифровка бонусного раздела коллекционного DVD" }
+    ],
+    reviews: [
+      {
+        author: "Архивариус",
+        rating: "8.0 / 10",
+        title: "Интересно заглянуть на кухню студии",
+        text: "Всегда любопытно смотреть, какие сцены вырезали на финальном монтаже и как выглядели кадры до финального рендера."
+      }
     ]
   }
 ];
 
-function renderCatalog(items) {
-  const container = document.getElementById('catalog');
-  document.getElementById('listTitle').innerText = 'Найдено в архиве: ' + items.length;
-  container.innerHTML = '';
+let currentMovie = null;
+let isMiniMode = false;
 
-  items.forEach(item => {
-    const scoreClass = item.readiness >= 50 ? 'score-pill' : 'score-pill raw';
-    container.innerHTML += `
-      <div class="movie-card" onclick="openModal(${item.id})">
-        <div class="poster-thumb">
-          <span class="${scoreClass}">${item.readiness}%</span>
-          <img src="${item.poster}" alt="${item.workTitle}" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend', '<span style=\\'color:#666;font-size:10px;text-align:center;padding:4px;\\'>НЕТ ПОСТЕРА</span>')">
+function hasVideo(item) {
+  return Object.values(item.sources).some(url => url && url.trim() !== "");
+}
+
+function renderGrid() {
+  const grid = document.getElementById('postersGrid');
+  grid.innerHTML = '';
+
+  database.forEach(item => {
+    const loaded = hasVideo(item);
+    const statusHtml = loaded 
+      ? `<span class="status-yes">● Видео загружено</span>` 
+      : `<span class="status-no">○ Видео не загружено</span>`;
+
+    grid.innerHTML += `
+      <div class="grid-card" onclick="openMovieScreen(${item.id})">
+        <div class="grid-poster">
+          <img src="${item.poster}" alt="${item.workTitle}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\\'color:#555;font-size:11px;text-align:center;padding:8px;\\'>${item.workTitle}</span>'">
         </div>
-        <div class="movie-details">
-          <div class="movie-title">${item.workTitle}</div>
-          <div class="movie-sub">В прокате: ${item.finalTitle}</div>
-          <span class="movie-tag">${item.stageLabel}</span>
-          <div class="movie-prov">${item.provenance}</div>
+        <div class="grid-name">${item.workTitle}</div>
+        <div class="grid-meta">
+          Готовность: ${item.readiness}%<br>
+          ${statusHtml}
         </div>
       </div>
     `;
   });
 }
 
-function filterItems(stage, btn) {
-  if (btn) {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  renderCatalog(stage === 'all' ? database : database.filter(i => i.stage === stage));
+function openMovieScreen(id) {
+  currentMovie = database.find(i => i.id === id);
+  if (!currentMovie) return;
+
+  const hero = document.getElementById('mHero');
+  const bgUrl = currentMovie.banner || currentMovie.poster;
+  hero.style.backgroundImage = bgUrl ? `url('${bgUrl}')` : 'none';
+
+  document.getElementById('mTitle').innerText = currentMovie.workTitle;
+  document.getElementById('mDesc').innerText = currentMovie.shortDesc;
+  document.getElementById('mCut').innerText = currentMovie.cutSummary;
+
+  document.getElementById('mActors').innerHTML = currentMovie.actors.map(a => `
+    <div class="actor-box">
+      <div class="actor-name">${a.name}</div>
+      <div class="actor-char">${a.char}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('mSpecs').innerHTML = currentMovie.specs.map(s => `
+    <div class="spec-row">
+      <span class="spec-k">${s.k}</span>
+      <span class="spec-v">${s.v}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('mReviews').innerHTML = currentMovie.reviews.map(r => `
+    <div class="kp-review">
+      <div class="kp-review-top"><span>${r.author}</span><span style="color:#3bb33b;font-weight:700;">${r.rating}</span></div>
+      <div class="kp-review-title">${r.title}</div>
+      <div class="kp-review-body">${r.text}</div>
+    </div>
+  `).join('');
+
+  const screen = document.getElementById('movieScreen');
+  screen.scrollTop = 0;
+  screen.style.display = 'block';
+  document.body.style.overflow = 'hidden';
 }
 
-function searchItems() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  renderCatalog(database.filter(i => 
-    i.workTitle.toLowerCase().includes(q) || i.finalTitle.toLowerCase().includes(q)
-  ));
+function closeMovieScreen() {
+  document.getElementById('movieScreen').style.display = 'none';
+  document.body.style.overflow = '';
 }
 
-function showNoVideoStub(el) {
-  el.innerHTML = `<div style="color:#888; padding:42px 16px; text-align:center; font-size:12px;">Видеофрагмент ещё не прикреплён<br><span style="color:#555; font-size:11px;">Добавьте прямую ссылку с catbox.moe в поле videoUrl</span></div>`;
+function openFullscreenPlayer() {
+  if (!currentMovie) return;
+  const fs = document.getElementById('playerFullscreen');
+  document.getElementById('playerTitle').innerText = currentMovie.workTitle;
+
+  if (isMiniMode) restoreFullPlayer();
+
+  const qSelect = document.getElementById('qualitySelect');
+  const qualities = Object.keys(currentMovie.sources);
+  qSelect.innerHTML = qualities.map(q => `<option value="${q}">${q}</option>`).join('');
+  const firstAvailable = qualities.find(q => currentMovie.sources[q]) || qualities[0];
+  qSelect.value = firstAvailable;
+
+  loadVideoSource(firstAvailable);
+  fs.style.display = 'flex';
 }
 
-function openModal(id) {
-  const item = database.find(i => i.id === id);
-  if (!item) return;
+function formatTime(sec) {
+  if (!sec || isNaN(sec)) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 
-  document.getElementById('mTitle').innerText = item.workTitle;
-  document.getElementById('mAka').innerText = `Релиз: ${item.finalTitle} • ${item.year} • Готовность ${item.readiness}%`;
-  document.getElementById('mDesc').innerText = item.kpSynopsis;
+function loadVideoSource(quality) {
+  const stage = document.getElementById('playerStage');
+  const url = currentMovie.sources[quality];
 
-  const player = document.getElementById('mPlayer');
-  if (item.videoUrl) {
-    player.innerHTML = `<video src="${item.videoUrl}" controls playsinline preload="metadata" onerror="showNoVideoStub(this.parentElement)"></video>`;
+  if (url && url.trim() !== "") {
+    stage.innerHTML = `<video id="activeVideo" src="${url}" autoplay playsinline style="width:100%; height:100%; max-height:100vh; object-fit:contain; filter: brightness(${document.getElementById('brightRange').value}%)"></video>`;
+    const vid = document.getElementById('activeVideo');
+    vid.playbackRate = parseFloat(document.getElementById('speedSelect').value);
+    document.getElementById('playPauseBtn').innerText = '❚❚';
+
+    vid.ontimeupdate = () => {
+      if (vid.duration) {
+        document.getElementById('seekBar').value = (vid.currentTime / vid.duration) * 100;
+        document.getElementById('timeCurrent').innerText = formatTime(vid.currentTime);
+        document.getElementById('timeTotal').innerText = formatTime(vid.duration);
+      }
+    };
+    vid.onplay = () => { document.getElementById('playPauseBtn').innerText = '❚❚'; };
+    vid.onpause = () => { document.getElementById('playPauseBtn').innerText = '▶'; };
   } else {
-    showNoVideoStub(player);
-  }
-
-  document.getElementById('mDiffs').innerHTML = item.diffs.map(d => `<li>${d}</li>`).join('');
-  document.getElementById('modalBg').style.display = 'flex';
-}
-
-function closeModal(e) {
-  if (!e || e.target.id === 'modalBg') {
-    document.getElementById('mPlayer').innerHTML = '';
-    document.getElementById('modalBg').style.display = 'none';
+    stage.innerHTML = `<div style="color:#888; text-align:center; padding:20px; font-size:13px;">Видео для качества <b>${quality}</b> ещё не загружено.<br><span style="color:#555; font-size:11px;">Добавьте ссылку с catbox.moe в объект sources в коде</span></div>`;
   }
 }
 
-renderCatalog(database);
+function togglePlayPause() {
+  const vid = document.getElementById('activeVideo');
+  if (!vid) return;
+  if (vid.paused) vid.play();
+  else vid.pause();
+}
+
+function skipTime(delta) {
+  const vid = document.getElementById('activeVideo');
+  if (!vid) return;
+  vid.currentTime = Math.max(0, Math.min(vid.duration || 0, vid.currentTime + delta));
+  const badge = document.getElementById(delta < 0 ? 'seekBadgeLeft' : 'seekBadgeRight');
+  badge.style.opacity = '1';
+   setTimeout(() => { badge.style.opacity = '0'; }, 600);
+}
+function scrubVideo(val) {
+const vid = document.getElementById('activeVideo');
+if (vid && vid.duration) {
+vid.currentTime = (val / 100) * vid.duration;
+}
+}
+function changeBrightness(val) {
+const vid = document.getElementById('activeVideo');
+if (vid) vid.style.filter = brightness(${val}%);
+}
+function changeSpeed(val) {
+const vid = document.getElementById('activeVideo');
+if (vid) vid.playbackRate = parseFloat(val);
+}
+function changeQuality(q) {
+const vid = document.getElementById('activeVideo');
+const currentTime = vid ? vid.currentTime : 0;
+loadVideoSource(q);
+const newVid = document.getElementById('activeVideo');
+if (newVid && currentTime > 0) newVid.currentTime = currentTime;
+}
+async function toggleMiniPlayer() {
+const vid = document.getElementById('activeVideo');
+if (vid && document.pictureInPictureEnabled && !isMiniMode) {
+try {
+await vid.requestPictureInPicture();
+closeFullscreenPlayer();
+return;
+} catch (e) {}
+}
+const fs = document.getElementById('playerFullscreen');
+if (!isMiniMode) {
+isMiniMode = true;
+fs.style.inset = 'auto 12px 16px auto';
+fs.style.width = '240px';
+fs.style.height = '145px';
+fs.style.borderRadius = '12px';
+fs.style.border = '2px solid #ff5500';
+fs.style.boxShadow = '0 10px 30px rgba(0,0,0,0.9)';
+document.getElementById('playerBottomBar').style.display = 'none';
+document.getElementById('tapLeft').style.display = 'none';
+document.getElementById('tapRight').style.display = 'none';
+document.getElementById('playerTitle').style.display = 'none';
+document.getElementById('miniBtn').innerText = '⛶ Развернуть';
+} else {
+restoreFullPlayer();
+}
+}
+function restoreFullPlayer() {
+isMiniMode = false;
+const fs = document.getElementById('playerFullscreen');
+fs.style.inset = '0';
+fs.style.width = '100%';
+fs.style.height = '100%';
+fs.style.borderRadius = '0';
+fs.style.border = 'none';
+document.getElementById('playerBottomBar').style.display = 'block';
+document.getElementById('tapLeft').style.display = 'flex';
+document.getElementById('tapRight').style.display = 'flex';
+document.getElementById('playerTitle').style.display = 'inline';
+document.getElementById('miniBtn').innerText = '🗗 Мини-окно';
+}
+function closeFullscreenPlayer() {
+if (isMiniMode) restoreFullPlayer();
+document.getElementById('playerStage').innerHTML = '';
+document.getElementById('playerFullscreen').style.display = 'none';
+}
+renderGrid(); 
 </script>
 </body>
 </html>
