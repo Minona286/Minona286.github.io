@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Калькулятор</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #1c1c1c;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .calculator {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      background-color: #1c1c1c;
+    }
+
+    .display-area {
+      flex: 0 0 33%;
+      background-color: #1c1c1c;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 16px 22px;
+      overflow: hidden;
+    }
+
+    .display-text {
+      color: #ffffff;
+      font-weight: 200;
+      font-size: 76px;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      text-align: right;
+      white-space: nowrap;
+      transition: font-size 0.08s ease;
+    }
+
+    .keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      background-color: #8c8c8c;
+      gap: 1px;
+      border-top: 1px solid #8c8c8c;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-weight: 300;
+      font-size: 32px;
+      color: #1c1c1c;
+      background-color: #d6d7d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    button:active {
+      background-color: #b5b6b8;
+    }
+
+    .btn-func {
+      background-color: #c8c9cb;
+      font-size: 28px;
+    }
+
+    .btn-func:active {
+      background-color: #a9aaac;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+      justify-content: flex-start;
+      padding-left: calc(25% - 10px);
+    }
+
+    .btn-op {
+      background-color: #f5821f;
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 300;
+    }
+
+    .btn-op:active {
+      background-color: #cc6812;
+    }
+
+    .btn-op.active-op {
+      box-shadow: inset 0 0 0 2px #1c1c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display-area" id="displayArea">
+      <div class="display-text" id="display">0</div>
+    </div>
+
+    <div class="keypad">
+      <button class="btn-func" data-action="clear" id="clearBtn">AC</button>
+      <button class="btn-func" data-action="sign">+/−</button>
+      <button class="btn-func" data-action="percent">%</button>
+      <button class="btn-op" data-op="/">÷</button>
+
+      <button data-num="7">7</button>
+      <button data-num="8">8</button>
+      <button data-num="9">9</button>
+      <button class="btn-op" data-op="*">×</button>
+
+      <button data-num="4">4</button>
+      <button data-num="5">5</button>
+      <button data-num="6">6</button>
+      <button class="btn-op" data-op="-">−</button>
+
+      <button data-num="1">1</button>
+      <button data-num="2">2</button>
+      <button data-num="3">3</button>
+      <button class="btn-op" data-op="+">+</button>
+
+      <button class="btn-zero" data-num="0">0</button>
+      <button data-action="decimal">,</button>
+      <button class="btn-op" data-action="equals">=</button>
+    </div>
+  </div>
+    <script>
+    const displayEl = document.getElementById('display');
+    const displayArea = document.getElementById('displayArea');
+    const clearBtn = document.getElementById('clearBtn');
+    const opButtons = document.querySelectorAll('.btn-op[data-op]');
+
+    let currentInput = '0';
+    let firstOperand = null;
+    let operator = null;
+    let waitingForSecond = false;
+    let lastSecondOperand = null;
+    let lastOperator = null;
+    let isError = false;
+
+    function formatNumberStr(rawStr) {
+      if (rawStr === 'Ошибка') return rawStr;
+      const isNegative = rawStr.startsWith('-');
+      const unsigned = isNegative ? rawStr.slice(1) : rawStr;
+      const parts = unsigned.split('.');
+      const formattedInt = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return (isNegative ? '-' : '') + formattedInt + (parts.length > 1 ? ',' + parts[1] : '');
+    }
+
+    function updateDisplay() {
+      displayEl.textContent = formatNumberStr(currentInput);
+      const maxWidth = displayArea.clientWidth - 44;
+      let fontSize = 76;
+      displayEl.style.fontSize = fontSize + 'px';
+      while (displayEl.scrollWidth > maxWidth && fontSize > 26) {
+        fontSize -= 2;
+        displayEl.style.fontSize = fontSize + 'px';
+      }
+      clearBtn.textContent = (currentInput !== '0' || firstOperand !== null) ? 'C' : 'AC';
+    }
+
+    function setActiveOp(op) {
+      opButtons.forEach(b => b.classList.toggle('active-op', b.dataset.op === op && waitingForSecond));
+    }
+
+    function calculate(a, b, op) {
+      let res;
+      if (op === '+') res = a + b;
+      else if (op === '-') res = a - b;
+      else if (op === '*') res = a * b;
+      else if (op === '/') res = b === 0 ? null : a / b;
+      else return b;
+      return (res === null || !Number.isFinite(res)) ? null : parseFloat(res.toPrecision(12));
+    }
+
+    function inputDigit(d) {
+      if (isError) resetAll();
+      if (waitingForSecond) {
+        currentInput = d;
+        waitingForSecond = false;
+        setActiveOp(null);
+      } else {
+        if (currentInput.replace(/[^0-9]/g, '').length >= 12) return;
+        currentInput = currentInput === '0' ? d : currentInput + d;
+      }
+      updateDisplay();
+    }
+
+    function inputDecimal() {
+      if (isError) resetAll();
+      if (waitingForSecond) {
+        currentInput = '0.';
+        waitingForSecond = false;
+        setActiveOp(null);
+        updateDisplay();
+        return;
+      }
+      if (!currentInput.includes('.')) {
+        currentInput += '.';
+        updateDisplay();
+      }
+    }
+
+    function toggleSign() {
+      if (isError || currentInput === '0' || currentInput === '0.') return;
+      currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+      updateDisplay();
+    }
+
+    function inputPercent() {
+      if (isError) return;
+      const val = parseFloat(currentInput);
+      if (isNaN(val)) return;
+      const res = (firstOperand !== null && (operator === '+' || operator === '-'))
+        ? firstOperand * (val / 100)
+        : val / 100;
+      currentInput = String(parseFloat(res.toPrecision(12)));
+      updateDisplay();
+    }
+
+    function handleOperator(nextOp) {
+      if (isError) resetAll();
+      const val = parseFloat(currentInput);
+      if (operator && waitingForSecond) {
+        operator = nextOp;
+        setActiveOp(nextOp);
+        return;
+      }
+      if (firstOperand === null) {
+        firstOperand = val;
+      } else if (operator) {
+        const res = calculate(firstOperand, val, operator);
+        if (res === null) return showError();
+        currentInput = String(res);
+        firstOperand = res;
+      }
+      waitingForSecond = true;
+      operator = nextOp;
+      lastSecondOperand = null;
+      lastOperator = null;
+      setActiveOp(nextOp);
+      updateDisplay();
+    }
+
+    function handleEquals() {
+      if (isError) return;
+      if (operator !== null) {
+        const second = waitingForSecond ? firstOperand : parseFloat(currentInput);
+        const res = calculate(firstOperand, second, operator);
+        if (res === null) return showError();
+        lastSecondOperand = second;
+        lastOperator = operator;
+        currentInput = String(res);
+        firstOperand = null;
+        operator = null;
+        waitingForSecond = true;
+        setActiveOp(null);
+        updateDisplay();
+      } else if (lastOperator && lastSecondOperand !== null) {
+        const res = calculate(parseFloat(currentInput), lastSecondOperand, lastOperator);
+        if (res === null) return showError();
+        currentInput = String(res);
+        updateDisplay();
+      }
+    }
+
+    function backspace() {
+      if (isError) return resetAll();
+      if (waitingForSecond) return;
+      if (currentInput.length <= 1 || (currentInput.length === 2 && currentInput.startsWith('-'))) {
+        currentInput = '0';
+      } else {
+        currentInput = currentInput.slice(0, -1);
+        if (currentInput === '-') currentInput = '0';
+      }
+      updateDisplay();
+    }
+
+    function resetAll() {
+      currentInput = '0';
+      firstOperand = null;
+      operator = null;
+      waitingForSecond = false;
+      lastSecondOperand = null;
+      lastOperator = null;
+      isError = false;
+      setActiveOp(null);
+      updateDisplay();
+    }
+
+    function showError() {
+      isError = true;
+      currentInput = 'Ошибка';
+      firstOperand = null;
+      operator = null;
+      waitingForSecond = false;
+      setActiveOp(null);
+      updateDisplay();
+    }
+
+    document.querySelector('.keypad').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.num !== undefined) inputDigit(btn.dataset.num);
+      else if (btn.dataset.op !== undefined) handleOperator(btn.dataset.op);
+      else if (btn.dataset.action === 'clear') {
+        if (currentInput !== '0' && !waitingForSecond && !isError) { currentInput = '0'; updateDisplay(); }
+        else resetAll();
+      }
+      else if (btn.dataset.action === 'sign') toggleSign();
+      else if (btn.dataset.action === 'percent') inputPercent();
+      else if (btn.dataset.action === 'decimal') inputDecimal();
+      else if (btn.dataset.action === 'equals') handleEquals();
+    });
+
+    let startX = 0;
+    displayArea.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, { passive: true });
+    displayArea.addEventListener('touchend', e => { if (Math.abs(e.changedTouches[0].screenX - startX) > 25) backspace(); }, { passive: true });
+
+    window.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') inputDigit(e.key);
+      else if (e.key === '.' || e.key === ',') inputDecimal();
+      else if ('+-*/'.includes(e.key)) handleOperator(e.key);
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); handleEquals(); }
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Escape') resetAll();
+    });
+
+    window.addEventListener('resize', updateDisplay);
+    updateDisplay();
+  </script>
+</body>
+</html>
