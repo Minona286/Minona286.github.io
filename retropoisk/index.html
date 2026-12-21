@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КадроПоиск — Архив черновиков и ранних версий</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a1a;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    color: #222;
+    line-height: 1.45;
+  }
+  a { color: #005599; text-decoration: underline; cursor: pointer; }
+  a:hover { color: #ff6600; }
+
+  .wrapper {
+    width: 960px;
+    max-width: 100%;
+    margin: 8px auto;
+    background: #fff;
+    border: 1px solid #000;
+  }
+
+  /* Шапка в стиле старого Кинопоиска */
+  .header {
+    background: #2b2b2b;
+    color: #fff;
+    padding: 10px 15px;
+    border-bottom: 3px solid #ff6600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: -1px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .logo span { color: #ff6600; }
+  .top250-badge {
+    background: #ff9900;
+    color: #111;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 6px;
+    border: 1px solid #cc7a00;
+    text-transform: uppercase;
+  }
+  .logo-sub { font-size: 11px; color: #bbb; display: block; margin-top: 2px; }
+
+  .search-box { display: flex; gap: 4px; }
+  .search-box input {
+    padding: 4px 7px;
+    border: 1px solid #555;
+    background: #f4f4f4;
+    font-family: Tahoma, sans-serif;
+    font-size: 12px;
+    width: 230px;
+  }
+  .search-box button {
+    background: #ff6600;
+    color: #fff;
+    border: 1px solid #cc5200;
+    padding: 4px 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* Панель фильтров */
+  .nav {
+    background: #eeeeee;
+    border-bottom: 1px solid #ccc;
+    padding: 6px 15px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: #fff;
+    border: 1px solid #bbb;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #333;
+  }
+  .nav-btn.active {
+    background: #ff6600;
+    color: #fff;
+    border-color: #cc5200;
+    font-weight: bold;
+  }
+
+  /* Сетка контента */
+  .main { display: flex; flex-wrap: wrap; }
+  .content { flex: 1; min-width: 300px; padding: 15px; border-right: 1px solid #dcdcdc; }
+  .sidebar { width: 250px; background: #f7f7f7; padding: 15px; }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ff6600;
+    border-bottom: 2px solid #ff6600;
+    padding-bottom: 3px;
+    margin-bottom: 12px;
+  }
+
+  /* Карточка фильма */
+  .card {
+    display: flex;
+    gap: 12px;
+    border: 1px solid #d5d5d5;
+    background: #fff;
+    padding: 10px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .card:hover { border-color: #ff6600; background: #fffcf8; }
+  .poster-box {
+    width: 105px;
+    height: 145px;
+    flex-shrink: 0;
+    background: #222;
+    border: 1px solid #888;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .poster-box img { width: 100%; height: 100%; object-fit: cover; }
+  .card-info { flex: 1; padding-right: 55px; }
+  .card-title { font-size: 15px; font-weight: bold; color: #005599; margin-bottom: 2px; }
+  .release-aka { font-size: 11px; color: #777; margin-bottom: 6px; }
+
+  /* Таблетка готовности */
+  .kp-rating {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    text-align: center;
+    width: 48px;
+  }
+  .kp-score {
+    background: #3bb33b;
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 3px 0;
+  }
+  .kp-score.raw { background: #ff6600; }
+  .kp-votes { font-size: 9px; color: #888; margin-top: 2px; }
+
+  /* Желтая кнопка в стиле "Купить билет" */
+  .btn-archive {
+    display: inline-block;
+    background: #ffcc00;
+    color: #111;
+    font-weight: bold;
+    padding: 4px 10px;
+    font-size: 11px;
+    text-decoration: none;
+    border: 1px solid #cca300;
+  }
+  .btn-archive:hover { background: #ffdb4d; color: #000; }
+
+  .meta-table { width: 100%; font-size: 11px; margin-bottom: 8px; }
+  .meta-table td { padding: 2px 0; vertical-align: top; }
+  .meta-label { color: #777; width: 115px; }
+
+  /* Сайдбар и подвал */
+  .side-block { margin-bottom: 15px; border: 1px solid #d5d5d5; background: #fff; padding: 8px; }
+  .side-title { font-weight: bold; background: #eaeaea; padding: 4px 6px; margin: -8px -8px 8px -8px; border-bottom: 1px solid #d5d5d5; font-size: 11px; }
+  .side-list { list-style: none; font-size: 11px; }
+  .side-list li { padding: 4px 0; border-bottom: 1px dotted #ccc; }
+
+  .footer { background: #222; color: #999; padding: 12px 15px; font-size: 10px; border-top: 2px solid #444; }
+  .footer strong { color: #ccc; }
+
+  /* Модальное окно с горизонтальным баннером и плеером */
+  .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.82); z-index: 100; justify-content: center; align-items: center; padding: 10px; }
+  .modal { background: #fff; width: 720px; max-width: 100%; max-height: 92vh; overflow-y: auto; border: 2px solid #ff6600; padding: 15px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 10px; }
+  .close-btn { background: #cc0000; color: #fff; border: none; padding: 3px 8px; font-weight: bold; cursor: pointer; }
+  .modal-banner { width: 100%; height: 165px; object-fit: cover; border: 1px solid #888; margin-bottom: 10px; display: block; }
+  .player-wrap { background: #000; margin-bottom: 10px; text-align: center; }
+  .player-wrap video { width: 100%; height: 340px; display: block; }
+  .synopsis-box { background: #f5f5f5; border-left: 3px solid #ff6600; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; }
+  .diff-box { background: #fff8ee; border: 1px solid #ffcc80; padding: 10px; }
+  .diff-box h4 { color: #cc5200; margin-bottom: 6px; }
+  .diff-box ul { padding-left: 18px; font-size: 11px; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; border-top: 1px solid #dcdcdc; }
+    .content { border-right: none; }
+    .player-wrap video { height: 210px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- Шапка -->
+  <div class="header">
+    <div>
+      <div class="logo-wrap">
+        <a class="logo" onclick="filterItems('all')">КАДРО<span>ПОИСК</span></a>
+        <span class="top250-badge">Топ-250 потерянных</span>
+      </div>
+      <span class="logo-sub">Архив черновиков, аниматиков и ранних названий</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Рабочее или финальное название..." onkeyup="searchItems()">
+      <button onclick="searchItems()">Найти</button>
+    </div>
+  </div>
+
+  <!-- Навигация -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="filterItems('all', this)">Все артефакты</button>
+    <button class="nav-btn" onclick="filterItems('rebrand', this)">Смена названия</button>
+    <button class="nav-btn" onclick="filterItems('concept', this)">Концепт и питчинг</button>
+    <button class="nav-btn" onclick="filterItems('workprint', this)">Рабочий монтаж</button>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="main">
+    <div class="content" id="catalog"></div>
+
+    <!-- Боковая панель -->
+    <div class="sidebar">
+      <div class="side-block">
+        <div class="side-title">Свежие находки</div>
+        <ul class="side-list">
+          <li><strong>Редкий постер:</strong> «Смешарики: Долгая дорога домой» (книга «Секреты Смешариков», 2010)</li>
+          <li><strong>Концепт-арты:</strong> Проект «Сластёны» (2002 г.)</li>
+          <li><strong>Бонусы DVD:</strong> Вырезанные сцены с черновым рендером</li>
+        </ul>
+      </div>
+
+      <div class="side-block">
+        <div class="side-title">Как читать рейтинг</div>
+        <ul class="side-list">
+          <li><strong style="color:#3bb33b;">Зелёная плашка</strong> — сборка близка к релизу (>50%).</li>
+          <li><strong style="color:#ff6600;">Оранжевая плашка</strong> — ранний черновик или концепт (<50%).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Дисклеймер -->
+  <div class="footer">
+    <strong>О проекте и авторских правах:</strong> «КадроПоиск» — некоммерческий фанатский справочник и исследовательский архив истории анимации и кино. Сайт не размещает нелицензионные полные копии фильмов. Все упомянутые товарные знаки и персонажи принадлежат их законным правообладателям. Материалы используются исключительно в обзорных и образовательных целях.
+  </div>
+</div>
+
+<!-- Модальное окно просмотра -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <strong id="mTitle" style="font-size:16px; color:#ff6600;"></strong>
+        <div id="mAka" style="font-size:11px; color:#666;"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">X</button>
+    </div>
+
+    <div id="mBannerWrap"></div>
+    <div class="player-wrap" id="mPlayer"></div>
+
+    <div class="synopsis-box">
+      <strong style="display:block; margin-bottom:4px; color:#333;">Описание сюжета (архивный синопсис):</strong>
+      <span id="mDesc"></span>
+    </div>
+
+    <div class="diff-box">
+      <h4>Что пошло под нож (Отличия от финала):</h4>
+      <ul id="mDiffs"></ul>
+    </div>
+  </div>
+</div>
+
+  <script>
+const database = [
+  {
+    id: 1,
+    workTitle: "Смешарики: Долгая дорога домой",
+    finalTitle: "Смешарики. Начало (2011)",
+    year: "2009–2010",
+    readiness: 68,
+    stage: "rebrand",
+    stageLabel: "Смена названия / Аниматик",
+    provenance: "Книга «Секреты Смешариков» (2010 г., архив @Шароскоп)",
+    poster: "poster_domoy.jpg",
+    banner: "banner_domoy.jpg",
+    videoUrl: "", // Сюда позже вставишь прямую ссылку с catbox.moe (например: https://catbox.moe)
+    shortDesc: "Обитатели тихой Ромашковой долины находят выброшенный на берег телевизор и впервые узнают о существовании огромного мира за пределами своего уютного дома.",
+    kpSynopsis: "Тихая и размеренная жизнь в Ромашковой долине заканчивается в тот день, когда Крош и Ёжик откапывают на берегу удивительное устройство — телевизор. Увидев на экране отважного супергероя Люсьена, сражающегося со злом в огромном мегаполисе, друзья решают, что их другу Копатычу срочно нужна помощь, а мир необходимо спасти. Смастерив самодельный плот, вся компания отправляется в опасное и полное приключений путешествие через океан в незнакомый каменный город, даже не подозревая, какой долгой и непростой окажется их дорога домой.",
+    diffs: [
+      "Рабочее название «Долгая дорога домой» перед прокатом сменили на «Начало», чтобы привлечь зрителей, не знакомых с сериалом.",
+      "Первоначальный акцент на роуд-муви и возвращении домой после прихода продюсеров сместился в сторону супергеройской пародии.",
+      "Ранние рендеры персонажей и освещение мегаполиса заметно отличались от финальной кинотеатральной версии 2011 года."
+    ]
+  },
+  {
+    id: 2,
+    workTitle: "Сластёны",
+    finalTitle: "Смешарики (2003)",
+    year: "2001–2002",
+    readiness: 15,
+    stage: "concept",
+    stageLabel: "Концепт и питчинг",
+    provenance: "Студийные наброски С. Шайхинурова / печатные архивы",
+    poster: "",
+    banner: "",
+    videoUrl: "",
+    shortDesc: "Первоначальный концепт сериала, где круглые персонажи задумывались как ожившие сладости для продвижения кондитерской фабрики.",
+    kpSynopsis: "Задолго до появления привычной Ромашковой долины проект задумывался как серия коротких рекламных роликов для кондитерского производства, где главными действующими лицами выступали круглые конфеты и пирожные. В процессе разработки концепция переросла рамки рекламы, а сладкие персонажи постепенно превратились в знакомых всем зверей — хотя их ранний дизайн и имена кардинально отличались от привычного канона.",
+    diffs: [
+      "Вместо Копатыча фигурировал гусь Гусений, вместо Нюши — свинка Хрюняша, а Бараш был фиолетового цвета.",
+      "Ёжик на ранних эскизах был ярко-розовым, без очков и с кудрявыми колючками-пружинками.",
+      "Проект полностью сменил целевую аудиторию и формат до выхода пилотной серии «Скамейка»."
+    ]
+  },
+  {
+    id: 3,
+    workTitle: "Смешарики: Удалённые сцены (DVD Workprint)",
+    finalTitle: "Смешарики. Начало — Бонусный раздел (2012)",
+    year: "2011",
+    readiness: 82,
+    stage: "workprint",
+    stageLabel: "Рабочий монтаж",
+    provenance: "Оцифровка коллекционного DVD/Blu-Ray издания",
+    poster: "",
+    banner: "",
+    videoUrl: "",
+    shortDesc: "Вырезанные перед прокатом эпизоды с недоделанным рендером и ранней монтажной склейкой.",
+    kpSynopsis: "Подборка рабочих материалов с коллекционного издания 2012 года, включающая эпизоды, не вошедшие в финальный хронометраж из-за изменения темпа повествования. В ряде кадров отсутствует финальная цветокоррекция, спецэффекты и чистовая озвучка.",
+    diffs: [
+      "Часть сцен осталась на стадии черновой 3D-анимации без финальных текстур и теней.",
+      "Иной монтаж переходов в сценах с полицией мегаполиса и телестудией."
+    ]
+  }
+];
+
+function renderCatalog(items) {
+  const container = document.getElementById('catalog');
+  container.innerHTML = '<div class="section-title">Найдено в архиве: ' + items.length + '</div>';
+
+  items.forEach(item => {
+    const scoreClass = item.readiness >= 50 ? 'kp-score' : 'kp-score raw';
+    const posterHtml = item.poster 
+      ? `<img src="${item.poster}" alt="${item.workTitle}" onerror="this.parentElement.innerHTML='<div style=\\'color:#888;font-size:10px;text-align:center;padding:5px;\\'>НЕТ ФАЙЛА<br>${item.poster}</div>'">`
+      : `<div style="color:#888; font-size:10px; text-align:center; padding:5px;">НЕТ СКАНА<br>(${item.year})</div>`;
+
+    container.innerHTML += `
+      <div class="card">
+        <div class="poster-box">${posterHtml}</div>
+        <div class="card-info">
+          <div class="card-title"><a onclick="openModal(${item.id})">${item.workTitle}</a></div>
+          <div class="release-aka">В прокате: <strong>${item.finalTitle}</strong></div>
+          <table class="meta-table">
+            <tr><td class="meta-label">Стадия:</td><td><strong>${item.stageLabel}</strong></td></tr>
+            <tr><td class="meta-label">Провенанс:</td><td>${item.provenance}</td></tr>
+          </table>
+          <p style="margin-bottom:8px; color:#333;">${item.shortDesc}</p>
+          <a class="btn-archive" onclick="openModal(${item.id})">Открыть в архиве</a>
+        </div>
+        <div class="kp-rating" title="Процент готовности сборки">
+          <div class="${scoreClass}">${item.readiness}%</div>
+          <div class="kp-votes">готовность</div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function filterItems(stage, btn) {
+  if (btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderCatalog(stage === 'all' ? database : database.filter(i => i.stage === stage));
+}
+
+function searchItems() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  renderCatalog(database.filter(i => 
+    i.workTitle.toLowerCase().includes(q) || i.finalTitle.toLowerCase().includes(q)
+  ));
+}
+
+function showNoVideoStub(el) {
+  el.innerHTML = `<div style="color:#aaa; padding:45px 15px; font-size:12px; border:1px dashed #444;">Архивный видеофрагмент для этой карточки ещё не прикреплён.<br><span style="color:#777; font-size:11px;">(Позже сюда можно вставить прямую ссылку на .mp4 с Catbox.moe)</span></div>`;
+}
+
+function openModal(id) {
+  const item = database.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('mTitle').innerText = item.workTitle;
+  document.getElementById('mAka').innerText = 'Релиз: ' + item.finalTitle + ' | Год: ' + item.year;
+  document.getElementById('mDesc').innerText = item.kpSynopsis;
+
+  const bannerWrap = document.getElementById('mBannerWrap');
+  bannerWrap.innerHTML = item.banner 
+    ? `<img src="${item.banner}" class="modal-banner" alt="Баннер" onerror="this.style.display='none'">` 
+    : '';
+
+  const player = document.getElementById('mPlayer');
+  if (item.videoUrl) {
+    player.innerHTML = `<video src="${item.videoUrl}" controls preload="metadata" onerror="showNoVideoStub(this.parentElement)"></video>`;
+  } else {
+    showNoVideoStub(player);
+  }
+
+  const list = document.getElementById('mDiffs');
+  list.innerHTML = item.diffs.map(d => '<li>' + d + '</li>').join('');
+  document.getElementById('modalBg').style.display = 'flex';
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'modalBg') {
+    document.getElementById('mPlayer').innerHTML = '';
+    document.getElementById('modalBg').style.display = 'none';
+  }
+}
+
+renderCatalog(database);
+</script>
+</body>
+</html>
