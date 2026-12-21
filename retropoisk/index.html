@@ -644,39 +644,294 @@ if (!isMiniMode) {
 isMiniMode = true;
 fs.style.inset = 'auto 12px 16px auto';
 fs.style.width = '240px';
-fs.style.height = '145px';
-fs.style.borderRadius = '12px';
-fs.style.border = '2px solid #ff5500';
-fs.style.boxShadow = '0 10px 30px rgba(0,0,0,0.9)';
-document.getElementById('playerBottomBar').style.display = 'none';
-document.getElementById('tapLeft').style.display = 'none';
-document.getElementById('tapRight').style.display = 'none';
-document.getElementById('playerTitle').style.display = 'none';
-document.getElementById('miniBtn').innerText = '⛶ Развернуть';
-} else {
-restoreFullPlayer();
+<script>
+const database = [
+  {
+    id: 1,
+    workTitle: "Смешарики: Долгая дорога домой",
+    readiness: 68,
+    poster: "posters/poster_domoy.jpg",
+    banner: "posters/banner_domoy.jpg",
+    sources: { "720p": "", "480p": "", "360p": "" },
+    shortDesc: "Тихая жизнь в Ромашковой долине заканчивается, когда Крош и Ёжик откапывают на берегу телевизор. Увидев супергероя Люсьена, друзья отправляются на плоту в огромный мегаполис спасать Копатыча.",
+    cutSummary: "Под нож попали: оригинальное название «Долгая дорога домой», акцент на роуд-муви вместо супергеройской пародии и ранний рендер сцен в городе.",
+    actors: [
+      { name: "Антон Виноградов", char: "Крош" },
+      { name: "Владимир Постников", char: "Ёжик" },
+      { name: "Вадим Бочанов", char: "Бараш" },
+      { name: "Светлана Письмиченко", char: "Нюша" },
+      { name: "Михаил Черняк", char: "Пин / Лосяш / Копатыч" },
+      { name: "Сергей Мардарь", char: "Кар-Карыч / Совунья" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики. Начало (2011)" },
+      { k: "Годы разработки", v: "2008–2011" },
+      { k: "Готовность сборки", v: "68% (ранний рендер и промо)" },
+      { k: "Студия", v: "СКА «Петербург» / Рики" },
+      { k: "Провенанс", v: "Книга «Секреты Смешариков» (2010), архив @Шароскоп" }
+    ],
+    reviews: [
+      {
+        author: "Зритель Кинопоиска",
+        rating: "8.5 / 10",
+        title: "Доброе и неожиданное путешествие в большой мир",
+        text: "Перенос круглых героев в 3D и декорации огромного мегаполиса сработал на отлично. Юмор стал взрослее, отсылки к киноклассике считываются с улыбкой, а дух старой Ромашковой долины никуда не делся."
+      },
+      {
+        author: "Киноман_2011",
+        rating: "7.8 / 10",
+        title: "Больше чем просто серия на полтора часа",
+        text: "Приятно удивило, что создатели не стали растягивать обычный эпизод, а сделали полноценную приключенческую историю про столкновение наивных героев с реальностью телевидения."
+      }
+    ]
+  },
+  {
+    id: 2,
+    workTitle: "Сластёны",
+    readiness: 15,
+    poster: "posters/poster_slasteny.jpg",
+    banner: "posters/poster_slasteny.jpg",
+    sources: { "480p": "" },
+    shortDesc: "Самый ранний концепт 2001–2002 годов, где круглые герои задумывались как ожившие конфеты и пирожные для рекламы кондитерской фабрики.",
+    cutSummary: "Под нож попали: гусь Гусений (стал Копатычем), свинка Хрюняша (стала Нюшей), фиолетовый Бараш и розовый Ёжик без очков.",
+    actors: [
+      { name: "Салават Шайхинуров", char: "Художник-постановщик" },
+      { name: "Илья Попов", char: "Продюсер проекта" },
+      { name: "Денис Чернов", char: "Режиссёр-постановщик" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики (сериал, 2003)" },
+      { k: "Годы разработки", v: "2001–2002" },
+      { k: "Готовность сборки", v: "15% (эскизы и питч-библия)" },
+      { k: "Провенанс", v: "Ранние наброски студии «Петербург»" }
+    ],
+    reviews: [
+      {
+        author: "Фан_Долины",
+        rating: "9.4 / 10",
+        title: "Мультфильм, который одинаково любят дети и взрослые",
+        text: "Удивительно, как из простой идеи круглых персонажей выросла целая философская вселенная. Каждая серия пересматривается спустя годы совсем по-новому."
+      }
+    ]
+  },
+  {
+    id: 3,
+    workTitle: "Долгая дорога домой: Удалённые сцены",
+    readiness: 82,
+    poster: "posters/poster_dvd.jpg",
+    banner: "posters/banner_domoy.jpg",
+    sources: { "720p": "", "480p": "" },
+    shortDesc: "Вырезанные перед кинопрокатом эпизоды с черновым рендером, недоделанным освещением и альтернативным монтажом сцен в мегаполисе.",
+    cutSummary: "Под нож попали: расширенные сцены в полицейском участке, черновая озвучка и фрагменты без финальных спецэффектов.",
+    actors: [
+      { name: "Михаил Черняк", char: "Пин / Лосяш / Копатыч" },
+      { name: "Антон Виноградов", char: "Крош" },
+      { name: "Владимир Постников", char: "Ёжик" }
+    ],
+    specs: [
+      { k: "Финальный релиз", v: "Смешарики. Начало (2011)" },
+      { k: "Готовность сборки", v: "82% (рабочий монтаж)" },
+      { k: "Провенанс", v: "Оцифровка бонусного раздела коллекционного DVD" }
+    ],
+    reviews: [
+      {
+        author: "Архивариус",
+        rating: "8.0 / 10",
+        title: "Интересно заглянуть на кухню студии",
+        text: "Всегда любопытно смотреть, какие сцены вырезали на финальном монтаже и как выглядели кадры до финального рендера."
+      }
+    ]
+  }
+];
+
+let currentMovie = null;
+let isMiniMode = false;
+
+function hasVideo(item) {
+  return Object.values(item.sources).some(url => url && url.trim() !== "");
 }
+
+function renderGrid() {
+  const grid = document.getElementById('postersGrid');
+  grid.innerHTML = '';
+  database.forEach(item => {
+    const loaded = hasVideo(item);
+    const statusHtml = loaded
+      ? '<span class="status-yes">● Видео загружено</span>'
+      : '<span class="status-no">○ Видео не загружено</span>';
+    grid.innerHTML += `
+      <div class="grid-card" onclick="openMovieScreen(${item.id})">
+        <div class="grid-poster">
+          <img src="${item.poster}" alt="${item.workTitle}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\\'color:#555;font-size:11px;text-align:center;padding:8px;\\'>${item.workTitle}</span>'">
+        </div>
+        <div class="grid-name">${item.workTitle}</div>
+        <div class="grid-meta">Готовность: ${item.readiness}%<br>${statusHtml}</div>
+      </div>`;
+  });
 }
+function openMovieScreen(id) {
+  currentMovie = database.find(i => i.id === id);
+  if (!currentMovie) return;
+  const bgUrl = currentMovie.banner || currentMovie.poster;
+  document.getElementById('mHero').style.backgroundImage = bgUrl ? `url('${bgUrl}')` : 'none';
+  document.getElementById('mTitle').innerText = currentMovie.workTitle;
+  document.getElementById('mDesc').innerText = currentMovie.shortDesc;
+  document.getElementById('mCut').innerText = currentMovie.cutSummary;
+
+  document.getElementById('mActors').innerHTML = currentMovie.actors.map(a =>
+    `<div class="actor-box"><div class="actor-name">${a.name}</div><div class="actor-char">${a.char}</div></div>`
+  ).join('');
+
+  document.getElementById('mSpecs').innerHTML = currentMovie.specs.map(s =>
+    `<div class="spec-row"><span class="spec-k">${s.k}</span><span class="spec-v">${s.v}</span></div>`
+  ).join('');
+
+  document.getElementById('mReviews').innerHTML = currentMovie.reviews.map(r => `
+    <div class="kp-review">
+      <div class="kp-review-top"><span>${r.author}</span><span style="color:#3bb33b;font-weight:700;">${r.rating}</span></div>
+      <div class="kp-review-title">${r.title}</div>
+      <div class="kp-review-body">${r.text}</div>
+    </div>
+  `).join('');
+
+  const screen = document.getElementById('movieScreen');
+  screen.scrollTop = 0;
+  screen.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMovieScreen() {
+  document.getElementById('movieScreen').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function openFullscreenPlayer() {
+  if (!currentMovie) return;
+  const fs = document.getElementById('playerFullscreen');
+  document.getElementById('playerTitle').innerText = currentMovie.workTitle;
+  if (isMiniMode) restoreFullPlayer();
+
+  const qSelect = document.getElementById('qualitySelect');
+  const qualities = Object.keys(currentMovie.sources);
+  qSelect.innerHTML = qualities.map(q => `<option value="${q}">${q}</option>`).join('');
+  const first = qualities.find(q => currentMovie.sources[q]) || qualities[0];
+  qSelect.value = first;
+
+  loadVideoSource(first);
+  fs.style.display = 'flex';
+}
+
+function formatTime(sec) {
+  if (!sec || isNaN(sec)) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function loadVideoSource(quality) {
+  const stage = document.getElementById('playerStage');
+  const url = currentMovie.sources[quality];
+  if (url && url.trim() !== "") {
+    stage.innerHTML = `<video id="activeVideo" src="${url}" autoplay playsinline style="width:100%;height:100%;max-height:100vh;object-fit:contain;filter:brightness(${document.getElementById('brightRange').value}%)"></video>`;
+    const vid = document.getElementById('activeVideo');
+    vid.playbackRate = parseFloat(document.getElementById('speedSelect').value);
+    document.getElementById('playPauseBtn').innerText = '❚❚';
+    vid.ontimeupdate = () => {
+      if (vid.duration) {
+        document.getElementById('seekBar').value = (vid.currentTime / vid.duration) * 100;
+        document.getElementById('timeCurrent').innerText = formatTime(vid.currentTime);
+        document.getElementById('timeTotal').innerText = formatTime(vid.duration);
+      }
+    };
+    vid.onplay = () => { document.getElementById('playPauseBtn').innerText = '❚❚'; };
+    vid.onpause = () => { document.getElementById('playPauseBtn').innerText = '▶'; };
+  } else {
+    stage.innerHTML = `<div style="color:#888;text-align:center;padding:20px;font-size:13px;">Видео для качества <b>${quality}</b> ещё не загружено.</div>`;
+  }
+}
+
+function togglePlayPause() {
+  const vid = document.getElementById('activeVideo');
+  if (vid) vid.paused ? vid.play() : vid.pause();
+}
+
+function skipTime(delta) {
+  const vid = document.getElementById('activeVideo');
+  if (!vid) return;
+  vid.currentTime = Math.max(0, Math.min(vid.duration || 0, vid.currentTime + delta));
+  const badge = document.getElementById(delta < 0 ? 'seekBadgeLeft' : 'seekBadgeRight');
+  badge.style.opacity = '1';
+  setTimeout(() => { badge.style.opacity = '0'; }, 600);
+}
+
+function scrubVideo(val) {
+  const vid = document.getElementById('activeVideo');
+  if (vid && vid.duration) vid.currentTime = (val / 100) * vid.duration;
+}
+
+function changeBrightness(val) {
+  const vid = document.getElementById('activeVideo');
+  if (vid) vid.style.filter = `brightness(${val}%)`;
+}
+
+function changeSpeed(val) {
+  const vid = document.getElementById('activeVideo');
+  if (vid) vid.playbackRate = parseFloat(val);
+}
+
+function changeQuality(q) {
+  const vid = document.getElementById('activeVideo');
+  const t = vid ? vid.currentTime : 0;
+  loadVideoSource(q);
+  const newVid = document.getElementById('activeVideo');
+  if (newVid && t > 0) newVid.currentTime = t;
+}
+
+async function toggleMiniPlayer() {
+  const vid = document.getElementById('activeVideo');
+  if (vid && document.pictureInPictureEnabled && !isMiniMode) {
+    try { await vid.requestPictureInPicture(); closeFullscreenPlayer(); return; } catch (e) {}
+  }
+  const fs = document.getElementById('playerFullscreen');
+  if (!isMiniMode) {
+    isMiniMode = true;
+    fs.style.inset = 'auto 12px 16px auto';
+    fs.style.width = '240px';
+    fs.style.height = '145px';
+    fs.style.borderRadius = '12px';
+    fs.style.border = '2px solid #ff5500';
+    document.getElementById('playerBottomBar').style.display = 'none';
+    document.getElementById('tapLeft').style.display = 'none';
+    document.getElementById('tapRight').style.display = 'none';
+    document.getElementById('playerTitle').style.display = 'none';
+    document.getElementById('miniBtn').innerText = '⛶ Развернуть';
+  } else {
+    restoreFullPlayer();
+  }
+}
+
 function restoreFullPlayer() {
-isMiniMode = false;
-const fs = document.getElementById('playerFullscreen');
-fs.style.inset = '0';
-fs.style.width = '100%';
-fs.style.height = '100%';
-fs.style.borderRadius = '0';
-fs.style.border = 'none';
-document.getElementById('playerBottomBar').style.display = 'block';
-document.getElementById('tapLeft').style.display = 'flex';
-document.getElementById('tapRight').style.display = 'flex';
-document.getElementById('playerTitle').style.display = 'inline';
-document.getElementById('miniBtn').innerText = '🗗 Мини-окно';
+  isMiniMode = false;
+  const fs = document.getElementById('playerFullscreen');
+  fs.style.inset = '0';
+  fs.style.width = '100%';
+  fs.style.height = '100%';
+  fs.style.borderRadius = '0';
+  fs.style.border = 'none';
+  document.getElementById('playerBottomBar').style.display = 'block';
+  document.getElementById('tapLeft').style.display = 'flex';
+  document.getElementById('tapRight').style.display = 'flex';
+  document.getElementById('playerTitle').style.display = 'inline';
+  document.getElementById('miniBtn').innerText = '🗗 Мини-окно';
 }
+
 function closeFullscreenPlayer() {
-if (isMiniMode) restoreFullPlayer();
-document.getElementById('playerStage').innerHTML = '';
-document.getElementById('playerFullscreen').style.display = 'none';
+  if (isMiniMode) restoreFullPlayer();
+  document.getElementById('playerStage').innerHTML = '';
+  document.getElementById('playerFullscreen').style.display = 'none';
 }
-renderGrid(); 
+
+renderGrid();
 </script>
 </body>
 </html>
