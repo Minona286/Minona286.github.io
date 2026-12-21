@@ -1,8 +1,10 @@
 const IA_DOMAIN = ["arc", "hive", ".", "org"].join("");
 const CDN_DOMAIN = ["cdn", "js.", "cloud", "flare", ".", "com"].join("");
+const PROXY_DOMAIN = ["cors", "proxy", ".", "io"].join("");
 const SVG_NS = ["ht", "tp:", "//", "www.", "w3.", "org/2000/svg"].join("");
 
 const IA_HOST = "https://" + IA_DOMAIN;
+const PROXY_PREFIX = "https://" + PROXY_DOMAIN + "/?";
 const CDN_JSZIP = "https://" + CDN_DOMAIN + "/ajax/libs/jszip/3.10.1/jszip.min.js";
 
 const DB_NAME = "mcpeHLE_v1_Storage";
@@ -13,6 +15,16 @@ const ICON_DEMO = "assets/icons/demo.png";
 let db = null;
 let archiveList = [];
 let abortCtrl = null;
+
+async function smartFetch(targetUrl, options) {
+  try {
+    const res = await fetch(targetUrl, options);
+    if (res.ok) return res;
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+  }
+  return fetch(PROXY_PREFIX + encodeURIComponent(targetUrl), options);
+}
 
 function loadJSZip() {
   return new Promise((resolve) => {
@@ -75,15 +87,15 @@ async function fetchArchiveBuilds() {
   const statusEl = document.getElementById("desktop-status");
   statusEl.textContent = "Loading MCPE builds from Archive...";
   try {
-    const q = encodeURIComponent('title:("Minecraft Pocket Edition") AND mediatype:(software)');
-    const searchUrl = IA_HOST + "/advancedsearch.php?q=" + q + "&fl[]=identifier&fl[]=title&fl[]=description&rows=45&page=1&output=json";
-    const res = await fetch(searchUrl);
+    const q = encodeURIComponent('title:("Minecraft Pocket Edition") AND (0.1 OR 0.2 OR 0.3 OR 0.4 OR 0.5 OR 0.6 OR 0.7 OR 0.8)');
+    const searchUrl = IA_HOST + "/advancedsearch.php?q=" + q + "&fl[]=identifier&fl[]=title&fl[]=description&rows=60&page=1&output=json";
+    const res = await smartFetch(searchUrl);
     const data = await res.json();
     const docs = (data.response && data.response.docs) ? data.response.docs : [];
 
     const items = [];
     for (const doc of docs) {
-      const m = doc.title.match(/0\.[1-9]\.\d+/);
+      const m = doc.title.match(/0\.[1-8]\.\d+/);
       if (!m) continue;
       const ver = m[0];
       const isDemo = /demo|lite|trial/i.test(doc.title);
@@ -96,12 +108,13 @@ async function fetchArchiveBuilds() {
       });
     }
     archiveList = items.sort((a, b) => a.version.localeCompare(b.version));
-    statusEl.textContent = "Available builds: " + archiveList.length;
+    statusEl.textContent = archiveList.length ? ("Available builds: " + archiveList.length) : "No builds found";
   } catch (e) {
     statusEl.textContent = "Offline mode (Archive unreachable)";
   }
   await renderGrid();
 }
+
 async function renderGrid() {
   const grid = document.getElementById("apps-grid");
   grid.innerHTML = "";
@@ -157,7 +170,7 @@ async function openAppDetails(app) {
 
   try {
     const metaUrl = IA_HOST + "/metadata/" + app.identifier;
-    const mRes = await fetch(metaUrl);
+    const mRes = await smartFetch(metaUrl);
     const mData = await mRes.json();
     if (mData.metadata && mData.metadata.description) {
       desc.textContent = Array.isArray(mData.metadata.description)
@@ -199,7 +212,7 @@ async function startInstallAndLaunch(app, url) {
 
   abortCtrl = new AbortController();
   try {
-    const res = await fetch(url, { signal: abortCtrl.signal });
+    const res = await smartFetch(url, { signal: abortCtrl.signal });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const total = +res.headers.get("Content-Length") || 0;
     const reader = res.body.getReader();
@@ -283,7 +296,7 @@ function triggerImport() { document.getElementById("apk-file-input").click(); }
 document.getElementById("apk-file-input").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  const m = file.name.match(/0\.[1-9]\.\d+/);
+  const m = file.name.match(/0\.[1-8]\.\d+/);
   const ver = m ? m[0] : "LOCAL";
   const rec = { id: "loc_" + Date.now(), version: ver, isDemo: /demo|lite/i.test(file.name), desc: "Локально импортированный APK.", blob: file };
   await saveCachedApp(rec);
@@ -326,3 +339,4 @@ window.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("lock-screen").classList.remove("hidden");
   }, 2200);
 });
+
