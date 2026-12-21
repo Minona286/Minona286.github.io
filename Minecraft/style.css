@@ -1,0 +1,49 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif; }
+html, body { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: #000; transition: opacity 0.6s ease, visibility 0.6s ease; }
+.screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+#splash-screen { z-index: 100; justify-content: center; align-items: center; }
+.splash-title { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.5px; }
+.splash-version { position: absolute; bottom: 26px; font-size: 0.85rem; color: #999; }
+
+#lock-screen { z-index: 80; justify-content: space-between; align-items: center; background: radial-gradient(circle at center, #14181f 0%, #000 85%); }
+.lock-top { width: 100%; padding: 46px 20px 20px; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%); }
+.lock-time { font-size: 4.1rem; font-weight: 200; line-height: 1; }
+.lock-date { margin-top: 8px; font-size: 0.95rem; color: #ccc; }
+.lock-hint { font-size: 0.82rem; color: #666; }
+.lock-bottom { width: 100%; padding: 22px 20px 34px; background: linear-gradient(0deg, rgba(255,255,255,0.07) 0%, transparent 100%); display: flex; justify-content: center; }
+.slider-track { position: relative; width: 100%; max-width: 340px; height: 56px; border-radius: 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 2px 8px rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.slider-label { font-size: 1.1rem; padding-left: 42px; background: linear-gradient(90deg, #666 0%, #fff 50%, #666 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 2.4s linear infinite; pointer-events: none; }
+@keyframes shimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+.slider-thumb { position: absolute; left: 4px; top: 4px; width: 66px; height: 46px; border-radius: 10px; background: linear-gradient(180deg, #fff 0%, #ccc 100%); display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+
+#desktop-screen { z-index: 50; padding: 14px 14px 12px; justify-content: space-between; }
+.desktop-header { text-align: center; font-size: 0.8rem; color: #888; padding-bottom: 8px; }
+.apps-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 16px 12px; align-content: start; padding: 6px 4px 16px; }
+.app-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+.app-item:active { transform: scale(0.93); }
+.icon-box { position: relative; width: 66px; height: 66px; border-radius: 15px; overflow: hidden; background: #1c1c1c; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.7); }
+.icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dot-ready { position: absolute; bottom: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #4caf50; border: 1.5px solid #000; }
+.ver-label { margin-top: 6px; font-size: 0.78rem; font-weight: 500; color: #eaeaea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 74px; }
+
+.bottom-controls { width: 100%; max-width: 420px; margin: 0 auto; padding-top: 8px; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.hle-btn { background: #fff; color: #000; border: none; border-radius: 999px; padding: 11px 10px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+.hle-btn:active { opacity: 0.8; }
+.btn-dark { background: #333; color: #fff; }
+.btn-sm { padding: 4px 12px; font-size: 0.8rem; }
+.version-footer { text-align: right; font-size: 0.75rem; color: #888; margin-top: 6px; }
+
+.modal-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal-overlay.hidden { display: none; }
+.modal-box { width: 100%; max-width: 360px; background: #141414; border: 1px solid #2c2c2c; border-radius: 20px; padding: 18px; text-align: center; }
+.modal-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+.modal-sub { font-size: 0.78rem; color: #888; margin-bottom: 10px; }
+.modal-desc { font-size: 0.82rem; color: #ccc; line-height: 1.4; max-height: 140px; overflow-y: auto; text-align: left; background: #0d0d0d; padding: 10px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #222; white-space: pre-wrap; }
+.progress-wrap { width: 100%; height: 8px; background: #252525; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+.progress-bar { width: 0%; height: 100%; background: #4caf50; transition: width 0.15s linear; }
+#runtime-screen { z-index: 150; background: #000; justify-content: space-between; }
+.runtime-topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0d0d0d; border-bottom: 1px solid #222; font-size: 0.82rem; }
+#runtime-log { flex: 1; padding: 14px; font-family: monospace; font-size: 0.78rem; color: #4caf50; overflow-y: auto; white-space: pre-wrap; line-height: 1.45; }
