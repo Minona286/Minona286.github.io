@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mcpeHLE v1.0.0 — Minona286</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="splash-screen" class="screen">
+    <div class="splash-title">Made by Minona286</div>
+    <div class="splash-version">v1.0.0</div>
+  </div>
+
+  <div id="lock-screen" class="screen hidden">
+    <div class="lock-top">
+      <div class="lock-time" id="lock-time">12:00</div>
+      <div class="lock-date" id="lock-date">Monday, December 21</div>
+    </div>
+    <div class="lock-hint">mcpeHLE Environment</div>
+    <div class="lock-bottom">
+      <div class="slider-track" id="slider-track">
+        <div class="slider-label">slide to unlock</div>
+        <div class="slider-thumb" id="slider-thumb">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#333"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="desktop-screen" class="screen hidden">
+    <div class="desktop-header" id="desktop-status">Scanning Archive...</div>
+    <div class="apps-grid" id="apps-grid"></div>
+    <div class="bottom-controls">
+      <div class="btn-grid">
+        <button class="hle-btn" onclick="openStorage()">Cache manager</button>
+        <button class="hle-btn" onclick="triggerImport()">Import APK</button>
+        <button class="hle-btn" onclick="fetchArchiveBuilds()">Sync Archive</button>
+        <button class="hle-btn" onclick="lockDevice()">Lock screen</button>
+      </div>
+      <div class="version-footer">mcpeHLE v1.0.0</div>
+    </div>
+  </div>
+  <input type="file" id="apk-file-input" accept=".apk" style="display:none;" />
+
+  <div id="info-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title" id="info-title">v0.0.0</div>
+      <div class="modal-sub" id="info-meta">Loading...</div>
+      <div class="modal-desc" id="info-desc">Loading description...</div>
+      <div id="dl-area" style="display:none;margin-bottom:12px;">
+        <div class="progress-wrap"><div class="progress-bar" id="dl-bar"></div></div>
+        <div style="font-size:0.75rem;color:#aaa;" id="dl-pct">0%</div>
+      </div>
+      <div class="btn-grid">
+        <button class="hle-btn" id="install-play-btn">Установить</button>
+        <button class="hle-btn btn-dark" onclick="closeModals()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="storage-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">IndexedDB Storage</div>
+      <div class="modal-sub" id="storage-info">0 MB used</div>
+      <div class="btn-grid">
+        <button class="hle-btn" onclick="clearAllCache()">Очистить всё</button>
+        <button class="hle-btn btn-dark" onclick="closeModals()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="runtime-screen" class="screen hidden">
+    <div class="runtime-topbar">
+      <span id="runtime-title">mcpeHLE</span>
+      <button class="hle-btn btn-sm" onclick="exitRuntime()">Exit</button>
+    </div>
+    <div id="runtime-log"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
