@@ -200,7 +200,11 @@ function renderStep() {
   if (!step) return;
 
   typeText(step.text);
-  if (window.applyScene) window.applyScene(step, btnMeta, actor, actorTop, actorSide, eyeIris, propLayer);
+ actorTop.querySelectorAll('svg, div').forEach(el => { if (!el.classList.contains('eye-wrap')) el.remove(); });
+const handledYellow = window.applyYellowFX && window.applyYellowFX(step, actor, actorTop, actorSide, eyeIris, propLayer, gameScreen);
+if (!handledYellow && window.applyScene) {
+  window.applyScene(step, btnMeta, actor, actorTop, actorSide, eyeIris, propLayer);
+}
 
   eyeWrap.className = 'eye-wrap';
   eyePupil.style.transform = 'scale(1)';
