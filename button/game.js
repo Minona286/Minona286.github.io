@@ -1,24 +1,29 @@
 let state = {
-  sound: true,
+  music: localStorage.getItem('rb_music') === '1',
+  sfx: localStorage.getItem('rb_sfx') !== '0',
+  vibro: localStorage.getItem('rb_vibro') !== '0',
   currentId: 'red',
   completed: JSON.parse(localStorage.getItem('rb_completed') || '{}'),
   idx: 0,
   typingTimer: null,
-  locked: false
+  locked: false,
+  musicTimer: null
 };
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
+function vibrate(ms) {
+  if (state.vibro && navigator.vibrate) navigator.vibrate(ms);
+}
+
 function playTone(freqStart, freqEnd, type, duration, vol) {
-  if (!state.sound) return;
+  if (!state.sfx) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
-  if (freqEnd) {
-    osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
-  }
+  if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
   gain.gain.setValueAtTime(vol, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
   osc.connect(gain);
@@ -31,39 +36,34 @@ function playClickSound() { playTone(165, 60, 'sine', 0.065, 0.2); }
 function playBlipSound() { playTone(640 + Math.random() * 140, null, 'triangle', 0.025, 0.04); }
 function playRippleSound() { playTone(320, 520, 'sine', 0.18, 0.08); }
 
+function updateMusicLoop() {
+  clearInterval(state.musicTimer);
+  if (!state.music) return;
+  const notes = new Array(261.63, 329.63, 392.0, 493.88, 392.0, 329.63);
+  let step = 0;
+  state.musicTimer = setInterval(() => {
+    if (!state.music || document.hidden) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(notes.at(step % notes.length), audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.4);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 1.4);
+    step++;
+  }, 1500);
+}
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-function renderMenuSVG(btn) {
-  if (btn.eyeType === 'split') {
-    return `<svg width="82" height="86" viewBox="0 0 82 86">
-      <path d="M41 4 A34 34 0 0 0 41 72 Z" fill="#ffd41f"/>
-      <path d="M41 4 A34 34 0 0 1 41 72 Z" fill="#1a1c1e"/>
-      <circle cx="27" cy="36" r="8" fill="#fff"/><circle cx="28" cy="36" r="4.5" fill="#3182ce"/><circle cx="28" cy="36" r="2" fill="#111"/>
-      <circle cx="55" cy="36" r="8" fill="#fff"/><circle cx="54" cy="36" r="4.5" fill="#805ad5"/><circle cx="54" cy="36" r="2" fill="#111"/>
-    </svg>`;
-  }
-  let eye = `<path d="M23 37 Q41 23 59 37 Q41 51 23 37 Z" fill="#fff"/>
-    <circle cx="41" cy="37" r="6.5" fill="${btn.iris}"/><circle cx="41" cy="37" r="3" fill="#111"/>`;
-  if (btn.eyeType === 'smile') {
-    eye = `<circle cx="41" cy="34" r="10" fill="#fff"/><circle cx="41" cy="34" r="5.5" fill="${btn.iris}"/>
-      <circle cx="41" cy="34" r="2.5" fill="#111"/>
-      <path d="M31 47 Q36 52 41 47 Q46 52 51 47" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>`;
-  } else if (btn.eyeType === 'squint') {
-    eye = `<ellipse cx="41" cy="37" rx="16" ry="5.5" fill="#fff"/><circle cx="41" cy="37" r="4" fill="${btn.iris}"/><circle cx="41" cy="37" r="1.8" fill="#111"/>`;
-  } else if (btn.eyeType === 'round') {
-    eye = `<circle cx="41" cy="37" r="11" fill="#fff"/><circle cx="42" cy="37" r="6" fill="${btn.iris}"/><circle cx="42" cy="37" r="2.8" fill="#111"/>`;
-  }
-  return `<svg width="82" height="86" viewBox="0 0 82 86">
-    <ellipse cx="41" cy="46" rx="34" ry="34" fill="${btn.side}"/>
-    <ellipse cx="41" cy="37" rx="34" ry="34" fill="${btn.top}"/>
-    ${eye}
-  </svg>`;
 }
 
 function renderMenu() {
@@ -86,10 +86,32 @@ function renderMenu() {
     const label = hasStory ? (isDone ? 'Ещё раз' : 'Играть') : '▶ 0/2';
 
     card.innerHTML = `${lock}
-      <div class="card-preview">${renderMenuSVG(btn)}</div>
+      <div class="card-preview">${window.renderMenuCardSVG(btn)}</div>
       <div class="card-name">${btn.name}</div>
       <button class="card-action ${hasStory && isDone ? 'orange' : 'blue'}">${label}</button>`;
-    card.onclick = () => hasStory ? startGame(btn.id) : showToast(`Кнопка «${btn.name}» скоро будет добавлена!`);
+
+    const preview = card.querySelector('.card-preview');
+    const cap = card.querySelector('.menu-btn-cap');
+    preview.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      playClickSound();
+      vibrate(14);
+      if (cap) {
+        cap.style.transform = 'translateY(6px)';
+        setTimeout(() => { cap.style.transform = 'translateY(0px)'; }, 110);
+      }
+    });
+
+    card.addEventListener('click', () => {
+      if (hasStory) {
+        startGame(btn.id);
+      } else {
+        playClickSound();
+        vibrate(10);
+        showToast(`Кнопка «${btn.name}» скоро будет добавлена!`);
+      }
+    });
+
     grid.appendChild(card);
   });
 
@@ -98,6 +120,28 @@ function renderMenu() {
   document.getElementById('bpProgressText').textContent = `Накоплено ${Math.round((doneCount / 24) * 100)}%`;
 }
 
+function updateAllEyes(clientX, clientY) {
+  if (!menuScreen.classList.contains('hidden')) {
+    document.querySelectorAll('.menu-pupil').forEach(p => {
+      const rect = p.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      const angle = Math.atan2(dy, dx);
+      const dist = Math.min(4.2, Math.hypot(dx, dy) / 28);
+      p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist * 0.7}px)`;
+    });
+  } else {
+    const rect = eyeWrap.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    const angle = Math.atan2(dy, dx);
+    const dist = Math.min(18, Math.hypot(dx, dy) / 12);
+    eyeIris.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist * 0.55}px))`;
+  }
+}
+
+window.addEventListener('pointermove', (e) => updateAllEyes(e.clientX, e.clientY));
+window.addEventListener('pointerdown', (e) => updateAllEyes(e.clientX, e.clientY));
 const menuScreen = document.getElementById('menuScreen');
 const gameScreen = document.getElementById('gameScreen');
 const actor = document.getElementById('actor');
@@ -120,11 +164,11 @@ function spawnRipple() {
 }
 
 function spawnConfetti() {
-  const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68'];
+  const colors = new Array('#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68');
   for (let i = 0; i < 26; i++) {
     const c = document.createElement('div');
     c.className = 'confetti-piece';
-    c.style.background = colors[i % colors.length];
+    c.style.background = colors.at(i % colors.length);
     c.style.setProperty('--tx', (Math.random() - 0.5) * 260 + 'px');
     c.style.setProperty('--ty', (Math.random() - 0.5) * 260 + 'px');
     document.getElementById('arena').appendChild(c);
@@ -150,15 +194,13 @@ function typeText(text) {
 }
 
 function renderStep() {
-  const script = window.BUTTON_STORIES[state.currentId] || [];
+  const script = window.BUTTON_STORIES[state.currentId] || new Array();
   const step = script.at(state.idx);
   const btnMeta = window.ALL_BUTTONS.find(b => b.id === state.currentId) || window.ALL_BUTTONS.at(0);
   if (!step) return;
 
   typeText(step.text);
-  if (window.applyScene) {
-    window.applyScene(step, btnMeta, actor, actorTop, actorSide, eyeIris, propLayer);
-  }
+  if (window.applyScene) window.applyScene(step, btnMeta, actor, actorTop, actorSide, eyeIris, propLayer);
 
   eyeWrap.className = 'eye-wrap';
   eyePupil.style.transform = 'scale(1)';
@@ -190,10 +232,7 @@ function renderStep() {
     state.locked = true;
     setTimeout(() => {
       gameScreen.classList.add('dark-mode');
-      setTimeout(() => {
-        gameScreen.classList.remove('dark-mode');
-        state.locked = false;
-      }, 1200);
+      setTimeout(() => { gameScreen.classList.remove('dark-mode'); state.locked = false; }, 1200);
     }, 700);
   }
 
@@ -202,11 +241,9 @@ function renderStep() {
     setTimeout(() => {
       actor.classList.add('pressed');
       playClickSound();
+      vibrate(18);
       spawnRipple();
-      setTimeout(() => {
-        actor.classList.remove('pressed');
-        state.locked = false;
-      }, 180);
+      setTimeout(() => { actor.classList.remove('pressed'); state.locked = false; }, 180);
     }, 550);
   }
 
@@ -214,10 +251,7 @@ function renderStep() {
     state.completed[state.currentId] = true;
     localStorage.setItem('rb_completed', JSON.stringify(state.completed));
     state.locked = true;
-    setTimeout(() => {
-      showToast('История завершена!');
-      closeGame();
-    }, 2200);
+    setTimeout(() => { showToast('История завершена!'); closeGame(); }, 2200);
   }
 }
 
@@ -229,6 +263,7 @@ function startGame(id = 'red') {
   menuScreen.classList.add('hidden');
   gameScreen.classList.remove('hidden');
   playClickSound();
+  vibrate(15);
   renderStep();
 }
 
@@ -242,33 +277,57 @@ function closeGame() {
 actor.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (state.locked) return;
-  const script = window.BUTTON_STORIES[state.currentId] || [];
+  const script = window.BUTTON_STORIES[state.currentId] || new Array();
   actor.classList.add('pressed');
   playClickSound();
+  vibrate(15);
   setTimeout(() => actor.classList.remove('pressed'), 100);
-
   if (state.idx < script.length - 1) {
     state.idx++;
     renderStep();
   }
 });
 
-window.addEventListener('pointermove', (e) => {
-  if (gameScreen.classList.contains('hidden')) return;
-  const rect = eyeWrap.getBoundingClientRect();
-  const dx = e.clientX - (rect.left + rect.width / 2);
-  const dy = e.clientY - (rect.top + rect.height / 2);
-  const angle = Math.atan2(dy, dx);
-  const dist = Math.min(18, Math.hypot(dx, dy) / 12);
-  eyeIris.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist * 0.55}px))`;
-});
+const settingsModal = document.getElementById('settingsModal');
+const optMusic = document.getElementById('optMusic');
+const optSfx = document.getElementById('optSfx');
+const optVibro = document.getElementById('optVibro');
 
+optMusic.checked = state.music;
+optSfx.checked = state.sfx;
+optVibro.checked = state.vibro;
+
+optMusic.onchange = () => {
+  state.music = optMusic.checked;
+  localStorage.setItem('rb_music', state.music ? '1' : '0');
+  updateMusicLoop();
+};
+
+optSfx.onchange = () => {
+  state.sfx = optSfx.checked;
+  localStorage.setItem('rb_sfx', state.sfx ? '1' : '0');
+  if (state.sfx) playClickSound();
+};
+
+optVibro.onchange = () => {
+  state.vibro = optVibro.checked;
+  localStorage.setItem('rb_vibro', state.vibro ? '1' : '0');
+  vibrate(20);
+};
+
+document.getElementById('optResetBtn').onclick = () => {
+  state.completed = {};
+  localStorage.removeItem('rb_completed');
+  renderMenu();
+  settingsModal.classList.add('hidden');
+  showToast('Прогресс сброшен');
+};
+
+document.getElementById('soundToggleBtn').onclick = () => settingsModal.classList.remove('hidden');
+settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); };
 document.getElementById('closeGameBtn').onclick = closeGame;
 document.getElementById('quickPlayRed').onclick = () => startGame('red');
 document.getElementById('bpPlayBtn').onclick = () => showToast('Откройте больше кнопок для «Большого нажатия»!');
-document.getElementById('soundToggleBtn').onclick = () => {
-  state.sound = !state.sound;
-    showToast(state.sound ? 'Звук включён' : 'Звук выключен');
-};
 
+updateMusicLoop();
 renderMenu();
