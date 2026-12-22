@@ -10,7 +10,7 @@
 
   <div id="menuScreen" class="screen">
     <div class="menu-header">
-      <button class="icon-btn" id="soundToggleBtn" title="Звук">⚙</button>
+      <button class="icon-btn" id="soundToggleBtn" title="Настройки">⚙</button>
       <div class="header-title-wrap">
         <h1 class="header-title">Выберите кнопку:</h1>
         <div class="header-sub" id="unlockedCounter">Открыто 1 из 24</div>
@@ -56,10 +56,42 @@
     </div>
   </div>
 
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="settings-card">
+      <h2 class="settings-title">Настройки</h2>
+
+      <div class="setting-row">
+        <span>Музыка</span>
+        <label class="switch">
+          <input type="checkbox" id="optMusic" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <span>Звуковые эффекты</span>
+        <label class="switch">
+          <input type="checkbox" id="optSfx" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <span>Вибрация</span>
+        <label class="switch">
+          <input type="checkbox" id="optVibro" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="setting-btn" id="optResetBtn">Сбросить прогресс</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
-  <script src="story.js"></script>
-   <script src="buttons.js"></script>
+  <script src="buttons.js"></script>
+  <script src="menu_render.js"></script>
   <script src="stories/red.js"></script>
   <script src="scenes.js"></script>
   <script src="game.js"></script>
