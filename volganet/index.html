@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ГИС «Образование Волгоградской области»</title>
+<style>
+:root{--p:#1a66b8;--pd:#134d8c;--pl:#e8f1fc;--bg:#f2f4f7;--t:#1c2430;--m:#6c7889;--b:#e1e6ed}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#111;color:var(--t);display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;position:relative}
+.hidden{display:none!important}
+
+/* Экран входа */
+.auth{background:#fff;min-height:100vh;padding:30px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.auth h1{font-size:18px;font-weight:500;color:#4a5568;margin:14px 0 18px;line-height:1.3}
+.roles{width:100%;max-width:280px;display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.rbtn{border:none;border-radius:4px;padding:10px 14px;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;cursor:pointer}
+.rbtn i{width:10px;height:10px;border:2px solid #fff;border-radius:50%;display:inline-block}
+.box{width:100%;max-width:330px;background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:16px;text-align:left;margin-bottom:14px}
+.box h3{font-size:15px;color:var(--pd);margin-bottom:10px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12px;color:var(--m);margin-bottom:4px}
+.fg input,.fg select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;background:#fff}
+.btn{width:100%;padding:11px;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.btn-p{background:var(--p);color:#fff}
+.btn-gh{background:#24292f;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:8px}
+.err{background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px;border-radius:6px;margin-bottom:10px;display:none}
+.note{font-size:11px;color:#c53030;max-width:300px;line-height:1.35;margin-top:8px}
+
+/* Шапка */
+.hdr{background:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b);position:sticky;top:0;z-index:20}
+.sch{display:flex;align-items:center;gap:10px}
+.sch-ico{width:36px;height:36px;background:var(--p);border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.sch-t{font-size:14px;font-weight:700}
+.sch-y{font-size:12px;color:var(--m)}
+.ico-row{display:flex;align-items:center;gap:12px;font-size:18px;color:var(--pd)}
+.badge{background:#2f9e44;color:#fff;font-size:10px;padding:1px 5px;border-radius:10px;vertical-align:top;margin-left:-6px}
+.subhdr{background:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.ptitle{font-size:21px;font-weight:700;display:flex;align-items:center;gap:8px}
+.ptitle::before{content:"";width:4px;height:20px;background:var(--p);border-radius:2px}
+.upill{background:#f1f5f9;color:var(--p);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+
+/* Дни недели */
+.days{background:#fff;padding:6px 12px 12px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--b)}
+.days::-webkit-scrollbar{display:none}
+.dchip{min-width:66px;padding:6px 8px;border-radius:10px;border:1px solid var(--b);background:#fff;text-align:center;cursor:pointer;flex-shrink:0}
+.dchip.act{background:var(--p);color:#fff;border-color:var(--p)}
+.dchip div:first-child{font-size:11px;opacity:.85}
+.dchip div:last-child{font-size:12px;font-weight:700;margin-top:2px}
+
+.dir-bar{background:#fef3c7;color:#92400e;font-size:12px;font-weight:600;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #fde68a}
+.main{flex:1;padding:10px 12px 84px}
+
+/* Карточки */
+.card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;gap:12px;align-items:flex-start}
+.lnum{font-size:16px;font-weight:700;color:var(--pd);width:18px}
+.lbody{flex:1;min-width:0}
+.lsubj{font-size:15px;font-weight:700;margin-bottom:3px}
+.lmeta{font-size:12px;color:var(--m);margin-bottom:7px}
+.lhw{display:flex;gap:6px;font-size:13px;color:var(--p);line-height:1.35}
+.gcol{display:flex;flex-direction:column;gap:6px}
+.gbox{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer}
+.g5{background:#dff5e3;color:#1e7e34}.g4{background:#e1effe;color:#1a56db}.g3{background:#fef3c7;color:#b45309}.g2{background:#fde8e8;color:#c81e1e}
+
+/* Главная ДЗ */
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;gap:10px}
+.dpill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:12px;white-space:nowrap}
+.dt{background:#fde8e8;color:#c81e1e}.dm{background:#def7ec;color:#03543f}
+
+/* Табель */
+.rtbl{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+.rtbl th,.rtbl td{border:1px solid #94a3b8;padding:6px 5px;text-align:center}
+.rtbl td:first-child{text-align:left;font-weight:500}
+.rtbl th{background:#f8fafc}
+
+/* Низ */
+.nav{position:fixed;bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid var(--b);display:flex;padding:6px 2px 8px;z-index:30}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--m);cursor:pointer}
+.ni.act{color:var(--p);font-weight:600}
+.ni span:first-child{font-size:17px}
+
+/* Модалка */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:18px 18px 24px;max-height:90vh;overflow-y:auto}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:8px 0}
+.lbl{font-size:12px;color:var(--m)}.val{font-size:15px;font-weight:500;margin-bottom:8px}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#c53030 0% 14%,#f6ad55 14% 43%,#9ae6b4 43% 86%,#2f5e3e 86% 100%);display:flex;align-items:center;justify-content:center;margin:12px auto}
+.hole{width:90px;height:90px;background:#fff;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ЭКРАН ВХОДА -->
+<div id="authView" class="auth">
+  <svg width="76" height="84" viewBox="0 0 80 88">
+    <path d="M40 4 L74 23 L74 65 L40 84 L6 65 L6 23 Z" fill="none" stroke="#1e62a8" stroke-width="5"/>
+    <path d="M16 58 L40 72 L64 58" fill="none" stroke="#d93025" stroke-width="5" stroke-linecap="round"/>
+    <text x="40" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1e62a8">госуслуги</text>
+    <text x="40" y="54" text-anchor="middle" font-size="5.5" fill="#4a5568">В СФЕРЕ ОБРАЗОВАНИЯ</text>
+  </svg>
+  <h1>Войти в ГИС «Образование Волгоградской области»</h1>
+
+  <div class="roles">
+    <button class="rbtn" style="background:#1e62a8" onclick="setRole('Родитель')"><i></i>Вход для родителей</button>
+    <button class="rbtn" style="background:#3f6d9c" onclick="setRole('Учащийся')"><i></i>Вход для учащихся</button>
+    <button class="rbtn" style="background:#c53030" onclick="setRole('Сотрудник')"><i></i>Вход для сотрудников</button>
+    <button class="rbtn" style="background:#2c6ea8" onclick="setRole('Администратор')"><i></i>Вход для администраторов</button>
+  </div>
+
+  <div class="box">
+    <h3 id="roleTitle">Авторизация (Учащийся)</h3>
+    <div id="loginErr" class="err">Неверный логин или пароль. Учётная запись не найдена.</div>
+    <div class="fg">
+      <label>Логин (юзернейм)</label>
+      <input id="inUser" type="text" placeholder="Введите логин" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>Пароль</label>
+      <input id="inPass" type="password" placeholder="Введите пароль">
+    </div>
+    <button class="btn btn-p" onclick="doLogin()">Войти в систему</button>
+    <a id="ghRegBtn" class="btn btn-gh" href="https://github.com/Minona286/Minona286.github.io/issues/new?title=%D0%97%D0%B0%D1%8F%D0%B2%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8E%20%D0%B2%20%D0%93%D0%98%D0%A1%20%D0%9E%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5&body=%D0%9F%D1%80%D0%BE%D1%88%D1%83%20%D0%B7%D0%B0%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D1%8C%3A%0A-%20%D0%96%D0%B5%D0%BB%D0%B0%D0%B5%D0%BC%D1%8B%D0%B9%20%D0%BB%D0%BE%D0%B3%D0%B8%D0%BD%3A%20%0A-%20%D0%9F%D0%B0%D1%80%D0%BE%D0%BB%D1%8C%3A%20%0A-%20%D0%98%D0%BC%D1%8F%20%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%BA%D0%B0%3A%20%0A-%20%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0%20%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%81%3A%20" target="_blank" rel="noopener">Зарегистрироваться (GitHub Issues)</a>
+  </div>
+
+  <div class="note">Вход разрешён только зарегистрированным пользователям. Нажмите «Зарегистрироваться» и создайте Issue с желаемым логином и паролем.</div>
+</div>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="appView" class="hidden">
+  <div class="hdr">
+    <div class="sch">
+      <div class="sch-ico">🏫</div>
+      <div>
+        <div class="sch-t" id="hdrSchool">МКОУ СШ №11</div>
+        <div class="sch-y">2026/2027 уч.год</div>
+      </div>
+    </div>
+    <div class="ico-row">
+      <span>🔔</span>
+      <span>✉️<b class="badge">32</b></span>
+      <span>💬</span>
+    </div>
+  </div>
+
+  <div class="subhdr">
+    <div class="ptitle" id="pageTitle">Дневник</div>
+    <div class="upill" id="userPill" onclick="openProfileEdit()">Дмитрий</div>
+  </div>
+
+  <div id="dirBar" class="dir-bar hidden">
+    <span>🎬 Режим режиссёра (нажмите на урок/оценку)</span>
+    <span id="dirStatus" style="text-decoration:underline;cursor:pointer" onclick="toggleDirMode()">Вкл</span>
+  </div>
+
+  <div id="daysBar" class="days"></div>
+
+  <div class="main" id="mainArea"></div>
+
+  <div class="nav">
+    <div class="ni" onclick="tab('menu',this)"><span>☰</span><span>Меню</span></div>
+    <div class="ni" onclick="tab('home',this)"><span>🏠</span><span>Главная</span></div>
+    <div class="ni act" onclick="tab('diary',this)"><span>📝</span><span>Дневник</span></div>
+    <div class="ni" onclick="tab('sched',this)"><span>📅</span><span>Расписание</span></div>
+    <div class="ni" onclick="tab('rep',this)"><span>📊</span><span>Отчёты</span></div>
+    <div class="ni" onclick="tab('more',this)"><span>⚙️</span><span>Ещё</span></div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div id="modalBg" class="mbg" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="modalBody"></div>
+</div>
+
+</div>
+
+<script>
+// === ЗАШИФРОВАННАЯ БАЗА ПОЛЬЗОВАТЕЛЕЙ (SHA-256) ===
+// admin / 80358035 уже добавлен со всеми правами
+const USERS = {
+  "admin": {
+    hash: "d63787aede2beffcd09a6e6bcebd288d12ac7ee9565d9ba9d79a3388720c9531",
+    name: "Администратор",
+    school: "МКОУ СШ №11",
+    cls: "6а",
+    isAdmin: true
+  }
+};
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+let curRole = "Учащийся";
+let curUser = null;
+let dirMode = false;
+let curTab = "diary";
+let curDayIdx = 0;
+
+let state = JSON.parse(localStorage.getItem("sgo_scene_v1")) || {
+  school: "МКОУ СШ №11",
+  student: "Дмитрий",
+  cls: "6а",
+  days: [
+    { dow: "пт", dom: "20 нояб.", lessons: [
+      { n:1, subj:"Русский язык .", time:"08:00 - 08:40", room:"Каб. 33/Рус. яз и лит-ра", hw:"п.42, упр. 277 или 278", teacher:"Иванова Мария Петровна", grades:[] },
+      { n:2, subj:"Литература", time:"08:50 - 09:30", room:"Каб. 33/Рус. яз и лит-ра", hw:"прочитать 14-19 гл., ответить на вопросы к главам", teacher:"Иванова Мария Петровна", grades:[{v:2, type:"Работа на уроке", w:10, avg:"3,57", dt:"20.11.2026 18:01"}] },
+      { n:3, subj:"Математика", time:"09:40 - 10:20", room:"Каб. 19/Математика", hw:"с. 80 алгоритм наизусть, № 2.265", teacher:"Смирнова Ольга Викторовна", grades:[{v:5, type:"Самостоятельная работа", w:15, avg:"4,12", dt:"20.11.2026 12:15"}] },
+      { n:4, subj:"История.", time:"10:40 - 11:20", room:"Каб. 28/История", hw:"§1, вопросы и задания к §.", teacher:"Козлов Сергей Андреевич", grades:[] }
+    ]},
+    { dow: "сб", dom: "21 нояб.", lessons: [
+      { n:1, subj:"Иностранный язык(английский)", time:"08:00 - 08:40", room:"Каб. 12", hw:"стр. 54 упр. 3", teacher:"Батанова Галина Джамалутдоновна", grades:[{v:2, type:"Работа на уроке", w:10, avg:"3,57", dt:"21.11.2026 18:01"}] },
+      { n:2, subj:"Физическая культура", time:"08:50 - 09:30", room:"Спортзал", hw:"комплекс 1", teacher:"Петров Игорь Николаевич", grades:[{v:5, type:"Норматив", w:10, avg:"4,60", dt:"21.11.2026 10:05"}] }
+    ]},
+    { dow: "пн", dom: "23 нояб.", lessons: [
+      { n:1, subj:"География", time:"08:00 - 08:40", room:"Каб. 24", hw:"§12 пересказ", teacher:"Соколова Елена Ивановна", grades:[{v:4, type:"Ответ у доски", w:10, avg:"3,90", dt:"23.11.2026 09:10"}] },
+      { n:2, subj:"Биология", time:"08:50 - 09:30", room:"Каб. 21", hw:"таблица в тетради", teacher:"Морозова Анна Сергеевна", grades:[] }
+    ]}
+  ],
+  finalRows: [
+    { subj:"История.", q1:"5", q2:"4", q3:"5", q4:"", year:"5" },
+    { subj:"Русский язык .", q1:"4", q2:"5", q3:"4", q4:"", year:"4" },
+    { subj:"Литература", q1:"4", q2:"5", q3:"3", q4:"", year:"4" },
+    { subj:"Математика", q1:"4", q2:"4", q3:"5", q4:"", year:"4" },
+    { subj:"Английский язык", q1:"4", q2:"4", q3:"3", q4:"", year:"4" },
+    { subj:"Биология", q1:"5", q2:"4", q3:"4", q4:"", year:"4" },
+    { subj:"Физическая культура", q1:"5", q2:"5", q3:"5", q4:"", year:"5" }
+  ]
+};
+
+function saveState(){ localStorage.setItem("sgo_scene_v1", JSON.stringify(state)); }
+
+function setRole(r){
+  curRole = r;
+  document.getElementById("roleTitle").textContent = "Авторизация (" + r + ")";
+}
+
+async function doLogin(){
+  const u = document.getElementById("inUser").value.trim().toLowerCase();
+  const p = document.getElementById("inPass").value;
+  const err = document.getElementById("loginErr");
+  const rec = USERS[u];
+  if(!rec){ err.style.display="block"; return; }
+  const h = await sha256(p);
+  if(h !== rec.hash){ err.style.display="block"; return; }
+
+  err.style.display="none";
+  curUser = { login: u, ...rec };
+  if(rec.name && state.student === "Дмитрий" && u !== "admin") state.student = rec.name;
+  if(rec.school) state.school = rec.school;
+
+  document.getElementById("authView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+
+  if(curUser.isAdmin || curRole === "Администратор" || curRole === "Сотрудник"){
+    dirMode = true;
+    document.getElementById("dirBar").classList.remove("hidden");
+    document.getElementById("dirStatus").textContent = "Вкл (нажми чтобы скрыть)";
+  }
+  renderAll();
+}
+
+function toggleDirMode(){
+  dirMode = !dirMode;
+  document.getElementById("dirStatus").textContent = dirMode ? "Вкл (нажми чтобы скрыть)" : "Выкл";
+  renderMain();
+}
+
+function tab(t, el){
+  curTab = t;
+  document.querySelectorAll(".ni").forEach(x=>x.classList.remove("act"));
+  if(el) el.classList.add("act");
+  const titles = {menu:"Меню",home:"Главная",diary:"Дневник",sched:"Расписание",rep:"Итоговые и отчёты",more:"Ещё"};
+  document.getElementById("pageTitle").textContent = titles[t];
+  document.getElementById("daysBar").style.display = (t==="diary"||t==="sched") ? "flex" : "none";
+  renderMain();
+}
+
+function renderAll(){
+  document.getElementById("hdrSchool").textContent = state.school;
+  document.getElementById("userPill").textContent = state.student;
+  const db = document.getElementById("daysBar");
+  db.innerHTML = state.days.map((d,i)=>`
+    <div class="dchip ${i===curDayIdx?'act':''}" onclick="curDayIdx=${i};renderAll()">
+      <div>${d.dow}</div><div>${d.dom}</div>
+    </div>`).join("");
+  renderMain();
+}
+
+function gClass(v){ return v==5?"g5":v==4?"g4":v==3?"g3":"g2"; }
+
+function renderMain(){
+  const m = document.getElementById("mainArea");
+  const day = state.days[curDayIdx];
+
+  if(curTab === "diary" || curTab === "sched"){
+    let html = day.lessons.map((l, idx) => `
+      <div class="card">
+        <div class="lnum">${l.n}</div>
+        <div class="lbody" onclick="editLesson(${idx})">
+          <div class="lsubj">${l.subj}</div>
+          <div class="lmeta">${l.time} · ${l.room}</div>
+          <div class="lhw"><span>🏠</span><span>${l.hw || "без дз"}</span></div>
+        </div>
+        ${curTab==="diary" ? `<div class="gcol">
+          ${l.grades.map((g,gi)=>`<div class="gbox ${gClass(g.v)}" onclick="openGrade(${idx},${gi})">${g.v}</div>`).join("")}
+          ${dirMode ? `<div class="gbox" style="border:1px dashed #94a3b8;color:#64748b;font-size:18px" onclick="addGrade(${idx})">+</div>` : ""}
+        </div>` : ""}
+      </div>`).join("");
+    if(dirMode){
+      html += `<button class="btn btn-p" onclick="addLesson()">+ Добавить урок в этот день</button>`;
+    }
+    m.innerHTML = html;
+  }
+  else if(curTab === "home"){
+    let rows = "";
+    state.days.forEach((d,di)=>{
+      d.lessons.forEach((l,li)=>{
+        if(l.hw){
+          rows += `<div class="hrow" onclick="curDayIdx=${di};editLesson(${li})">
+            <div><div style="font-weight:700;font-size:14px">${l.subj}</div><div style="font-size:13px;color:var(--m)">${l.hw}</div></div>
+            <span class="dpill ${di===0?'dt':'dm'}">${di===0?'сегодня ('+d.dow+')':'завтра ('+d.dow+')'}</span>
+          </div>`;
+        }
+      });
+    });
+    m.innerHTML = `<div style="background:#fff;border-radius:14px;padding:14px"><h3 style="margin-bottom:8px">Домашние задания</h3>${rows}</div>`;
+  }
+  else if(curTab === "rep"){
+    let trs = state.finalRows.map((r,i)=>`
+      <tr onclick="editFinal(${i})">
+        <td>${r.subj}</td><td>${r.q1}</td><td>${r.q2}</td><td>${r.q3}</td><td>${r.q4}</td><td style="font-weight:700">${r.year}</td>
+      </tr>`).join("");
+    m.innerHTML = `<div style="background:#fff;border-radius:12px;padding:10px;overflow-x:auto">
+      <div style="font-size:12px;color:var(--m);margin-bottom:8px">${dirMode?"Нажмите на строку предмета, чтобы изменить четвертные и годовые оценки":"Итоговые оценки за 2026/2027 уч. год"}</div>
+      <table class="rtbl"><tr><th>Предмет</th><th>1 чт</th><th>2 чт</th><th>3 чт</th><th>4 чт</th><th>Год</th></tr>${trs}</table>
+      ${dirMode?`<button class="btn btn-p" style="margin-top:10px" onclick="addFinalRow()">+ Добавить предмет в табель</button>`:""}
+    </div>`;
+  }
+  else {
+    m.innerHTML = `<div style="background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:14px">Пользователь: <b>${curUser.login}</b> (${curUser.isAdmin?"Полные права":"Ученик"})</div>
+      <button class="btn btn-p" onclick="toggleDirMode();document.getElementById('dirBar').classList.remove('hidden')">🎬 Переключить режим режиссёра (${dirMode?"ВКЛ":"ВЫКЛ"})</button>
+      <button class="btn" style="background:#e2e8f0" onclick="openProfileEdit()">✏️ Изменить имя ученика и школу</button>
+      ${curUser.isAdmin ? `<button class="btn" style="background:#dbeafe;color:#1e40af" onclick="openHashGen()">🔐 Генератор хэша для новых юзеров (GitHub)</button>` : ""}
+      <button class="btn" style="background:#fee2e2;color:#b91c1c" onclick="location.reload()">🚪 Выйти из аккаунта</button>
+    </div>`;
+  }
+}
+
+function openGrade(li, gi){
+  const l = state.days[curDayIdx].lessons[li];
+  const g = l.grades[gi];
+  let editHtml = dirMode ? `
+    <div style="background:#fef3c7;padding:10px;border-radius:8px;margin-top:10px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">Редактировать оценку (сценка):</div>
+      <div class="grid2">
+        <select id="egVal"><option ${g.v==5?'selected':''}>5</option><option ${g.v==4?'selected':''}>4</option><option ${g.v==3?'selected':''}>3</option><option ${g.v==2?'selected':''}>2</option></select>
+        <input id="egType" value="${g.type}">
+      </div>
+      <div class="grid2">
+        <input id="egW" value="${g.w}" placeholder="Вес">
+        <input id="egDt" value="${g.dt}" placeholder="Дата/время">
+      </div>
+      <button class="btn btn-p" onclick="saveGrade(${li},${gi})">Сохранить оценку</button>
+      <button class="btn" style="background:#fee2e2;color:#b91c1c" onclick="delGrade(${li},${gi})">Удалить оценку</button>
+    </div>` : "";
+
+  showModal(`<div class="shead"><h3>Информация о задании</h3><button style="border:none;background:none;font-size:22px;cursor:pointer" onclick="closeModal()">✕</button></div>
+    <div class="lbl">Предмет</div><div class="val">${state.cls}/${l.subj}</div>
+    <div class="lbl">Учитель</div><div class="val">${l.teacher}</div>
+    <div class="grid2">
+      <div><div class="lbl">Дата урока</div><div class="val">${state.days[curDayIdx].dom} 2026</div></div>
+      <div><div class="lbl">Тип задания</div><div class="val">${g.type}</div></div>
+      <div><div class="lbl">Вес</div><div class="val">${g.w}</div></div>
+      <div><div class="lbl">Оценка</div><div class="val">${g.v}</div></div>
+      <div><div class="lbl">Время выставления</div><div class="val">${g.dt}</div></div>
+      <div><div class="lbl">Средний балл класса</div><div class="val">${g.avg}</div></div>
+    </div>
+    <div class="lbl">Оценки класса</div>
+    <div class="donut"><div class="hole"></div></div>
+    ${editHtml}
+    <button class="btn" style="border:1px solid #cbd5e1;background:#fff;margin-top:10px" onclick="closeModal()">Закрыть</button>`);
+}
+
+function saveGrade(li,gi){
+  const g = state.days[curDayIdx].lessons[li].grades[gi];
+  g.v = Number(document.getElementById("egVal").value);
+  g.type = document.getElementById("egType").value;
+  g.w = document.getElementById("egW").value;
+  g.dt = document.getElementById("egDt").value;
+  saveState(); closeModal(); renderMain();
+}
+function delGrade(li,gi){
+  state.days[curDayIdx].lessons[li].grades.splice(gi,1);
+  saveState(); closeModal(); renderMain();
+}
+function addGrade(li){
+  state.days[curDayIdx].lessons[li].grades.push({v:5,type:"Работа на уроке",w:10,avg:"4,20",dt:"21.11.2026 14:00"});
+  saveState(); renderMain();
+}
+
+function editLesson(li){
+  if(!dirMode) return;
+  const l = state.days[curDayIdx].lessons[li];
+  showModal(`<div class="shead"><h3>Редактировать урок</h3><button style="border:none;background:none;font-size:22px;cursor:pointer" onclick="closeModal()">✕</button></div>
+    <div class="fg"><label>Предмет</label><input id="elSubj" value="${l.subj}"></div>
+    <div class="fg"><label>Время</label><input id="elTime" value="${l.time}"></div>
+    <div class="fg"><label>Кабинет</label><input id="elRoom" value="${l.room}"></div>
+    <div class="fg"><label>Домашнее задание</label><input id="elHw" value="${l.hw}"></div>
+    <div class="fg"><label>Учитель</label><input id="elTeach" value="${l.teacher}"></div>
+    <button class="btn btn-p" onclick="saveLesson(${li})">Сохранить</button>
+    <button class="btn" style="background:#fee2e2;color:#b91c1c" onclick="state.days[curDayIdx].lessons.splice(${li},1);saveState();closeModal();renderMain()">Удалить урок</button>`);
+}
+function saveLesson(li){
+  const l = state.days[curDayIdx].lessons[li];
+  l.subj = document.getElementById("elSubj").value;
+  l.time = document.getElementById("elTime").value;
+  l.room = document.getElementById("elRoom").value;
+  l.hw = document.getElementById("elHw").value;
+  l.teacher = document.getElementById("elTeach").value;
+  saveState(); closeModal(); renderMain();
+}
+function addLesson(){
+  const d = state.days[curDayIdx].lessons;
+  d.push({n:d.length+1,subj:"Новый предмет",time:"12:00 - 12:40",room:"Каб. 10",hw:"без дз",teacher:"Учитель",grades:[]});
+  saveState(); renderMain();
+}
+
+function editFinal(i){
+  if(!dirMode) return;
+  const r = state.finalRows[i];
+  showModal(`<div class="shead"><h3>Итоговые: ${r.subj}</h3><button style="border:none;background:none;font-size:22px;cursor:pointer" onclick="closeModal()">✕</button></div>
+    <div class="fg"><label>Предмет</label><input id="fqs" value="${r.subj}"></div>
+    <div class="grid2">
+      <div class="fg"><label>1 четверть</label><input id="fq1" value="${r.q1}"></div>
+      <div class="fg"><label>2 четверть</label><input id="fq2" value="${r.q2}"></div>
+      <div class="fg"><label>3 четверть</label><input id="fq3" value="${r.q3}"></div>
+      <div class="fg"><label>4 четверть</label><input id="fq4" value="${r.q4}"></div>
+    </div>
+    <div class="fg"><label>Годовая</label><input id="fqy" value="${r.year}"></div>
+    <button class="btn btn-p" onclick="saveFinal(${i})">Сохранить</button>`);
+}
+function saveFinal(i){
+  const r = state.finalRows[i];
+  r.subj=document.getElementById("fqs").value;
+  r.q1=document.getElementById("fq1").value; r.q2=document.getElementById("fq2").value;
+  r.q3=document.getElementById("fq3").value; r.q4=document.getElementById("fq4").value;
+  r.year=document.getElementById("fqy").value;
+  saveState(); closeModal(); renderMain();
+}
+function addFinalRow(){
+  state.finalRows.push({subj:"Новый предмет",q1:"5",q2:"5",q3:"5",q4:"",year:"5"});
+  saveState(); renderMain();
+}
+
+function openProfileEdit(){
+  if(!dirMode) return;
+  showModal(`<div class="shead"><h3>Профиль для сценки</h3><button style="border:none;background:none;font-size:22px;cursor:pointer" onclick="closeModal()">✕</button></div>
+    <div class="fg"><label>Имя ученика</label><input id="epName" value="${state.student}"></div>
+    <div class="fg"><label>Школа</label><input id="epSch" value="${state.school}"></div>
+    <div class="fg"><label>Класс</label><input id="epCls" value="${state.cls}"></div>
+    <button class="btn btn-p" onclick="state.student=document.getElementById('epName').value;state.school=document.getElementById('epSch').value;state.cls=document.getElementById('epCls').value;saveState();closeModal();renderAll()">Применить</button>`);
+}
+
+function openHashGen(){
+  showModal(`<div class="shead"><h3>Добавить юзера из GitHub Issue</h3><button style="border:none;background:none;font-size:22px;cursor:pointer" onclick="closeModal()">✕</button></div>
+    <div class="fg"><label>Логин из заявки</label><input id="hgU" placeholder="user1"></div>
+    <div class="fg"><label>Пароль из заявки</label><input id="hgP" placeholder="12345"></div>
+    <div class="fg"><label>Имя ученика</label><input id="hgN" placeholder="Иван"></div>
+    <button class="btn btn-p" onclick="genUserCode()">Сгенерировать код для USERS</button>
+    <textarea id="hgOut" rows="6" style="width:100%;margin-top:10px;font-size:11px;padding:8px" readonly></textarea>`);
+}
+async function genUserCode(){
+  const u = document.getElementById("hgU").value.trim().toLowerCase();
+  const p = document.getElementById("hgP").value;
+  const n = document.getElementById("hgN").value.trim() || u;
+  const h = await sha256(p);
+  document.getElementById("hgOut").value = `"${u}": {\n  hash: "${h}",\n  name: "${n}",\n  school: "МКОУ СШ №11",\n  cls: "6а",\n  isAdmin: false\n},`;
+}
+
+function showModal(h){ document.getElementById("modalBody").innerHTML=h; document.getElementById("modalBg").style.display="flex"; }
+function closeModal(){ document.getElementById("modalBg").style.display="none"; }
+</script>
+</body>
+</html>
