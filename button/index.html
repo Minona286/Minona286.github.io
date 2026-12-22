@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Красная кнопка: не нажимай</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="menuScreen" class="screen">
+    <div class="menu-header">
+      <button class="icon-btn" id="soundToggleBtn" title="Звук">⚙</button>
+      <div class="header-title-wrap">
+        <h1 class="header-title">Выберите кнопку:</h1>
+        <div class="header-sub" id="unlockedCounter">Открыто 1 из 24</div>
+      </div>
+      <div class="mini-red-badge" id="quickPlayRed">
+        <div class="mini-red-eye"><div class="mini-red-pupil"></div></div>
+      </div>
+    </div>
+
+    <div class="menu-scroll">
+      <div class="big-press-banner">
+        <div>
+          <div class="bp-title">Большое нажатие</div>
+          <div class="bp-sub" id="bpProgressText">Накоплено 0%</div>
+        </div>
+        <button class="bp-play-btn" id="bpPlayBtn">Играть</button>
+      </div>
+      <div class="buttons-grid" id="buttonsGrid"></div>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen game-screen hidden">
+    <button class="close-x-btn" id="closeGameBtn">✕</button>
+    <div class="arena" id="arena">
+      <div class="prop-layer" id="propLayer"></div>
+      <div class="speech-bubble" id="speechBubble">Ой</div>
+
+      <div class="main-btn-actor" id="actor">
+        <div class="actor-side" id="actorSide"></div>
+        <div class="actor-top" id="actorTop">
+          <div class="eye-wrap" id="eyeWrap">
+            <div class="eye-white">
+              <div class="eye-iris" id="eyeIris">
+                <div class="eye-pupil"></div>
+              </div>
+            </div>
+            <div class="tear-drop" id="tearDrop"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-bar"><div class="timeline-fill" id="timelineFill"></div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="story.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
