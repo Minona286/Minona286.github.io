@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Not Mario — Paint Alien</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #111;
+      color: #eee;
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    canvas {
+      background-color: #5c94fc; /* Классическое небо SMB */
+      border: 4px solid #000;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .controls {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="768" height="432"></canvas>
+  <div class="controls">
+    Управление: <b>A / D</b> или <b>← / →</b> — идти | <b>W / Space / ↑</b> — прыжок | <b>S / ↓</b> — пригнуться | <b>R</b> — рестарт
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
