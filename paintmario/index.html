@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Not Mario — Paint Alien</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #111;
+      color: #eee;
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .game-wrapper {
+      width: 100%;
+      max-width: 768px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      background-color: #5c94fc;
+      border: 3px solid #000;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.85);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      width: 100%;
+      height: auto;
+      max-height: 68vh;
+      object-fit: contain;
+    }
+    .desktop-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+    }
+    .touch-controls {
+      margin-top: 14px;
+      width: 100%;
+      max-width: 768px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+    .dpad {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      background: #222;
+      color: #fff;
+      border: 2px solid #555;
+      border-radius: 12px;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 20px;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #000;
+    }
+    .btn:active, .btn.pressed {
+      background: #444;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #000;
+    }
+    .btn-jump {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #8b1a1a;
+      border-color: #c84c0c;
+      font-size: 15px;
+    }
+    .btn-jump:active, .btn-jump.pressed {
+      background: #b52424;
+    }
+    .btn-restart {
+      width: 44px;
+      height: 44px;
+      font-size: 16px;
+      border-radius: 8px;
+      background: #1a1a1a;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <canvas id="gameCanvas" width="768" height="432"></canvas>
+  </div>
+
+  <div class="touch-controls">
+    <div class="dpad">
+      <button class="btn" id="btnLeft" aria-label="Влево">◀</button>
+      <button class="btn" id="btnDown" aria-label="Пригнуться">▼</button>
+      <button class="btn" id="btnRight" aria-label="Вправо">▶</button>
+    </div>
+
+    <button class="btn btn-restart" id="btnRestart" aria-label="Рестарт">↻</button>
+
+    <div class="actions">
+      <button class="btn btn-jump" id="btnJump" aria-label="Прыжок">JUMP</button>
+    </div>
+  </div>
+
+  <div class="desktop-hint">
+    ПК: A/D или стрелки — ход, Space/W — прыжок, S — присесть, R — рестарт
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
