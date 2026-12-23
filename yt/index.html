@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <title>YouTube Classic</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ВЕРХНЯЯ ШАПКА -->
+  <header id="main-header" class="top-bar">
+    <div class="top-row">
+      <div class="logo" onclick="switchTab('home')">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <path fill="#FF0000" d="M27.4 3.1c-.3-1.2-1.2-2.1-2.4-2.4C22.8 0 14 0 14 0S5.2 0 3 .7C1.8 1 .9 1.9.6 3.1 0 5.3 0 10 0 10s0 4.7.6 6.9c.3 1.2 1.2 2.1 2.4 2.4 2.2.7 11 .7 11 .7s8.8 0 11-.7c1.2-.3 2.1-1.2 2.4-2.4.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/>
+          <path fill="#FFF" d="M11.2 14.3L18.5 10l-7.3-4.3v8.6z"/>
+        </svg>
+        <span>YouTube</span>
+      </div>
+      <div class="header-icons">
+        <button class="icon-btn" onclick="alert('Трансляция: поиск устройств в сети...')" title="Трансляция">
+          <svg viewBox="0 0 24 24"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
+        <button class="icon-btn notif-wrap" onclick="alert('Новых уведомлений нет')" title="Уведомления">
+          <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" onclick="toggleSearch()" title="Поиск">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+        <div class="header-avatar" onclick="switchTab('library')">Я</div>
+      </div>
+    </div>
+
+    <!-- Выезжающая строка поиска -->
+    <div id="search-bar" class="search-bar hidden">
+      <button class="icon-btn" onclick="toggleSearch()">←</button>
+      <input type="text" id="search-input" placeholder="Введите запрос..." onkeydown="if(event.key==='Enter') searchVideos(this.value)">
+      <button class="icon-btn" onclick="searchVideos(document.getElementById('search-input').value)">Найти</button>
+    </div>
+  </header>
+
+  <!-- ЭКРАН 1: ГЛАВНАЯ -->
+  <main id="home-screen" class="screen active">
+    <div class="chips-bar" id="home-chips">
+      <button class="chip compass-chip" onclick="loadTrending()">🧭</button>
+      <button class="chip active" onclick="selectChip(this, '')">Все</button>
+      <button class="chip" onclick="selectChip(this, 'Видеоигры')">Видеоигры</button>
+      <button class="chip" onclick="selectChip(this, 'Музыка')">Музыка</button>
+      <button class="chip" onclick="selectChip(this, 'Анимация')">Анимация</button>
+      <button class="chip" onclick="selectChip(this, 'Технологии')">Технологии</button>
+    </div>
+
+    <!-- Полка Shorts на Главной -->
+    <section class="shorts-shelf">
+      <div class="shelf-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF0000"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25z"/></svg>
+        <span>Shorts</span>
+      </div>
+      <div id="home-shorts-row" class="shorts-row"></div>
+    </section>
+
+    <div id="home-feed" class="feed">
+      <div class="status-msg">Загрузка ленты...</div>
+    </div>
+  </main>
+
+  <!-- ЭКРАН 2: SHORTS (Светлая тема, старые залитые иконки) -->
+  <main id="shorts-screen" class="screen">
+    <div id="shorts-container" class="shorts-container"></div>
+  </main>
+
+  <!-- ЭКРАН 3: ПОДПИСКИ -->
+  <main id="subs-screen" class="screen">
+    <div class="subs-channels-wrap">
+      <div id="subs-avatars" class="subs-avatars"></div>
+      <button class="subs-all-btn" onclick="alert('Показаны все ваши локальные подписки')">Все</button>
+    </div>
+    <div class="chips-bar">
+      <button class="chip active" onclick="selectSubChip(this, 'all')">Все</button>
+      <button class="chip" onclick="selectSubChip(this, 'today')">За сегодня</button>
+      <button class="chip" onclick="selectSubChip(this, 'videos')">Видео</button>
+      <button class="chip" onclick="selectSubChip(this, 'shorts')">Shorts</button>
+      <button class="chip" onclick="selectSubChip(this, 'live')">Сейчас в эфире</button>
+    </div>
+    <div id="subs-feed" class="feed"></div>
+  </main>
+
+  <!-- ЭКРАН 4: БИБЛИОТЕКА -->
+  <main id="library-screen" class="screen">
+    <div class="lib-section">
+      <h3>История просмотра</h3>
+      <div id="history-list" class="history-list">Пока пусто. Открой любое видео!</div>
+    </div>
+    <div class="lib-section">
+      <h3>Понравившиеся (синий лайк)</h3>
+      <div id="liked-list" class="history-list">Пока нет лайкнутых видео.</div>
+    </div>
+  </main>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок) -->
+  <nav id="bottom-nav" class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-item" data-tab="shorts" onclick="switchTab('shorts')">
+      <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25z"/></svg>
+      <span>Shorts</span>
+    </button>
+    <button class="nav-item plus-btn" onclick="addCustomLink()" title="Открыть видео по ссылке">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    </button>
+    <button class="nav-item" data-tab="subs" onclick="switchTab('subs')">
+      <svg viewBox="0 0 24 24"><path d="M20 8H4V6h16v2zm-2-6H6v2h12V2zm4 10v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2zm-6 4l-6-3.27v6.53L16 16z"/></svg>
+      <span>Подписки</span>
+    </button>
+    <button class="nav-item" data-tab="library" onclick="switchTab('library')">
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+      <span>Библиотека</span>
+    </button>
+  </nav>
+
+  <!-- ПОЛНОЭКРАННЫЙ ПЛЕЕР ОБЫЧНОГО ВИДЕО -->
+  <div id="player-modal" class="player-modal">
+    <iframe id="main-iframe" class="player-frame" allowfullscreen allow="autoplay"></iframe>
+    <div class="player-details">
+      <button class="close-player" onclick="closePlayer()">↓ Свернуть плеер</button>
+      <h2 id="player-title"></h2>
+      <p id="player-author"></p>
+      <div class="player-actions-row">
+        <button id="modal-like" class="pill-btn" onclick="toggleModalVote('like')">👍 Нравится</button>
+        <button id="modal-dislike" class="pill-btn" onclick="toggleModalVote('dislike')">👎 Не нравится</button>
+        <button class="pill-btn red-sub" id="modal-sub" onclick="toggleSubscribe()">Подписаться</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
