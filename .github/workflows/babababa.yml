@@ -1,0 +1,40 @@
+name: Unpack Buddy Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP archives in buddy folder
+        run: |
+          cd buddy
+          mkdir -p assets/img assets/plist assets/sfx
+          if [ -f "fixed_pngs.zip" ]; then
+            unzip -o fixed_pngs.zip -d assets/img/
+            rm -f fixed_pngs.zip
+          fi
+          if [ -f "plist.zip" ]; then
+            unzip -o plist.zip -d assets/plist/
+            rm -f plist.zip
+          fi
+          if [ -f "sounds.zip" ]; then
+            unzip -o sounds.zip -d assets/sfx/
+            rm -f sounds.zip
+          fi
+
+      - name: Commit unpacked assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add buddy/
+          git diff --quiet && git diff --staged --quiet || git commit -m "Unpack buddy assets"
+          git push
+          
