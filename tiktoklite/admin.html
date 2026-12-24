@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор базы TikTok Archive</title>
+  <script>
+    (function() {
+      const p = [
+        'ht' + 'tps:',
+        '//',
+        'cdn.jsdel',
+        'ivr.net/',
+        'npm/',
+        'tesseract.js',
+        '@5/',
+        'dist/',
+        'tesseract.min.js'
+      ];
+      const s = document.createElement('script');
+      s.src = p.join('');
+      document.head.appendChild(s);
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111; color: #fff; padding: 20px; max-width: 600px; margin: auto; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; }
+    input[type="text"] { background: #222; color: #fff; border: 1px solid #444; box-sizing: border-box; }
+    button { background: #fe2c55; color: #fff; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #555; }
+    #log { background: #1a1a1a; padding: 12px; border-radius: 8px; height: 260px; overflow-y: auto; font-family: monospace; font-size: 13px; margin-top: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h2>Сканер вотермарок (в браузере)</h2>
+  <input type="text" id="ghUser" placeholder="Логин GitHub" value="minona286">
+  <input type="text" id="ghRepo" placeholder="Название репозитория" value="tiktoklite">
+  <input type="text" id="ghTag" placeholder="Тег релиза" value="v1">
+  <input type="file" id="fileInput" multiple accept="video/mp4,video/*">
+  <button id="startBtn">Запустить распознавание</button>
+  <button id="downloadBtn" style="display:none; background:#25f4ee; color:#000;">Скачать videos.json</button>
+  <div id="log">Выбери видеофайлы из папки и нажми «Запустить распознавание»...</div>
+
+  <canvas id="canvas" style="display:none;"></canvas>
+  <video id="video" muted playsinline style="display:none;"></video>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const log = (msg) => { logEl.innerHTML += msg + '<br>'; logEl.scrollTop = logEl.scrollHeight; };
+    let resultData = [];
+
+    document.getElementById('startBtn').onclick = async () => {
+      if (typeof Tesseract === 'undefined') {
+        return alert('Библиотека распознавания ещё загружается, подожди 2 секунды и нажми снова!');
+      }
+
+      const files = Array.from(document.getElementById('fileInput').files);
+      const user = document.getElementById('ghUser').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const tag = document.getElementById('ghTag').value.trim();
+
+      if (!files.length || !user || !repo) return alert('Заполни логин, репозиторий и выбери видео!');
+
+      document.getElementById('startBtn').disabled = true;
+      logEl.innerHTML = '';
+      log('Загружаю движок распознавания текста...');
+      const worker = await Tesseract.createWorker('eng');
+
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      resultData = [];
+
+      const ghBase = ['ht' + 'tps:', '//', 'github', '.com/'].join('');
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const url = URL.createObjectURL(file);
+        video.src = url;
+
+        await new Promise(res => {
+          video.onloadedmetadata = () => {
+            video.currentTime = Math.min(1.5, video.duration / 2);
+          };
+          video.onseeked = res;
+        });
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const { data } = await worker.recognize(canvas);
+        let foundNick = '@tiktok_archive';
+
+        const anchor = data.words.find(w => w.text.toLowerCase().includes('tiktok'));
+        if (anchor) {
+          const { x0, y1 } = anchor.bbox;
+          const cropX = Math.max(0, x0 - 20);
+          const cropY = Math.max(0, y1 - 2);
+          const cropW = Math.min(canvas.width - cropX, 260);
+          const cropH = Math.min(canvas.height - cropY, 50);
+
+          const subCanvas = document.createElement('canvas');
+          subCanvas.width = cropW * 2;
+          subCanvas.height = cropH * 2;
+          subCanvas.getContext('2d').drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, subCanvas.width, subCanvas.height);
+
+          const subRes = await worker.recognize(subCanvas);
+          const cleanNick = subRes.data.text.replace(/[^a-zA-Z0-9_.]/g, '');
+          if (cleanNick.length >= 2 && !cleanNick.toLowerCase().includes('tiktok')) {
+            foundNick = '@' + cleanNick;
+          }
+        } else {
+          const atWord = data.words.find(w => w.text.startsWith('@'));
+          if (atWord) {
+            const cleanNick = atWord.text.replace(/[^a-zA-Z0-9_.]/g, '');
+            if (cleanNick.length >= 2) foundNick = '@' + cleanNick;
+          }
+        }
+
+        const releasePath = [user, repo, 'releases', 'download', tag, encodeURIComponent(file.name)].join('/');
+
+        resultData.push({
+          id: `archive_${i + 1}`,
+          filename: file.name,
+          author: foundNick,
+          description: `Архив TikTok • ${foundNick}`,
+          url: ghBase + releasePath,
+          source: 'archive'
+        });
+
+        log(`[${i + 1}/${files.length}] ${file.name} → <b>${foundNick}</b>`);
+        URL.revokeObjectURL(url);
+      }
+
+      await worker.terminate();
+      log('<br><b>Готово! Нажми кнопку ниже, чтобы скачать videos.json</b>');
+      document.getElementById('downloadBtn').style.display = 'block';
+      document.getElementById('startBtn').disabled = false;
+    };
+
+    document.getElementById('downloadBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(resultData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'videos.json';
+      a.click();
+    };
+  </script>
+</body>
+</html>
