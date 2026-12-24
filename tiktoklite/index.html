@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TikTok</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body, html { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; }
+    .screen { position: fixed; inset: 0; bottom: 52px; display: none; flex-direction: column; overflow: hidden; }
+    .screen.active { display: flex; }
+    .light-screen { background: #fff; color: #161823; }
+        .top-tabs { position: absolute; top: 12px; left: 0; width: 100%; z-index: 25; display: flex; justify-content: center; align-items: center; gap: 16px; padding: 6px 44px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+    .top-tab { font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.7); cursor: pointer; position: relative; padding-bottom: 4px; }
+    .top-tab.active { color: #fff; font-weight: 700; }
+    .top-tab.active::after { content: ""; position: absolute; bottom: 0; left: 25%; width: 50%; height: 2.5px; background: #fff; border-radius: 2px; }
+    .top-search-btn { position: absolute; right: 16px; top: 14px; z-index: 26; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+    .feed { width: 100%; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; background: #000; }
+    .feed::-webkit-scrollbar { display: none; }
+    .video-card { position: relative; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; align-items: center; background: #000; }
+    video.player { width: 100%; height: 100%; object-fit: contain; }
+        .right-rail { position: absolute; right: 10px; bottom: 18px; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .avatar-box { position: relative; width: 46px; height: 46px; margin-bottom: 6px; }
+    .avatar-circle { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #fff; background: #2b2b2b; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 16px; color: #fff; overflow: hidden; }
+    .follow-plus { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; background: #fe2c55; color: #fff; font-size: 15px; font-weight: 800; display: flex; justify-content: center; align-items: center; line-height: 1; cursor: pointer; }
+    .rail-btn { display: flex; flex-direction: column; align-items: center; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
+    .rail-icon { font-size: 30px; line-height: 1; transition: transform 0.15s; }
+    .rail-btn.liked .rail-icon { color: #fe2c55; transform: scale(1.1); }
+    .rail-count { font-size: 12px; font-weight: 600; margin-top: 3px; }
+    .music-disc { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, #444 25%, #111 65%, #222 100%); border: 7px solid #181818; display: flex; justify-content: center; align-items: center; animation: spinDisc 5s linear infinite; margin-top: 4px; }
+    @keyframes spinDisc { 100% { transform: rotate(360deg); } }
+        .bottom-meta { position: absolute; left: 12px; right: 74px; bottom: 14px; z-index: 15; text-shadow: 0 1px 2px rgba(0,0,0,0.8); pointer-events: none; }
+    .meta-author { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .meta-desc { font-size: 14px; line-height: 1.35; margin-bottom: 8px; color: rgba(255,255,255,0.95); }
+    .meta-sound { font-size: 13px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+    .clean-mode .top-tabs, .clean-mode .top-search-btn, .clean-mode .right-rail, .clean-mode .bottom-meta { opacity: 0; pointer-events: none; }
+    .exit-clean { position: fixed; bottom: 70px; right: 16px; z-index: 30; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #555; padding: 8px 14px; border-radius: 20px; font-size: 13px; display: none; }
+    .clean-mode .exit-clean { display: block; }
+    .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 52px; background: #000; border-top: 1px solid #222; z-index: 40; display: flex; justify-content: space-around; align-items: center; }
+    .tab-bar.light { background: #fff; border-top: 1px solid #e5e5e5; }
+    .nav-tab { background: none; border: none; color: #8a8b91; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; position: relative; width: 58px; }
+    .nav-tab .ico { font-size: 20px; line-height: 1.1; }
+    .tab-bar:not(.light) .nav-tab.active { color: #fff; font-weight: 700; }
+    .tab-bar.light .nav-tab.active { color: #161823; font-weight: 700; }
+    .badge-dot { position: absolute; top: -2px; right: 10px; background: #fe2c55; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .tt-plus { width: 44px; height: 28px; border-radius: 8px; background: #fff; position: relative; border: none; cursor: pointer; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; font-size: 20px; font-weight: 800; color: #000; display: flex; justify-content: center; align-items: center; }
+    .tab-bar.light .tt-plus { background: #161823; color: #fff; }
+        .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60; display: none; flex-direction: column; justify-content: flex-end; }
+    .sheet-backdrop.open { display: flex; }
+    .white-sheet { background: #fff; color: #161823; border-radius: 14px 14px 0 0; padding: 14px 16px; max-height: 72%; display: flex; flex-direction: column; }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; padding-bottom: 10px; }
+    .sheet-x { background: none; border: none; font-size: 20px; color: #161823; cursor: pointer; }
+    .comm-scroll { flex: 1; overflow-y: auto; border-top: 1px solid #f1f1f2; }
+    .comm-row { display: flex; gap: 10px; padding: 12px 0; }
+    .comm-ava { width: 34px; height: 34px; border-radius: 50%; background: #e1e1e2; flex-shrink: 0; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: 700; color: #666; }
+    .comm-body { flex: 1; }
+    .comm-nick { font-size: 12px; font-weight: 600; color: #8a8b91; }
+    .comm-txt { font-size: 14px; color: #161823; margin: 3px 0; line-height: 1.3; }
+    .comm-sub { font-size: 11px; color: #8a8b91; }
+    .comm-input-bar { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #eee; }
+    .comm-fake-input { flex: 1; background: #f1f1f2; border: none; border-radius: 20px; padding: 10px 14px; text-align: left; color: #8a8b91; font-size: 13px; cursor: pointer; }
+    .share-tools { display: flex; gap: 14px; overflow-x: auto; padding: 10px 0 14px; border-bottom: 1px solid #eee; }
+    .tool-circle-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 68px; font-size: 11px; color: #161823; text-align: center; cursor: pointer; background: none; border: none; }
+    .tool-circle { width: 48px; height: 48px; border-radius: 50%; background: #f1f1f2; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+    .repost-bar { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 600; font-size: 15px; cursor: pointer; border-bottom: 1px solid #eee; }
+    .repost-ico { width: 42px; height: 42px; border-radius: 50%; background: #face15; color: #fff; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        .discover-header { display: flex; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #eee; align-items: center; }
+    .discover-input { flex: 1; background: #f1f1f2; border: none; border-radius: 6px; padding: 9px 12px; font-size: 14px; color: #161823; }
+    .discover-btn { background: none; border: none; color: #fe2c55; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .scroll-area { flex: 1; overflow-y: auto; padding: 12px 14px; }
+    .tag-card { margin-bottom: 18px; }
+    .tag-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tag-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .tag-hash { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; font-size: 13px; }
+    .tag-strip { display: flex; gap: 6px; overflow-x: auto; }
+    .mini-thumb { width: 96px; height: 136px; background: #111; border-radius: 6px; flex-shrink: 0; position: relative; overflow: hidden; cursor: pointer; display: flex; align-items: flex-end; padding: 6px; color: #fff; font-size: 11px; }
+    .inbox-header { text-align: center; font-weight: 700; font-size: 16px; padding: 14px; border-bottom: 1px solid #eee; position: relative; }
+    .inbox-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+    .inbox-ava { width: 46px; height: 46px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 20px; flex-shrink: 0; }
+    .prof-top { text-align: center; font-weight: 700; font-size: 16px; padding: 14px; border-bottom: 1px solid #eee; }
+    .prof-hero { display: flex; flex-direction: column; align-items: center; padding: 18px 16px 12px; }
+    .prof-ava { width: 84px; height: 84px; border-radius: 50%; background: #e1e1e2; display: flex; justify-content: center; align-items: center; font-size: 32px; color: #8a8b91; margin-bottom: 10px; }
+    .prof-stats { display: flex; gap: 24px; margin: 12px 0; text-align: center; }
+    .stat-num { font-weight: 800; font-size: 16px; }
+    .stat-lbl { font-size: 12px; color: #8a8b91; }
+    .prof-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+    .prof-btn { border: 1px solid #ddd; background: #fff; padding: 8px 16px; border-radius: 4px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .prof-tabs { display: flex; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+    .prof-tab { flex: 1; text-align: center; padding: 10px; font-size: 16px; color: #8a8b91; cursor: pointer; border-bottom: 2px solid transparent; }
+    .prof-tab.active { color: #161823; border-bottom-color: #161823; }
+    .prof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .grid-cell { aspect-ratio: 3/4; background: #161823; color: #fff; position: relative; padding: 6px; font-size: 11px; display: flex; align-items: flex-end; cursor: pointer; overflow: hidden; }
+    .studio-overlay { position: fixed; inset: 0; background: #000; z-index: 70; display: none; flex-direction: column; padding: 14px; }
+    .studio-overlay.open { display: flex; }
+    .cam-box { flex: 1; position: relative; border-radius: 14px; overflow: hidden; background: #111; }
+    #camCanvas { width: 100%; height: 100%; object-fit: cover; }
+    .filter-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
+    .f-pill { background: #222; color: #fff; border: 1px solid #333; padding: 6px 12px; border-radius: 16px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .f-pill.active { background: #fe2c55; border-color: #fe2c55; }
+    .rec-ring { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #fff; background: #fe2c55; margin: 4px auto; cursor: pointer; }
+    .rec-ring.active { border-radius: 14px; transform: scale(0.85); }
+    .dark-inp { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #333; background: #1c1c1c; color: #fff; margin-bottom: 8px; }
+    .red-full-btn { width: 100%; padding: 12px; background: #fe2c55; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ГЛАВНАЯ (ЛЕНТА) -->
+  <div class="screen active" id="scrHome">
+    <div class="top-tabs">
+      <div class="top-tab" onclick="switchFeedMode('following', this)">Подписки</div>
+      <div class="top-tab" onclick="switchFeedMode('friends', this)">Друзья</div>
+      <div class="top-tab active" onclick="switchFeedMode('fyp', this)">Рекомендации</div>
+    </div>
+    <button class="top-search-btn" onclick="goTab('discover')">🔍</button>
+    <div class="feed" id="feed"></div>
+    <button class="exit-clean" onclick="toggleCleanScreen()">Вернуть кнопки</button>
+  </div>
+
+  <!-- ЭКРАН 2: ИНТЕРЕСНОЕ (ПОИСК И ХЭШТЕГИ) -->
+  <div class="screen light-screen" id="scrDiscover">
+    <div class="discover-header">
+      <input type="text" class="discover-input" id="searchInput" placeholder="Поиск по @никам и словам..." oninput="renderDiscover()">
+      <button class="discover-btn" onclick="renderDiscover()">Поиск</button>
+    </div>
+    <div class="scroll-area" id="discoverArea"></div>
+  </div>
+
+    <!-- ЭКРАН 3: ВХОДЯЩИЕ -->
+  <div class="screen light-screen" id="scrInbox">
+    <div class="inbox-header">Входящие 🟢</div>
+    <div class="scroll-area" id="inboxArea"></div>
+  </div>
+
+  <!-- ЭКРАН 4: Я (ПРОФИЛЬ — ИЗНАЧАЛЬНО ПУСТОЙ) -->
+  <div class="screen light-screen" id="scrProfile">
+    <div class="prof-top" id="profHeaderTitle">Профиль</div>
+    <div class="scroll-area" style="padding:0;">
+      <div class="prof-hero">
+        <div class="prof-ava" id="profAva">👤</div>
+        <div style="font-weight:700; font-size:17px;" id="profDisplayName">Без имени</div>
+        <div style="font-size:13px; color:#8a8b91; margin-top:2px;" id="profUsername">@не_указан</div>
+        <div class="prof-stats">
+          <div><div class="stat-num" id="statFollowing">0</div><div class="stat-lbl">Подписки</div></div>
+          <div><div class="stat-num" id="statFollowers">0</div><div class="stat-lbl">Подписчик</div></div>
+          <div><div class="stat-num" id="statLikes">0</div><div class="stat-lbl">Лайков</div></div>
+        </div>
+        <div class="prof-actions">
+          <button class="prof-btn" onclick="openEditProfile()">✏️ Изменить профиль</button>
+          <button class="prof-btn" onclick="goTab('home')">🎵 Медиаплеер</button>
+        </div>
+        <div id="profWarning" style="font-size:12px; color:#fe2c55; text-align:center; padding:4px 16px;">
+          Заполни имя и @юзернейм, чтобы выкладывать видео
+        </div>
+      </div>
+      <div class="prof-tabs">
+        <div class="prof-tab active" onclick="switchProfTab('mine', this)">▦</div>
+        <div class="prof-tab" onclick="switchProfTab('favs', this)">🔖</div>
+        <div class="prof-tab" onclick="switchProfTab('reposts', this)">🔁</div>
+        <div class="prof-tab" onclick="switchProfTab('likes', this)">♡</div>
+      </div>
+      <div class="prof-grid" id="profGrid"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНИЙ ТАБ-БАР -->
+  <div class="tab-bar" id="tabBar">
+    <button class="nav-tab active" id="navHome" onclick="goTab('home')"><span class="ico">🏠</span><span>Главная</span></button>
+    <button class="nav-tab" id="navDiscover" onclick="goTab('discover')"><span class="ico">🧭</span><span>Интересное</span></button>
+    <button class="tt-plus" onclick="openStudio()">+</button>
+    <button class="nav-tab" id="navInbox" onclick="goTab('inbox')"><span class="ico">💬</span><span>Входящие</span><span class="badge-dot" id="inboxBadge">1</span></button>
+    <button class="nav-tab" id="navProfile" onclick="goTab('profile')"><span class="ico">👤</span><span>Я</span></button>
+  </div>
+
+    <!-- ШТОРКА КОММЕНТАРИЕВ -->
+  <div class="sheet-backdrop" id="commSheet" onclick="if(event.target===this) closeSheets()">
+    <div class="white-sheet">
+      <div class="sheet-top">
+        <span style="width:20px;"></span>
+        <span id="commSheetTitle">Комментарии</span>
+        <button class="sheet-x" onclick="closeSheets()">✕</button>
+      </div>
+      <div class="comm-scroll" id="commScroll"></div>
+      <div class="comm-input-bar">
+        <div class="comm-ava">Я</div>
+        <button class="comm-fake-input" id="openGhCommBtn">Добавить коммен... (через GitHub)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ПОДЕЛИТЬСЯ -->
+  <div class="sheet-backdrop" id="shareSheet" onclick="if(event.target===this) closeSheets()">
+    <div class="white-sheet">
+      <div class="sheet-top">
+        <span style="width:20px;"></span>
+        <span>Поделиться</span>
+        <button class="sheet-x" onclick="closeSheets()">✕</button>
+      </div>
+      <div class="share-tools">
+        <button class="tool-circle-btn" id="btnDownloadVid"><div class="tool-circle">⬇️</div><span>Сохранить видео</span></button>
+        <button class="tool-circle-btn" id="btnFavVid"><div class="tool-circle">🔖</div><span>В Избранное</span></button>
+        <button class="tool-circle-btn" id="btnSpeedVid"><div class="tool-circle">⏱️</div><span id="speedLbl">Скорость 1x</span></button>
+        <button class="tool-circle-btn" onclick="toggleCleanScreen(); closeSheets()"><div class="tool-circle">⛶</div><span>Чистый экран</span></button>
+        <button class="tool-circle-btn" id="btnAutoScroll"><div class="tool-circle">⬆️</div><span id="autoScrollLbl">Автопрокрутка</span></button>
+      </div>
+      <div class="repost-bar" id="btnRepostVid">
+        <div class="repost-ico">🔁</div>
+        <span>Репостнуть</span>
+      </div>
+      <div class="repost-bar" id="btnCopyLink" style="border:none;">
+        <div class="tool-circle" style="background:#1682fb; color:#fff;">🔗</div>
+        <span>Скопировать ссылку на видео</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- РЕДАКТОР ПРОФИЛЯ -->
+  <div class="sheet-backdrop" id="editProfSheet" onclick="if(event.target===this) closeSheets()">
+    <div class="white-sheet">
+      <div class="sheet-top">
+        <span>Настройка профиля</span>
+        <button class="sheet-x" onclick="closeSheets()">✕</button>
+      </div>
+      <div style="font-size:12px; color:#8a8b91; margin-bottom:4px;">Отображаемое имя:</div>
+      <input type="text" id="inpProfName" class="discover-input" style="width:100%; margin-bottom:10px;" placeholder="Например: Фруктовый врач">
+      <div style="font-size:12px; color:#8a8b91; margin-bottom:4px;">Юзернейм (обязательно с @):</div>
+      <input type="text" id="inpProfUser" class="discover-input" style="width:100%; margin-bottom:14px;" placeholder="@мой_юзернейм">
+      <button class="red-full-btn" onclick="saveProfile()">Сохранить профиль</button>
+    </div>
+  </div>
+
+    <!-- СТУДИЯ ЗАПИСИ ВИДЕО -->
+  <div class="studio-overlay" id="studioOverlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="font-weight:700;">Камера TikTok</span>
+      <button onclick="closeStudio()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">✕</button>
+    </div>
+    <div class="cam-box">
+      <video id="rawCam" autoplay muted playsinline style="display:none;"></video>
+      <canvas id="camCanvas"></canvas>
+    </div>
+    <div class="filter-strip">
+      <button class="f-pill active" onclick="setFilter('none', this)">Обычный</button>
+      <button class="f-pill" onclick="setFilter('vhs', this)">📼 Ретро VHS</button>
+      <button class="f-pill" onclick="setFilter('bw', this)">🖤 Ч/Б Нуар</button>
+      <button class="f-pill" onclick="setFilter('sunglasses', this)">😎 Очки</button>
+      <button class="f-pill" onclick="setFilter('ears', this)">🐱 Ушки</button>
+    </div>
+    <div id="recStep1" style="text-align:center;">
+      <button class="rec-ring" id="recBtn" onclick="toggleRecord()"></button>
+      <div id="recStatus" style="font-size:12px; color:#aaa;">Нажми для записи</div>
+    </div>
+    <div id="recStep2" style="display:none;">
+      <div id="studioAuthorBadge" style="font-size:13px; color:#25f4ee; margin-bottom:6px; font-weight:700;"></div>
+      <input type="text" class="dark-inp" id="pubDesc" placeholder="Добавь описание и #хэштеги...">
+      <button class="red-full-btn" id="publishGhBtn" onclick="publishToGithub()">🚀 Выложить в GitHub</button>
+    </div>
+  </div>
+
+<script>
+  const GH_OWNER = 'minona286';
+  const GH_REPO = 'tiktoklite';
+  const GH_API = ['ht'+'tps:', '//', 'api.github', '.com/repos/', GH_OWNER, '/', GH_REPO, '/issues'].join('');
+  const GH_WEB = ['ht'+'tps:', '//', 'github', '.com/', GH_OWNER, '/', GH_REPO, '/issues/new'].join('');
+  const CATBOX_API = ['ht'+'tps:', '//', 'catbox', '.moe/user/api.php'].join('');
+
+  let allVideos = [];
+  let currentVideo = null;
+  let autoScroll = false;
+  let playbackRate = 1.0;
+  let currentProfTab = 'mine';
+  let currentFilter = 'none';
+  let mediaRecorder = null, recordedChunks = [], recordedBlob = null, camStream = null, animId = null;
+
+  const getStore = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+  const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  }
+
+    async function initApp() {
+    updateProfileUI();
+    try {
+      const res = await fetch('videos.json?t=' + Date.now());
+      if (res.ok) {
+        const archive = await res.json();
+        if (Array.isArray(archive)) allVideos.push(...archive);
+      }
+    } catch (e) {}
+
+    try {
+      const issRes = await fetch(GH_API + '?labels=tiktokvideo&state=open&per_page=100');
+      if (issRes.ok) {
+        const issues = await issRes.json();
+        issues.forEach(iss => {
+          const isApproved = (iss.reactions && iss.reactions['+1'] > 0) || (iss.labels && iss.labels.some(l => l.name === 'approved'));
+          const urlMatch = iss.body && iss.body.match(/URL:\s*(https?:\/\/\S+)/i);
+          const nickMatch = iss.body && iss.body.match(/AUTHOR:\s*(\S+)/i);
+          const nameMatch = iss.body && iss.body.match(/NAME:\s*(.+)/i);
+          const descMatch = iss.body && iss.body.match(/DESC:\s*(.+)/i);
+          if (isApproved && urlMatch) {
+            allVideos.push({
+              id: 'gh_' + iss.number,
+              author: nickMatch ? nickMatch[1] : '@' + iss.user.login,
+              displayName: nameMatch ? nameMatch[1] : (nickMatch ? nickMatch[1] : iss.user.login),
+              description: descMatch ? descMatch[1] : iss.title,
+              url: urlMatch[1],
+              source: 'community'
+            });
+          }
+        });
+      }
+    } catch (e) {}
+
+    if (!allVideos.length) {
+      document.getElementById('feed').innerHTML = '<div style="padding:40px;text-align:center;color:#999;margin:auto;line-height:1.5;">Лента пока пуста.<br>Загрузи <b>videos.json</b> из admin.html или запиши первое видео через <b>+</b> (сначала заполни профиль во вкладке «Я»).</div>';
+      return;
+    }
+
+    switchFeedMode('fyp', document.querySelectorAll('.top-tab')[2]);
+  }
+
+  function switchFeedMode(mode, tabEl) {
+    document.querySelectorAll('.top-tab').forEach(t => t.classList.remove('active'));
+    if (tabEl) tabEl.classList.add('active');
+    const follows = getStore('tt_follows', []);
+    let list = [...allVideos];
+    if (mode === 'following' || mode === 'friends') {
+      list = list.filter(v => follows.includes(v.author));
+      if (!list.length) {
+        document.getElementById('feed').innerHTML = '<div style="padding:40px;text-align:center;color:#999;margin:auto;">Ты пока ни на кого не подписан.<br>Нажми <b>+</b> на аватарке автора в «Рекомендациях»!</div>';
+        return;
+      }
+    } else {
+      list.sort(() => Math.random() - 0.5);
+    }
+    renderFeed(list);
+  }
+
+    function renderFeed(list) {
+    const feed = document.getElementById('feed');
+    feed.innerHTML = '';
+    const likes = getStore('tt_likes', {});
+    const follows = getStore('tt_follows', []);
+
+    list.forEach((v, idx) => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      const isLiked = !!likes[v.id];
+      const isFollowed = follows.includes(v.author);
+      const titleName = v.displayName || v.author;
+
+      const vid = document.createElement('video');
+      vid.className = 'player';
+      vid.src = v.url;
+      vid.loop = !autoScroll;
+      vid.playsInline = true;
+      vid.preload = idx < 2 ? 'auto' : 'metadata';
+      vid.onclick = () => { if (vid.paused) { vid.muted = false; vid.play(); } else vid.pause(); };
+      vid.onended = () => {
+        if (autoScroll && card.nextElementSibling) card.nextElementSibling.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      const rail = document.createElement('div');
+      rail.className = 'right-rail';
+      rail.innerHTML = `
+        <div class="avatar-box">
+          <div class="avatar-circle">${esc(titleName.replace('@','')[0] || 'T').toUpperCase()}</div>
+          ${isFollowed ? '' : `<div class="follow-plus" onclick="followAuthor('${esc(v.author)}', this)">+</div>`}
+        </div>
+        <div class="rail-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${v.id}', this)">
+          <div class="rail-icon" data-svg="heart">♥</div>
+          <div class="rail-count">${isLiked ? '1' : 'Лайк'}</div>
+        </div>
+        <div class="rail-btn" onclick="openComments('${v.id}', '${esc(v.author)}')">
+          <div class="rail-icon" data-svg="comment">💬</div>
+          <div class="rail-count">Чат</div>
+        </div>
+        <div class="rail-btn" onclick="openShare('${v.id}')">
+          <div class="rail-icon" data-svg="share">↗</div>
+          <div class="rail-count">Подел.</div>
+        </div>
+        <div class="music-disc"></div>
+      `;
+
+      const meta = document.createElement('div');
+      meta.className = 'bottom-meta';
+      meta.innerHTML = `
+        <div class="meta-author">${esc(titleName)}</div>
+        <div class="meta-desc">${esc(v.description)}</div>
+        <div class="meta-sound"><span>♫</span><span>Оригинальный звук — ${esc(v.author)}</span></div>
+      `;
+
+      card.append(vid, rail, meta);
+      feed.appendChild(card);
+    });
+
+    replaceIcons();
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        const v = en.target;
+        if (en.isIntersecting) {
+          v.playbackRate = playbackRate;
+          v.play().catch(() => { v.muted = true; v.play(); });
+        } else {
+          v.pause();
+          v.currentTime = 0;
+        }
+      });
+    }, { threshold: 0.65 });
+    document.querySelectorAll('video.player').forEach(v => obs.observe(v));
+  }
+
+  function followAuthor(author, el) {
+    const follows = getStore('tt_follows', []);
+    if (!follows.includes(author)) {
+      follows.push(author);
+      setStore('tt_follows', follows);
+      updateProfileUI();
+    }
+    el.remove();
+  }
+
+  function toggleLike(id, el) {
+    const likes = getStore('tt_likes', {});
+    likes[id] = !likes[id];
+    setStore('tt_likes', likes);
+    el.classList.toggle('liked', likes[id]);
+    el.querySelector('.rail-count').textContent = likes[id] ? '1' : 'Лайк';
+  }
+
+    async function openComments(videoId, author) {
+    document.getElementById('commSheet').classList.add('open');
+    const box = document.getElementById('commScroll');
+    const title = document.getElementById('commSheetTitle');
+    title.textContent = 'Комментарии';
+    box.innerHTML = '<div style="padding:24px;text-align:center;color:#8a8b91;">Загрузка комментариев...</div>';
+
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    document.getElementById('openGhCommBtn').onclick = () => {
+      const nick = prof.username || '@гость';
+      const t = encodeURIComponent(`Комментарий к ${videoId} (${author})`);
+      const b = encodeURIComponent(`VIDEO_ID: ${videoId}\nNICK: ${nick}\nCOMMENT: Напиши текст комментария здесь`);
+      window.open(`${GH_WEB}?labels=tiktokcomment&title=${t}&body=${b}`, '_blank');
+    };
+
+    try {
+      const res = await fetch(`${GH_API}?labels=tiktokcomment&state=open&per_page=100`);
+      const issues = await res.json();
+      const list = issues.filter(i => i.body && i.body.includes(`VIDEO_ID: ${videoId}`));
+      title.textContent = list.length ? `${list.length} комментария` : 'Нет комментариев';
+      if (!list.length) {
+        box.innerHTML = '<div style="padding:30px;text-align:center;color:#8a8b91;">Пока пусто. Нажми ниже, чтобы оставить первый!</div>';
+        return;
+      }
+      box.innerHTML = list.map(i => {
+        const nickM = i.body.match(/NICK:\s*(.+)/i);
+        const textM = i.body.match(/COMMENT:\s*([\s\S]+)/i);
+        const nick = nickM ? nickM[1].trim() : '@' + i.user.login;
+        const txt = textM ? textM[1].trim() : i.title;
+        const dt = new Date(i.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+        return `<div class="comm-row"><div class="comm-ava">${esc(nick.replace('@','')[0] || 'U').toUpperCase()}</div><div class="comm-body"><div class="comm-nick">${esc(nick)}</div><div class="comm-txt">${esc(txt)}</div><div class="comm-sub">${dt} · Ответить</div></div></div>`;
+      }).join('');
+    } catch (e) {
+      box.innerHTML = '<div style="padding:24px;text-align:center;color:#8a8b91;">Ошибка загрузки из GitHub</div>';
+    }
+  }
+
+  function openShare(videoId) {
+    currentVideo = allVideos.find(v => v.id === videoId);
+    if (!currentVideo) return;
+    document.getElementById('shareSheet').classList.add('open');
+
+    document.getElementById('btnDownloadVid').onclick = () => {
+      window.open(currentVideo.url, '_blank');
+      closeSheets();
+    };
+    document.getElementById('btnFavVid').onclick = () => {
+      const favs = getStore('tt_favs', {});
+      favs[videoId] = !favs[videoId];
+      setStore('tt_favs', favs);
+      alert(favs[videoId] ? 'Добавлено в Избранное' : 'Убрано из Избранного');
+      closeSheets();
+    };
+    document.getElementById('btnSpeedVid').onclick = () => {
+      playbackRate = playbackRate === 1.0 ? 1.5 : (playbackRate === 1.5 ? 2.0 : 1.0);
+      document.getElementById('speedLbl').textContent = `Скорость ${playbackRate}x`;
+      document.querySelectorAll('video.player').forEach(v => v.playbackRate = playbackRate);
+    };
+    document.getElementById('btnAutoScroll').onclick = () => {
+      autoScroll = !autoScroll;
+      document.getElementById('autoScrollLbl').textContent = autoScroll ? 'Автопрокрутка ВКЛ' : 'Автопрокрутка';
+      document.querySelectorAll('video.player').forEach(v => v.loop = !autoScroll);
+    };
+    document.getElementById('btnRepostVid').onclick = () => {
+      const reps = getStore('tt_reposts', {});
+      reps[videoId] = !reps[videoId];
+      setStore('tt_reposts', reps);
+      alert(reps[videoId] ? 'Вы репостнули видео' : 'Репост отменён');
+      closeSheets();
+    };
+    document.getElementById('btnCopyLink').onclick = () => {
+      navigator.clipboard.writeText(currentVideo.url);
+      alert('Ссылка скопирована!');
+      closeSheets();
+    };
+  }
+
+  function toggleCleanScreen() {
+    document.getElementById('scrHome').classList.toggle('clean-mode');
+  }
+
+  function renderDiscover() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const area = document.getElementById('discoverArea');
+    if (q) {
+      const found = allVideos.filter(v => (v.author || '').toLowerCase().includes(q) || (v.description || '').toLowerCase().includes(q));
+      area.innerHTML = `<div style="font-size:13px;color:#8a8b91;margin-bottom:10px;">Найдено видео: ${found.length}</div>` +
+        found.map(v => `<div class="inbox-row" style="cursor:pointer;" onclick="jumpToVideo('${v.id}')"><div class="inbox-ava" style="background:#161823;">▶</div><div><div style="font-weight:700;font-size:14px;">${esc(v.author)}</div><div style="font-size:12px;color:#666;">${esc(v.description)}</div></div></div>`).join('');
+      return;
+    }
+    const authors = [...new Set(allVideos.map(v => v.author))].slice(0, 8);
+    area.innerHTML = authors.map(a => {
+      const vids = allVideos.filter(v => v.author === a).slice(0, 6);
+      return `<div class="tag-card"><div class="tag-head"><div class="tag-title"><span class="tag-hash">#</span><span>${esc(a.replace('@',''))}</span></div><span style="font-size:12px;color:#8a8b91;">${vids.length} видео ›</span></div><div class="tag-strip">${vids.map(v => `<div class="mini-thumb" onclick="jumpToVideo('${v.id}')">${esc(v.description.slice(0, 28))}</div>`).join('')}</div></div>`;
+    }).join('');
+  }
+
+  function jumpToVideo(id) {
+    goTab('home');
+    const target = allVideos.find(v => v.id === id);
+    if (!target) return;
+    renderFeed([target, ...allVideos.filter(v => v.id !== id)]);
+    document.getElementById('feed').scrollTo(0, 0);
+  }
+
+    function updateProfileUI() {
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    const follows = getStore('tt_follows', []);
+    const isComplete = prof.name.trim().length > 0 && prof.username.trim().length > 1;
+
+    document.getElementById('profHeaderTitle').textContent = isComplete ? prof.name : 'Профиль';
+    document.getElementById('profDisplayName').textContent = isComplete ? prof.name : 'Имя не задано';
+    document.getElementById('profUsername').textContent = isComplete ? prof.username : '@нет_юзернейма';
+    document.getElementById('profAva').textContent = isComplete ? prof.name[0].toUpperCase() : '';
+    document.getElementById('statFollowing').textContent = follows.length;
+    document.getElementById('profWarning').style.display = isComplete ? 'none' : 'block';
+    renderProfileGrid();
+  }
+
+  function openEditProfile() {
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    document.getElementById('inpProfName').value = prof.name;
+    document.getElementById('inpProfUser').value = prof.username;
+    document.getElementById('editProfSheet').classList.add('open');
+  }
+
+  function saveProfile() {
+    const name = document.getElementById('inpProfName').value.trim();
+    let username = document.getElementById('inpProfUser').value.trim();
+    if (!name || !username) return alert('Впиши и имя, и @юзернейм!');
+    if (!username.startsWith('@')) username = '@' + username;
+    setStore('tt_profile', { name, username });
+    closeSheets();
+    updateProfileUI();
+  }
+
+  function switchProfTab(tab, el) {
+    currentProfTab = tab;
+    document.querySelectorAll('.prof-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderProfileGrid();
+  }
+
+  function renderProfileGrid() {
+    const grid = document.getElementById('profGrid');
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    const favs = getStore('tt_favs', {});
+    const reps = getStore('tt_reposts', {});
+    const likes = getStore('tt_likes', {});
+
+    let items = [];
+    if (currentProfTab === 'mine') items = allVideos.filter(v => prof.username && v.author.toLowerCase() === prof.username.toLowerCase());
+    else if (currentProfTab === 'favs') items = allVideos.filter(v => favs[v.id]);
+    else if (currentProfTab === 'reposts') items = allVideos.filter(v => reps[v.id]);
+    else if (currentProfTab === 'likes') items = allVideos.filter(v => likes[v.id]);
+
+    if (!items.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:36px;text-align:center;color:#8a8b91;font-size:13px;">В этом разделе пока пусто</div>';
+      return;
+    }
+    grid.innerHTML = items.map(v => `<div class="grid-cell" onclick="jumpToVideo('${v.id}')">${esc(v.description.slice(0, 35))}</div>`).join('');
+  }
+
+  function renderInbox() {
+    document.getElementById('inboxBadge').style.display = 'none';
+    const area = document.getElementById('inboxArea');
+    area.innerHTML = `
+      <div class="inbox-row"><div class="inbox-ava" style="background:#fe2c55;">🔔</div><div><div style="font-weight:700;font-size:14px;">Активность</div><div style="font-size:12px;color:#8a8b91;">Лайки и комментарии из GitHub Issues</div></div></div>
+      <div class="inbox-row"><div class="inbox-ava" style="background:#20d5ec;">👥</div><div><div style="font-weight:700;font-size:14px;">Новые подписчики</div><div style="font-size:12px;color:#8a8b91;">Твои подписки: ${getStore('tt_follows', []).length}</div></div></div>
+      <div class="inbox-row"><div class="inbox-ava" style="background:#161823;">📦</div><div><div style="font-weight:700;font-size:14px;">Уведомления системы</div><div style="font-size:12px;color:#8a8b91;">Загружено видео в базе: ${allVideos.length}</div></div></div>
+    `;
+  }
+
+  function goTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(n => n.classList.remove('active'));
+    const bar = document.getElementById('tabBar');
+
+    if (tab === 'home') {
+      document.getElementById('scrHome').classList.add('active');
+      document.getElementById('navHome').classList.add('active');
+      bar.classList.remove('light');
+    } else if (tab === 'discover') {
+      document.getElementById('scrDiscover').classList.add('active');
+      document.getElementById('navDiscover').classList.add('active');
+      bar.classList.add('light');
+      renderDiscover();
+    } else if (tab === 'inbox') {
+      document.getElementById('scrInbox').classList.add('active');
+      document.getElementById('navInbox').classList.add('active');
+      bar.classList.add('light');
+      renderInbox();
+    } else if (tab === 'profile') {
+      document.getElementById('scrProfile').classList.add('active');
+      document.getElementById('navProfile').classList.add('active');
+      bar.classList.add('light');
+      updateProfileUI();
+    }
+  }
+
+  function closeSheets() {
+    document.querySelectorAll('.sheet-backdrop').forEach(s => s.classList.remove('open'));
+  }
+
+    async function openStudio() {
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    if (!prof.name.trim() || !prof.username.trim()) {
+      alert('Сначала заполни имя и @юзернейм в профиле (вкладка «Я» справа снизу), чтобы выкладывать видео!');
+      goTab('profile');
+      openEditProfile();
+      return;
+    }
+
+    document.getElementById('studioOverlay').classList.add('open');
+    document.getElementById('recStep1').style.display = 'block';
+    document.getElementById('recStep2').style.display = 'none';
+    document.getElementById('studioAuthorBadge').textContent = `Публикация от: ${prof.name} (${prof.username})`;
+
+    const rawVid = document.getElementById('rawCam');
+    const canvas = document.getElementById('camCanvas');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      rawVid.srcObject = camStream;
+      rawVid.onloadedmetadata = () => {
+        canvas.width = rawVid.videoWidth || 480;
+        canvas.height = rawVid.videoHeight || 854;
+        drawCamLoop();
+      };
+    } catch (e) {
+      alert('Разреши доступ к камере и микрофону в браузере!');
+    }
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.f-pill').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function drawCamLoop() {
+    const rawVid = document.getElementById('rawCam');
+    const canvas = document.getElementById('camCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    if (currentFilter === 'bw') ctx.filter = 'grayscale(100%) contrast(130%)';
+    else if (currentFilter === 'vhs') ctx.filter = 'sepia(45%) saturate(160%) contrast(110%)';
+    else ctx.filter = 'none';
+    ctx.drawImage(rawVid, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    if (currentFilter === 'vhs') {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = 'bold 18px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('PLAY ► ' + new Date().toLocaleDateString(), 18, 36);
+    } else if (currentFilter === 'sunglasses') {
+      ctx.strokeStyle = '#111'; ctx.fillStyle = '#000'; ctx.lineWidth = 5;
+      const cx = canvas.width / 2, cy = canvas.height * 0.4;
+      ctx.fillRect(cx - 95, cy - 22, 82, 44);
+      ctx.fillRect(cx + 13, cy - 22, 82, 44);
+      ctx.beginPath(); ctx.moveTo(cx - 13, cy - 10); ctx.lineTo(cx + 13, cy - 10); ctx.stroke();
+    } else if (currentFilter === 'ears') {
+      const cx = canvas.width / 2, cy = canvas.height * 0.22;
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.moveTo(cx - 85, cy + 40); ctx.lineTo(cx - 55, cy - 35); ctx.lineTo(cx - 20, cy + 30); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + 85, cy + 40); ctx.lineTo(cx + 55, cy - 35); ctx.lineTo(cx + 20, cy + 30); ctx.fill();
+    }
+    animId = requestAnimationFrame(drawCamLoop);
+  }
+
+  function toggleRecord() {
+    const btn = document.getElementById('recBtn');
+    const st = document.getElementById('recStatus');
+    const canvas = document.getElementById('camCanvas');
+    if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+      recordedChunks = [];
+      const stream = canvas.captureStream(30);
+      if (camStream && camStream.getAudioTracks().length) stream.addTrack(camStream.getAudioTracks()[0]);
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        recordedBlob = new Blob(recordedChunks, { type: 'video/webm' });
+        document.getElementById('recStep1').style.display = 'none';
+        document.getElementById('recStep2').style.display = 'block';
+      };
+      mediaRecorder.start();
+      btn.classList.add('active');
+      st.textContent = 'Запись... Нажми ещё раз, чтобы остановить';
+    } else {
+      mediaRecorder.stop();
+      btn.classList.remove('active');
+      st.textContent = 'Нажми для записи';
+    }
+  }
+
+  async function publishToGithub() {
+    const prof = getStore('tt_profile', { name: '', username: '' });
+    if (!prof.name || !prof.username || !recordedBlob) return;
+    const btn = document.getElementById('publishGhBtn');
+    const desc = document.getElementById('pubDesc').value.trim() || 'Новое видео';
+    btn.disabled = true;
+    btn.textContent = '⏳ Загружаю на Catbox...';
+
+    try {
+      const fd = new FormData();
+      fd.append('reqtype', 'fileupload');
+      fd.append('fileToUpload', recordedBlob, 'clip.webm');
+      const res = await fetch(CATBOX_API, { method: 'POST', body: fd });
+      const videoUrl = (await res.text()).trim();
+      if (!videoUrl.startsWith('http')) throw new Error('Catbox error');
+
+      const t = encodeURIComponent(`Видео от ${prof.name} (${prof.username})`);
+      const b = encodeURIComponent(`NAME: ${prof.name}\nAUTHOR: ${prof.username}\nDESC: ${desc}\nURL: ${videoUrl}`);
+      window.open(`${GH_WEB}?labels=tiktokvideo&title=${t}&body=${b}`, '_blank');
+      closeStudio();
+    } catch (e) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(recordedBlob);
+      a.download = 'my_video.webm';
+      a.click();
+      const t = encodeURIComponent(`Видео от ${prof.name} (${prof.username})`);
+      const b = encodeURIComponent(`NAME: ${prof.name}\nAUTHOR: ${prof.username}\nDESC: ${desc}\nURL: (перетащи скачанный my_video.webm сюда)`);
+      window.open(`${GH_WEB}?labels=tiktokvideo&title=${t}&body=${b}`, '_blank');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 Выложить в GitHub';
+    }
+  }
+
+  function closeStudio() {
+    if (animId) cancelAnimationFrame(animId);
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    document.getElementById('studioOverlay').classList.remove('open');
+  }
+
+  // Замена заглушек на аккуратные векторные SVG-иконки TikTok
+  function replaceIcons() {
+    const svgs = {
+      heart: '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+      comment: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.76 1.48 5.22 3.8 6.84-.22 1.24-.82 2.54-1.56 3.41 1.72-.16 3.56-.74 4.86-1.64.92.24 1.9.39 2.9.39 5.52 0 10-3.92 10-8.75S17.52 3 12 3zm-4 9.75a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm4 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm4 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>',
+      share: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19l7-7-7-7z"/></svg>'
+    };
+    document.querySelectorAll('[data-svg]').forEach(el => {
+      const k = el.getAttribute('data-svg');
+      if (svgs[k]) el.innerHTML = svgs[k];
+    });
+    const navIcons = {
+      navHome: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>',
+      navDiscover: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/></svg>',
+      navInbox: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+      navProfile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>'
+    };
+    Object.entries(navIcons).forEach(([id, svg]) => {
+      const ico = document.querySelector(`#${id} .ico`);
+      if (ico) ico.innerHTML = svg;
+    });
+    const sBtn = document.querySelector('.top-search-btn');
+    if (sBtn) sBtn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
+  }
+
+  replaceIcons();
+  initApp();
+</script>
+</body>
+</html>
