@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Angry Birds v1.0 Archive Edition</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0; overflow: hidden; background: #000;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      height: 100vh; width: 100vw;
+    }
+
+    /* ЭТАП 1: Логотип Rovio на белом фоне (на весь экран) */
+    #boot-rovio {
+      position: fixed; inset: 0; z-index: 300;
+      background: #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.4s ease;
+    }
+    #boot-rovio.hidden { opacity: 0; pointer-events: none; }
+    #rovio-canvas { max-width: 85%; max-height: 70%; }
+    #rovio-copyright {
+      position: absolute; bottom: 18px;
+      font-size: 13px; color: #555; text-align: center;
+    }
+
+    /* ЭТАП 2: Загрузочный сплеш v1.0 (153087.png) */
+    #boot-splash {
+      position: fixed; inset: 0; z-index: 250;
+      background: #000 center/contain no-repeat;
+      transition: opacity 0.4s ease;
+    }
+    #boot-splash.hidden { opacity: 0; pointer-events: none; }
+
+    /* ЭТАП 3: Главное меню v1.0 (4:3 рамка по центру, по бокам чёрный фон) */
+    #main-menu {
+      position: fixed; inset: 0; z-index: 200;
+      background: #000;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    #main-menu.hidden { opacity: 0; pointer-events: none; }
+
+    #v1-screen-frame {
+      position: relative;
+      width: min(100vw, 133.33vh);
+      height: min(100vh, 75vw);
+      overflow: hidden;
+      background: #2b8cbe;
+      box-shadow: 0 0 40px rgba(0,0,0,0.9);
+    }
+
+    #menu-bg-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+
+    /* Декоративная золотая окантовка по краям экрана, как в v1.0 */
+    .v1-border-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 5;
+      border-left: 14px solid #1b5e54;
+      border-right: 14px solid #1b5e54;
+      box-shadow: inset 6px 0 0 #ffd166, inset -6px 0 0 #ffd166;
+    }
+
+    /* Логотип ANGRY BIRDS с крылышками сверху */
+    #menu-logo-wrap {
+      position: absolute; top: 5%; left: 50%; transform: translateX(-50%);
+      width: 78%; max-width: 580px; z-index: 4; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #menu-logo { width: 100%; height: auto; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.45)); }
+
+    /* Кнопка PLAY по центру поверх солнца */
+    #menu-play-btn {
+      position: absolute; top: 53%; left: 50%; transform: translate(-50%, -50%);
+      background: none; border: none; padding: 0; cursor: pointer; z-index: 6;
+      transition: transform 0.15s;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+    }
+    #menu-play-btn:hover { transform: translate(-50%, -50%) scale(1.07); }
+    #menu-play-btn img { width: clamp(130px, 24vw, 210px); height: auto; display: block; }
+
+    /* Левый нижний угол: кнопка звука и кнопка i */
+    .v1-left-buttons {
+      position: absolute; left: 22px; bottom: 14px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 8;
+    }
+    .v1-round-btn {
+      width: clamp(44px, 7.5vw, 62px);
+      height: clamp(44px, 7.5vw, 62px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb703 65%, #e07a00);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 -3px 6px rgba(180,90,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 8px;
+      font-family: Georgia, serif; font-weight: 900;
+      font-size: clamp(22px, 4vw, 32px); color: #fff;
+      text-shadow: 0 2px 3px #b85d00;
+      transition: transform 0.12s;
+    }
+    .v1-round-btn:hover { transform: scale(1.08); }
+    .v1-round-btn img { width: 85%; height: 85%; object-fit: contain; }
+
+    /* Пасхалка: Ред рядом с кнопками слева снизу */
+    #red-globe-easter-egg {
+      position: absolute; left: 92px; bottom: 10px;
+      width: clamp(85px, 14vw, 120px);
+      height: clamp(85px, 14vw, 120px);
+      cursor: pointer; display: none; z-index: 7;
+    }
+    #red-globe-canvas { width: 100%; height: 100%; }
+
+    /* Правый нижний угол: фирменная арка с красной кометой Rovio (открывает окно MORE GAMES! как на 4-м скрине) */
+    #v1-rovio-tab {
+      position: absolute; right: 20px; bottom: -6px;
+      width: clamp(72px, 12vw, 104px);
+      height: clamp(86px, 14vw, 122px);
+      background: radial-gradient(circle at 50% 35%, #fff3b0, #ffd166 70%, #f4a261);
+      border: 4px solid #fff;
+      border-radius: 50% 50% 16px 16px / 45% 45% 12px 12px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 8; padding: 8px;
+      transition: transform 0.15s;
+    }
+    #v1-rovio-tab:hover { transform: translateY(-4px); }
+    #rovio-tab-canvas { width: 82%; height: 82%; }
+
+    /* Оригинальное бирюзовое диалоговое окно v1.0 ("MORE GAMES!") */
+    #v1-dialog-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 20;
+    }
+    #v1-dialog-overlay.open { display: flex; }
+    .v1-dialog-box {
+      position: relative; width: 78%; max-width: 460px;
+      background: #68d8c8;
+      border: 5px solid #fff;
+      box-shadow: 0 0 0 3px #d4a338, 0 12px 30px rgba(0,0,0,0.75);
+      border-radius: 22px; padding: 26px 20px 44px;
+      text-align: center; color: #fff;
+    }
+    .v1-dialog-title {
+      position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+      font-size: clamp(20px, 3.8vw, 30px); font-weight: 900;
+      color: #fff; white-space: nowrap;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 4px 6px rgba(0,0,0,0.6);
+    }
+    .v1-dialog-text {
+      font-size: clamp(14px, 2.4vw, 18px); font-weight: 800; line-height: 1.35;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+      margin-bottom: 14px;
+    }
+    .v1-dialog-grid {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .v1-dialog-grid button {
+      background: #ffb703; color: #2b1d00; border: 2px solid #fff;
+      border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+    .v1-dialog-grid button:hover { background: #ffea00; }
+    .v1-dialog-actions {
+      position: absolute; bottom: -28px; left: 0; right: 0;
+      display: flex; justify-content: space-around; padding: 0 30px;
+    }
+
+    /* Игровой HUD */
+    #hud {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 10;
+    }
+    .hud-group {
+      background: rgba(15, 20, 30, 0.78); color: #fff;
+      padding: 8px 14px; border-radius: 12px;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      border: 2px solid rgba(255,255,255,0.15); pointer-events: auto;
+    }
+    .btn {
+      background: #ffb703; color: #1d1d1d; border: none;
+      padding: 6px 11px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { background: #ffd166; }
+    .btn.dark { background: #3a405a; color: #fff; }
+
+    #mode-banner {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+      color: #2b1d00; padding: 6px 22px; border-radius: 20px;
+      font-weight: 900; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      display: none; text-transform: uppercase; z-index: 10;
+    }
+
+    /* Оверлей активации Apptivity */
+    #apptivity-splash {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 150;
+    }
+    #apptivity-splash.show { opacity: 1; }
+    #falling-king-pig {
+      width: 150px; height: 150px; transform: translateY(-450px) scale(0.8);
+      filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.95));
+      transition: transform 0.55s cubic-bezier(0.22, 1.35, 0.45, 1);
+    }
+    #apptivity-splash.show #falling-king-pig { transform: translateY(0) scale(1); }
+    #splash-card {
+      margin-top: 18px; text-align: center;
+      background: linear-gradient(180deg, #2b1d00, #140e00);
+      border: 3px solid #ffd700; border-radius: 16px;
+      padding: 16px 32px; max-width: 440px;
+      transform: scale(0.85); opacity: 0; transition: all 0.35s ease 0.25s;
+    }
+    #apptivity-splash.show #splash-card { transform: scale(1); opacity: 1; }
+    #splash-title { color: #ffd700; font-size: 24px; font-weight: 900; text-transform: uppercase; margin-bottom: 6px; }
+    #splash-desc { color: #fff3b0; font-size: 15px; line-height: 1.4; }
+
+    /* Док и фигурка Apptivity */
+    #apptivity-dock {
+      position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+      width: 104px; height: 136px; background: rgba(0, 0, 0, 0.45);
+      border: 2px dashed rgba(255, 215, 0, 0.55); border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      color: #ffd700; font-size: 11px; text-align: center; padding: 8px; z-index: 10;
+    }
+    #king-pig-toy {
+      position: fixed; right: 28px; top: calc(50% - 48px);
+      width: 80px; height: 80px; cursor: grab; z-index: 120;
+    }
+    #king-pig-toy.touching { filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85)); }
+    #king-pig-toy.activated { filter: drop-shadow(0 0 18px #ffea00) brightness(1.2); }
+
+    /* Модальные окна */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: none; align-items: center; justify-content: center; z-index: 260;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #1e2736; border: 3px solid #ffb703; border-radius: 18px;
+      padding: 20px; width: 92%; max-width: 680px; color: #fff; text-align: center;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .palette { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; cursor: pointer; }
+    .swatch.active { transform: scale(1.2); box-shadow: 0 0 12px #fff; }
+    #egg-paint-canvas {
+      background: radial-gradient(circle, #3c6e71, #1d3557);
+      border-radius: 14px; border: 2px solid #fff; cursor: crosshair; touch-action: none;
+    }
+    .hybrid-shelf { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .hybrid-card {
+      background: rgba(255,255,255,0.1); border: 2px solid #ffd166;
+      border-radius: 12px; padding: 8px; width: 115px; cursor: pointer;
+    }
+    .hybrid-card img { width: 64px; height: 64px; object-fit: contain; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+
+  <!-- ЭТАП 1: Логотип Rovio на белом фоне -->
+  <div id="boot-rovio">
+    <canvas id="rovio-canvas" width="520" height="320"></canvas>
+    <div id="rovio-copyright">© 2009 Rovio Mobile Ltd. All Rights Reserved.</div>
+  </div>
+
+  <!-- ЭТАП 2: Загрузочный сплеш v1.0 -->
+  <div id="boot-splash" class="hidden" style="background-image: url('assets/153087.png');"></div>
+
+  <!-- ЭТАП 3: Главное меню v1.0 в рамке 4:3 -->
+  <div id="main-menu" class="hidden">
+    <div id="v1-screen-frame">
+      <canvas id="menu-bg-canvas"></canvas>
+      <div class="v1-border-overlay"></div>
+
+      <!-- Логотип ANGRY BIRDS сверху -->
+      <div id="menu-logo-wrap">
+        <canvas id="menu-logo" width="640" height="160"></canvas>
+      </div>
+
+      <!-- Кнопка PLAY по центру поверх солнца -->
+      <button id="menu-play-btn" onclick="enterGame()">
+        <img src="assets/UI/Buttons/Play_button_english.png" alt="PLAY"
+             onerror="this.src='assets/UI/Buttons/Play_button_russian.png'">
+      </button>
+
+      <!-- Левый нижний угол: Звук и кнопка 'i' -->
+      <div class="v1-left-buttons">
+        <button class="v1-round-btn" id="v1-sound-btn" onclick="toggleV1MenuSound()" title="Звук">
+          <span id="v1-sound-icon">🔊</span>
+        </button>
+        <button class="v1-round-btn" onclick="openV1Dialog('info')" title="Информация о сборке">
+          i
+        </button>
+      </div>
+
+      <!-- Пасхалка: Ред рядом с кнопками слева снизу -->
+      <div id="red-globe-easter-egg" title="Нажми на Реда">
+        <canvas id="red-globe-canvas" width="150" height="150"></canvas>
+      </div>
+
+      <!-- Правый нижний угол: Арка с кометой Rovio (по клику открывает окно MORE GAMES! как на 4-м скрине) -->
+      <div id="v1-rovio-tab" onclick="openV1Dialog('rovio')" title="Rovio / More Games & Cut Content">
+        <canvas id="rovio-tab-canvas" width="120" height="120"></canvas>
+      </div>
+
+      <!-- Бирюзовое окно v1.0 ("MORE GAMES!" при нажатии на кнопку Rovio) -->
+      <div id="v1-dialog-overlay">
+        <div class="v1-dialog-box">
+          <div class="v1-dialog-title" id="v1-dialog-title">MORE GAMES!</div>
+          <div class="v1-dialog-text" id="v1-dialog-text">
+            CHECK OUT OTHER GREAT GAMES FROM ROVIO!
+          </div>
+          <div class="v1-dialog-grid" id="v1-dialog-grid"></div>
+          <div class="v1-dialog-actions">
+            <button class="v1-round-btn" id="v1-dialog-ok" onclick="confirmV1Dialog()">✔</button>
+            <button class="v1-round-btn" onclick="closeV1Dialog()">✖</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Игровой HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <b id="level-title">1-1 Poached Eggs</b>
+      <span>Счёт: <b id="score">0</b></span>
+      <button class="btn" onclick="GameEngine.resetLevel()">🔄</button>
+      <button class="btn" onclick="GameEngine.spawnConceptEagle()">🦅 Concept Eagle</button>
+      <button class="btn dark" onclick="HatcheryModal.open()">🥚 Инкубатор</button>
+      <button class="btn dark" onclick="LevelsModal.open()">📋 Уровни</button>
+    </div>
+    <div class="hud-group">
+      <button class="btn dark" id="ambient-btn" onclick="cycleAmbient()">🌿 Jungle</button>
+      <button class="btn dark" id="mute-btn" onclick="toggleAudio()">🔊</button>
+      <button class="btn" onclick="returnToMainMenu()">🏠</button>
+    </div>
+  </div>
+
+  <div id="mode-banner">KING PIG MODE</div>
+
+  <div id="apptivity-splash">
+    <div id="falling-king-pig">
+      <img src="assets/Pigs/King/PIGLETTE_KING_01_SMILE.png" width="150" height="150" alt="King Pig"
+           onerror="this.style.display='none'">
+    </div>
+    <div id="splash-card">
+      <div id="splash-title">KING PIG MODE</div>
+      <div id="splash-desc">Описание режима</div>
+    </div>
+  </div>
+
+  <div id="apptivity-dock"><span>Сдвинь фигурку</span></div>
+  <div id="king-pig-toy" title="Потяни фигурку по экрану, чтобы активировать Apptivity">
+    <svg viewBox="0 0 100 100" width="80" height="80">
+      <circle cx="50" cy="50" r="46" fill="#222" stroke="#ffd700" stroke-width="3"/>
+      <ellipse cx="22" cy="48" rx="9" ry="13" fill="#5cd65c" stroke="#2d7a2d" stroke-width="2"/>
+      <ellipse cx="78" cy="48" rx="9" ry="13" fill="#5cd65c" stroke="#2d7a2d" stroke-width="2"/>
+      <circle cx="50" cy="50" r="34" fill="#6be36b" stroke="#2d7a2d" stroke-width="2"/>
+      <ellipse cx="50" cy="18" rx="12" ry="7" fill="#85f285" stroke="#2d7a2d" stroke-width="2"/>
+      <circle cx="46" cy="17" r="2" fill="#1e521e"/><circle cx="54" cy="17" r="2" fill="#1e521e"/>
+      <circle cx="50" cy="52" r="20" fill="#ffd700" stroke="#b8860b" stroke-width="2.5"/>
+      <polygon points="50,32 55,44 68,40 60,52 68,64 55,60 50,72 45,60 32,64 40,52 32,40 45,44" fill="#ffea00" stroke="#b8860b" stroke-width="1.5"/>
+      <circle cx="50" cy="52" r="5" fill="#e63946"/>
+    </svg>
+  </div>
+
+  <div id="hatchery-modal" class="modal">
+    <div class="modal-box">
+      <h2>🥚 Angry Birds Hatchery (Прототип 2012)</h2>
+      <p style="font-size:13px; color:#ccc;">Раскрась яйцо в гнезде — соотношение цветов определит гибрида!</p>
+      <div class="palette" id="hatch-palette"></div>
+      <canvas id="egg-paint-canvas" width="260" height="260"></canvas>
+      <div style="margin-top:10px; display:flex; gap:10px; justify-content:center;">
+        <button class="btn" onclick="HatcheryModal.clearEgg()">🧼 Очистить</button>
+        <button class="btn" onclick="HatcheryModal.hatchEgg()">🐣 Вылупить!</button>
+        <button class="btn dark" onclick="HatcheryModal.close()">Закрыть</button>
+      </div>
+      <div id="hatch-result" style="margin-top:10px; font-weight:bold; color:#ffd166;"></div>
+      <div class="hybrid-shelf" id="hybrid-shelf"></div>
+    </div>
+  </div>
+
+  <div id="levels-modal" class="modal">
+    <div class="modal-box">
+      <h2>📋 Выбор уровня и вырезанный контент</h2>
+      <div id="levels-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin:14px 0;"></div>
+      <button class="btn dark" onclick="LevelsModal.close()">Закрыть</button>
+    </div>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <script src="js/config.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/apptivity.js"></script>
+  <script src="js/hatchery.js"></script>
+  <script src="js/engine.js"></script>
+  <script>
+    const SPLASH_POOL = [
+      'assets/153087.png',
+      'assets/147559.png',
+      'assets/147527.png',
+      'assets/147532.png',
+      'assets/279527.png'
+    ];
+    let splashIndex = 0;
+    let currentDialogMode = 'rovio';
+
+    function openV1Dialog(mode) {
+      currentDialogMode = mode;
+      if (window.SoundManager) SoundManager.play('click');
+      const overlay = document.getElementById('v1-dialog-overlay');
+      const title = document.getElementById('v1-dialog-title');
+      const text = document.getElementById('v1-dialog-text');
+      const grid = document.getElementById('v1-dialog-grid');
+      grid.innerHTML = '';
+
+      if (mode === 'rovio') {
+        title.innerText = 'MORE GAMES!';
+        text.innerText = 'CHECK OUT OTHER GREAT GAMES FROM ROVIO!';
+        grid.innerHTML = `
+          <button onclick="closeV1Dialog(); HatcheryModal.open()">🥚 ANGRY BIRDS HATCHERY (2012)</button>
+          <button onclick="closeV1Dialog(); LevelsModal.open()">⭐ LEVELS & CUT GOLDEN EGGS</button>
+          <button onclick="closeV1Dialog(); runBootSequence()">🎬 SWITCH LOADING SPLASH</button>
+        `;
+      } else {
+        title.innerText = 'CREDITS & INFO';
+        text.innerText = 'ANGRY BIRDS V1.0 ARCHIVE EDITION. INCLUDES CONCEPT EAGLE, MATTEL APPTIVITY & HATCHERY.';
+      }
+      overlay.classList.add('open');
+    }
+
+    function confirmV1Dialog() {
+      closeV1Dialog();
+      if (currentDialogMode === 'rovio') {
+        HatcheryModal.open();
+      }
+    }
+
+    function closeV1Dialog() {
+      if (window.SoundManager) SoundManager.play('click');
+      document.getElementById('v1-dialog-overlay').classList.remove('open');
+    }
+
+    function toggleV1MenuSound() {
+      const muted = toggleAudio();
+      document.getElementById('v1-sound-icon').innerText = muted ? '🔇' : '🔊';
+    }
+
+    async function runBootSequence() {
+      const rovioEl = document.getElementById('boot-rovio');
+      const splashEl = document.getElementById('boot-splash');
+      const menuEl = document.getElementById('main-menu');
+
+      rovioEl.classList.remove('hidden');
+      splashEl.classList.add('hidden');
+      menuEl.classList.add('hidden');
+
+      const initPromise = window.SpriteLoader ? SpriteLoader.init().then(() => {
+        SpriteLoader.drawRovioBootLogo();
+      }) : Promise.resolve();
+
+      await Promise.race([
+        initPromise,
+        new Promise(r => setTimeout(r, 2000))
+      ]);
+
+      await new Promise(r => setTimeout(r, 1500));
+      rovioEl.classList.add('hidden');
+
+      const chosenSplash = SPLASH_POOL[splashIndex % SPLASH_POOL.length];
+      splashIndex++;
+      splashEl.style.backgroundImage = `url('${chosenSplash}')`;
+      splashEl.classList.remove('hidden');
+
+      await new Promise(r => setTimeout(r, 1800));
+      splashEl.classList.add('hidden');
+
+      menuEl.classList.remove('hidden');
+      if (window.SpriteLoader) {
+        SpriteLoader.drawRovioBootLogo();
+        SpriteLoader.startMainMenuLoop();
+        SpriteLoader.rollRedGlobeEasterEgg();
+      }
+    }
+
+    function enterGame() {
+      if (window.SoundManager) {
+        SoundManager.play('click');
+        const name = SoundManager.startAmbient(0);
+        document.getElementById('ambient-btn').innerText = '🌿 ' + name.split(' ')[0];
+      }
+      if (window.SpriteLoader) SpriteLoader.stopMainMenuLoop();
+      document.getElementById('main-menu').classList.add('hidden');
+      if (window.GameEngine) GameEngine.resetLevel();
+    }
+
+    function returnToMainMenu() {
+      document.getElementById('main-menu').classList.remove('hidden');
+      if (window.SpriteLoader) {
+        SpriteLoader.startMainMenuLoop();
+        SpriteLoader.rollRedGlobeEasterEgg();
+      }
+    }
+
+    function cycleAmbient() {
+      if (!window.SoundManager) return;
+      const name = SoundManager.nextAmbient();
+      document.getElementById('ambient-btn').innerText = '🌿 ' + name.split(' ')[0];
+    }
+
+    function toggleAudio() {
+      if (!window.SoundManager) return false;
+      const muted = SoundManager.toggleMute();
+      document.getElementById('mute-btn').innerText = muted ? '🔇' : '🔊';
+      return muted;
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runBootSequence);
+    } else {
+      runBootSequence();
+    }
+  </script>
+</body>
+</html>
