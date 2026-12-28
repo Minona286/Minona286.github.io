@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minona hub</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #181a1f;
+      --muted: #5c6470;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1e40af;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --border: #2a2f3a;
+      --badge-bg: #1e293b;
+      --badge-text: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+    }
+
+    .news-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .news-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .news-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .card-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 7px;
+      border-radius: 6px;
+      align-self: flex-start;
+      word-break: break-all;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Minona hub</h1>
+        <span>старое название сайта • minona286.github.io</span>
+      </div>
+      <div class="controls">
+        <button class="btn" id="refreshBtn" title="Пересканировать репозиторий">↻ Обновить</button>
+        <button class="btn" id="themeToggle" aria-label="Сменить тему">🌓</button>
+      </div>
+    </header>
+
+    <section class="news-card">
+      <span class="news-badge">Новость</span>
+      <h2>Сайт переродился!</h2>
+      <p>
+        Проект начат с чистого листа и перешёл на новую структуру. Старая <strong>Legacy-версия</strong> всё ещё есть у меня в архиве — пусть я её уже и не открою, история остаётся на месте. Все новые игры и разделы будут появляться здесь автоматически по мере загрузки.
+      </p>
+    </section>
+
+    <div class="section-header">
+      <h3 class="section-title">Найденные индексы</h3>
+      <span class="status-text" id="statusText">Сканирование...</span>
+    </div>
+
+    <div id="contentArea"></div>
+  </div>
+
+  <script>
+    const REPO_OWNER = "Minona286";
+    const REPO_NAME = "Minona286.github.io";
+    const CACHE_KEY = "minona_hub_scanned_indexes_v1";
+
+    const contentArea = document.getElementById("contentArea");
+    const statusText = document.getElementById("statusText");
+
+    // Извлекаем <title> из HTML-файла по его пути на GitHub Pages
+    async function extractDisplayTitle(filePath) {
+      const folderFallback = filePath.split("/").slice(0, -1).join("/") || filePath;
+      try {
+        const res = await fetch("./" + filePath);
+        if (!res.ok) return folderFallback;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const title = doc.querySelector("title")?.textContent?.trim();
+        return title || folderFallback;
+      } catch {
+        return folderFallback;
+      }
+    }
+
+    function renderItems(items) {
+      if (!items || items.length === 0) {
+        contentArea.innerHTML = `
+          <div class="empty-state">
+            В репозитории пока нет ни одного вложенного <code>index.html</code>.<br>
+            Как только вы загрузите папку с игрой и нажмёте «↻ Обновить», она появится здесь сама.
+          </div>
+        `;
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      items.forEach(item => {
+        // Ссылка ведёт на папку (например, ./supameiro/), чтобы URL был аккуратным
+        const dirUrl = "./" + item.path.replace(/index\.html$/i, "");
+        const a = document.createElement("a");
+        a.className = "card";
+        a.href = dirUrl;
+        a.innerHTML = `
+          <div class="card-title"></div>
+          <span class="card-path">/${item.path}</span>
+        `;
+        a.querySelector(".card-title").textContent = item.title;
+        grid.appendChild(a);
+      });
+
+      contentArea.innerHTML = "";
+      contentArea.appendChild(grid);
+    }
+
+    async function scanRepository(forceRefresh = false) {
+      if (!forceRefresh) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            const parsed = JSON.parse(cached);
+            renderItems(parsed);
+            statusText.textContent = `Найдено: ${parsed.length} (из кэша)`;
+          } catch {}
+        }
+      }
+
+      statusText.textContent = "Сканирование репозитория...";
+
+      try {
+        // Получаем актуальную ветку по умолчанию (обычно main)
+        const repoRes = await fetch(`https://github.com{REPO_OWNER}/${REPO_NAME}`);
+        if (!repoRes.ok) throw new Error("API limit or repo unavailable");
+        const repoInfo = await repoRes.json();
+        const branch = repoInfo.default_branch || "main";
+
+        // Получаем полное дерево файлов репозитория одним запросом
+        const treeRes = await fetch(
+          `https://github.com{REPO_OWNER}/${REPO_NAME}/git/trees/${branch}?recursive=1`
+        );
+        if (!treeRes.ok) throw new Error("Tree fetch failed");
+        const treeData = await treeRes.json();
+
+        // Фильтруем все вложенные index.html (исключая корневой index.html)
+        const indexFiles = (treeData.tree || [])
+          .filter(node =>
+            node.type === "blob" &&
+            /(^|\/)index\.html$/i.test(node.path) &&
+            node.path.toLowerCase() !== "index.html"
+          )
+          .map(node => node.path)
+          .sort();
+
+        // Параллельно достаём отображаемые названия из <title> каждого найденного файла
+        const results = await Promise.all(
+          indexFiles.map(async path => ({
+            path,
+            title: await extractDisplayTitle(path)
+          }))
+        );
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify(results));
+        renderItems(results);
+        statusText.textContent = `Найдено: ${results.length}`;
+      } catch (err) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          statusText.textContent = "Показан сохранённый список";
+        } else {
+          statusText.textContent = "Ошибка сканирования";
+          contentArea.innerHTML = `
+            <div class="empty-state">
+              Не удалось получить список файлов через GitHub API (возможно, превышен часовой лимит запросов). Попробуйте нажать «↻ Обновить» чуть позже.
+            </div>
+          `;
+        }
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      scanRepository(true);
+    });
+
+    // Переключение светлой и тёмной темы
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem("minona_hub_theme");
+    if (savedTheme) {
+      root.setAttribute("data-theme", savedTheme);
+    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.setAttribute("data-theme", "dark");
+    }
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("minona_hub_theme", next);
+    });
+
+    scanRepository(false);
+  </script>
+</body>
+</html>
