@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>supa meiro</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #6b8cff; font-family: 'Comic Sans MS', 'Courier New', monospace; }
+        #game-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+        #hud { position: absolute; top: 10px; left: 12px; color: #fff; font-size: 18px; text-shadow: 2px 2px 0 #000; pointer-events: none; z-index: 5; }
+        #char-select { position: absolute; top: 10px; right: 12px; z-index: 6; display: none; gap: 6px; }
+        .char-btn { font-family: inherit; font-weight: bold; font-size: 14px; padding: 6px 10px; border: 3px solid #fff; cursor: pointer; background: #222; color: #fff; }
+        .char-btn.active { background: #22aa11; }
+        #tap-start { position: absolute; inset: 0; background: rgba(0,0,0,0.78); color: #ffea00; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 25; cursor: pointer; padding: 20px; }
+        #tap-start h2 { font-size: 32px; margin: 0 0 14px; text-shadow: 3px 3px 0 #d92626; }
+        #tap-start span { background: #22aa11; color: #fff; border: 4px solid #fff; padding: 12px 20px; font-size: 20px; font-weight: bold; }
+        #controls { position: absolute; bottom: 18px; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 18px; pointer-events: none; z-index: 5; }
+        .dpad { display: flex; gap: 14px; pointer-events: auto; }
+        .btn-16 { width: 74px; height: 74px; border: none; background: transparent; padding: 0; cursor: pointer; pointer-events: auto; }
+        .btn-16 canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+        .btn-16:active { transform: scale(0.92) rotate(3deg); }
+        #death-screen { display: none; position: absolute; inset: 0; background: rgba(140,0,0,0.88); color: #ffea00; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 20; }
+        #death-screen h1 { font-size: 36px; margin: 0 0 10px; text-shadow: 4px 4px 0 #000; }
+        #death-screen p { font-size: 16px; color: #fff; background: #000; padding: 8px 14px; margin-bottom: 20px; }
+        #retry-btn { font-family: inherit; font-size: 20px; padding: 10px 22px; background: #00ff00; color: #000; border: 4px solid #fff; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="tap-start"><h2>SUPA MEIRO 64</h2><span>TAP TO START</span></div>
+    <div id="hud">SUPA MEIRO<br>WORL 1-1</div>
+    <div id="char-select">
+        <button class="char-btn active" id="pick-mario">MEIRO</button>
+        <button class="char-btn" id="pick-luigi">LUIG (UNLOCKED)</button>
+    </div>
+    <canvas id="game-canvas"></canvas>
+    <div id="controls">
+        <div class="dpad">
+            <button class="btn-16" id="btn-left"><canvas id="cv-left" width="16" height="16"></canvas></button>
+            <button class="btn-16" id="btn-right"><canvas id="cv-right" width="16" height="16"></canvas></button>
+        </div>
+        <button class="btn-16" id="btn-jump"><canvas id="cv-jump" width="16" height="16"></canvas></button>
+    </div>
+    <div id="death-screen">
+        <h1 id="death-title">U GOT KICKED</h1>
+        <p id="death-reason">ANTI-PIRACY DETECTED</p>
+        <button id="retry-btn">TRY AGEN</button>
+    </div>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
