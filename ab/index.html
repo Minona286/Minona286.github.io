@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Angry Birds Classic</title>
+  <link rel="stylesheet" href="abunchacode/style.css">
+</head>
+<body class="pc-mode">
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Слой для HTML-модалок (Rovio Account, Intel Adventure, DevTool, Promo) -->
+    <div id="modal-layer" class="hidden"></div>
+
+    <!-- Индикатор загрузки ассетов -->
+    <div id="loading-overlay">
+      <div class="loading-box">
+        <div class="loading-title">ANGRY BIRDS</div>
+        <div class="loading-bar-wrap">
+          <div id="loading-bar-fill"></div>
+        </div>
+        <div id="loading-status">Загрузка ассетов...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Подключаем модули строго по порядку -->
+  <script src="abunchacode/sprites.js"></script>
+  <script src="abunchacode/levels.js"></script>
+  <script src="abunchacode/core.js"></script>
+  <script src="abunchacode/modes.js"></script>
+  <script src="abunchacode/ui.js"></script>
+  <script src="abunchacode/game.js"></script>
+</body>
+</html>
