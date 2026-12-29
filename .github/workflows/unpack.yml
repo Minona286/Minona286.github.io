@@ -1,0 +1,39 @@
+name: Unpack tom.zip
+
+on:
+  push:
+    paths:
+      - 'tom.zip'
+      - 'tom/tom.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract archive into tom/
+        run: |
+          mkdir -p tom
+          if [ -f "tom.zip" ]; then
+            unzip -o -q tom.zip -d tom/
+            rm -f tom.zip
+          elif [ -f "tom/tom.zip" ]; then
+            unzip -o -q tom/tom.zip -d tom/
+            rm -f tom/tom.zip
+          fi
+          rm -rf tom/__MACOSX
+
+      - name: Commit and push unpacked files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "Unpack Talking Tom Cat assets"
+          git push
+          
