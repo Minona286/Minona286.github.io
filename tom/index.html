@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>Talking Tom Cat — Classic Web Port</title>
+  <link rel="icon" type="image/png" href="ui/iconTom-114.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <!-- Основной игровой рендер (640x960 Retina 2:3) -->
+      <canvas id="tom-canvas" width="640" height="960"></canvas>
+
+      <!-- Экран загрузки (Splash) -->
+      <div id="splash-screen" class="overlay active">
+        <img src="ui/wealth-splash-background@2x.png" class="splash-bg" alt="">
+        <img src="ui/wealth-splash-new@2x.png" class="splash-logo" alt="Talking Tom">
+        <div class="splash-progress">
+          <div class="splash-bar-wrap">
+            <div id="splash-bar" class="splash-bar"></div>
+          </div>
+          <span id="splash-status">Загрузка...</span>
+        </div>
+      </div>
+
+      <!-- Верхний HUD (неподвижный при перевороте страниц) -->
+      <div id="hud-top" class="hud-layer hidden">
+        <div class="hud-top-left">
+          <button id="btn-rec" class="ui-btn round-btn" title="Запись видео">
+            <img id="img-rec" src="ui/RecButton0@2x.png" alt="Rec">
+          </button>
+          <button id="btn-gallery" class="ui-btn round-btn" title="Видеоролики">
+            <img src="ui/movieWhite@2x.png" alt="Videos">
+          </button>
+        </div>
+
+        <div id="rec-timer" class="rec-timer hidden">
+          <span class="rec-dot"></span>
+          <span id="rec-time-text">00:00</span>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="btn-info" class="ui-btn round-btn info-circle" title="Меню и настройки">
+            <span>i</span>
+          </button>
+          <button id="btn-promo-icon" class="ui-btn promo-square" data-kid-hide="true" title="Talking Friends">
+            <img id="img-promo-icon" src="assets/promo/icons/F_button_tom2_btn-tom2-v2-brw-120.png" alt="Promo">
+          </button>
+        </div>
+      </div>
+
+      <!-- Нижний HUD -->
+      <div id="hud-bottom" class="hud-layer hidden">
+        <!-- Левый столбец -->
+        <div class="hud-col hud-col-left">
+          <!-- Подарок (не крутится) -->
+          <button id="btn-gift" class="ui-btn action-btn fixed-btn" data-kid-hide="true" title="Подарок">
+            <img src="ui/gift@2x.png" alt="Gift">
+          </button>
+          <!-- Кинохлопушка (не крутится) -->
+          <button id="btn-clapper" class="ui-btn action-btn fixed-btn" title="Мини-мультфильм">
+            <img src="ui/playvideo@2x.png" alt="Play Video">
+          </button>
+          <!-- Слот 1 (крутится при Page Flip: Лапа <-> Молоко) -->
+          <div class="flip-slot" id="slot-left-bottom">
+            <button id="btn-action-left" class="ui-btn action-btn" data-action="scratch">
+              <img id="img-action-left" src="ui/btn_cat_print-60@2x.png" alt="Action">
+            </button>
+          </div>
+        </div>
+
+        <!-- Правый столбец -->
+        <div class="hud-col hud-col-right">
+          <!-- Слот 2 (крутится при Page Flip: Птичка <-> Пук) -->
+          <div class="flip-slot" id="slot-right-top">
+            <button id="btn-action-right-top" class="ui-btn action-btn" data-action="eat">
+              <img id="img-action-right-top" src="ui/gumb-bird2-60@2x.png" alt="Action">
+            </button>
+          </div>
+          <!-- Слот 3 (крутится при Page Flip: Пирог <-> Тарелки) -->
+          <div class="flip-slot" id="slot-right-mid">
+            <button id="btn-action-right-mid" class="ui-btn action-btn" data-action="pie">
+              <img id="img-action-right-mid" src="ui/gumb-cake2-60@2x.png" alt="Action">
+            </button>
+          </div>
+          <!-- Переворот страницы (не крутится) -->
+          <button id="btn-flip" class="ui-btn action-btn fixed-btn" title="Другие действия">
+            <img src="ui/btn_shuffle-60@2x.png" alt="Switch Page">
+          </button>
+        </div>
+      </div>
+
+      <!-- Диалог бюллетеня при первом запуске -->
+      <div id="modal-newsletter" class="modal-backdrop hidden">
+        <div class="retro-dialog">
+          <h3>Бюллетень</h3>
+          <p>Подписаться на бюллетень Talking Friends?</p>
+          <div class="retro-dialog-btns">
+            <button id="btn-news-yes" class="retro-pill-btn">ДА</button>
+            <button id="btn-news-no" class="retro-pill-btn">НЕТ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Синее информационное меню (i) -->
+      <div id="modal-info" class="modal-screen blue-menu hidden">
+        <button class="modal-close-x" data-close="modal-info">
+          <img src="ui/X@2x.png" alt="Закрыть">
+        </button>
+
+        <div class="blue-menu-content">
+          <div class="menu-row-card">
+            <span>Детский режим</span>
+            <button id="toggle-kid-mode" class="retro-switch off">OFF</button>
+          </div>
+
+          <button id="btn-open-settings" class="menu-row-card clickable">
+            <span>Установки</span>
+            <span class="arrow-circle">›</span>
+          </button>
+
+          <button id="btn-open-toys" class="banner-card clickable">
+            <div class="banner-card-text">Игрушки</div>
+            <div class="banner-card-art toys-art"></div>
+          </button>
+
+          <button id="btn-open-website" class="banner-card clickable">
+            <div class="banner-card-text">Мой веб-сайт</div>
+            <div class="banner-card-art web-art"></div>
+          </button>
+
+          <button id="btn-open-howto" class="banner-card clickable">
+            <div class="banner-card-text">Как играть</div>
+            <div class="banner-card-art howto-art">
+              <span class="info-badge">i</span>
+              <span class="info-badge">i</span>
+            </div>
+          </button>
+
+          <div class="menu-footer">
+            <p>© 2010–2014 Outfit7 Limited &amp; Web Port</p>
+            <p class="footer-links">Политика конфиденциальности • EULA • Контакты</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Экран Установок (Settings) -->
+      <div id="modal-settings" class="modal-screen dark-settings hidden">
+        <div class="settings-header">
+          <button class="back-btn" data-close="modal-settings">‹ Назад</button>
+          <h2>Установки</h2>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-item">
+            <div class="setting-info">
+              <strong>Насилие</strong>
+              <span>Могу я ударить Тома?</span>
+            </div>
+            <input type="checkbox" id="chk-violence" checked>
+          </label>
+
+          <div class="setting-group-title">УВЕДОМЛЕНИЯ</div>
+          <label class="setting-item">
+            <div class="setting-info">
+              <strong>Push-уведомления</strong>
+              <span>Я хочу, чтобы Том рассказывал мне об обновлениях и других новостях</span>
+            </div>
+            <input type="checkbox" id="chk-push" checked>
+          </label>
+
+          <div class="setting-group-title">УСТАНОВКИ</div>
+          <label class="setting-item">
+            <div class="setting-info">
+              <strong>Слушать дольше</strong>
+              <span>Должны ли мы слушать дольше, прежде чем повторить?</span>
+            </div>
+            <input type="checkbox" id="chk-listen-longer">
+          </label>
+
+          <label class="setting-item">
+            <div class="setting-info">
+              <strong>Качество графики HD</strong>
+              <span>Использовать текстуры anim_hd вместо anim_low</span>
+            </div>
+            <input type="checkbox" id="chk-hd-quality" checked>
+          </label>
+
+          <div class="setting-group-title">ДЕТСКИЙ РЕЖИМ</div>
+          <label class="setting-item">
+            <div class="setting-info">
+              <strong>Детский режим</strong>
+              <span>Приложение для детей (без рекламы и ударов)</span>
+            </div>
+            <input type="checkbox" id="chk-kid-mode-sync">
+          </label>
+        </div>
+      </div>
+
+      <!-- Экран "Как играть" -->
+      <div id="modal-howto" class="modal-screen blue-menu hidden">
+        <button class="modal-close-x" data-close="modal-howto">
+          <img src="ui/X@2x.png" alt="Закрыть">
+        </button>
+        <div class="howto-container">
+          <h2>Как играть</h2>
+          <ul class="howto-list">
+            <li>Поговори с Томом, и он повторит забавным голосом всё, что ты скажешь.</li>
+            <li>Погладь его, и он заурчит.</li>
+            <li>Толкни его в голову, живот или ноги.</li>
+            <li>Схвати его за хвост.</li>
+            <li>Налей ему стакан молока.</li>
+            <li>Заставь Тома поцарапать экран.</li>
+            <li>Заставь Тома сыграть на цимбалах, пукнуть, бросить торт в экран или попытаться съесть Ларри.</li>
+            <li>Записывай и делись видеозаписями с друзьями.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Социальная галерея видео (Вверх / Новое / Мои записи) -->
+      <div id="modal-gallery" class="modal-screen dark-gallery hidden">
+        <div class="gallery-topbar">
+          <div class="gallery-tabs">
+            <button class="g-tab active" data-tab="top">Вверх</button>
+            <button class="g-tab" data-tab="new">Новое</button>
+            <button class="g-tab" data-tab="mine">Мои</button>
+          </div>
+          <button class="modal-close-x small" data-close="modal-gallery">
+            <img src="ui/X@2x.png" alt="Закрыть">
+          </button>
+        </div>
+        <div id="gallery-list" class="gallery-list"></div>
+      </div>
+
+      <!-- Оверлей Подарка (Talking Ginger Superstar) -->
+      <div id="modal-gift" class="modal-screen ad-overlay hidden">
+        <button class="modal-close-x" data-close="modal-gift">
+          <img src="ui/X@2x.png" alt="Закрыть">
+        </button>
+        <div class="ad-stage">
+          <img id="img-gift-banner" src="ui/gift_ginger.png" alt="Talking Ginger Superstar" class="ad-banner-img">
+          <button id="btn-gift-action" class="ad-cta-zone" aria-label="View Toys"></button>
+        </div>
+      </div>
+
+      <!-- Оверлей Промо Слайд-шоу (1..10) -->
+      <div id="modal-ads" class="modal-screen ad-overlay hidden">
+        <button class="modal-close-x" data-close="modal-ads">
+          <img src="ui/X@2x.png" alt="Закрыть">
+        </button>
+        <div class="ad-stage" id="ad-swipe-area">
+          <canvas id="ad-crop-canvas" class="ad-banner-img"></canvas>
+          <button id="btn-ad-prev" class="ad-nav-arrow left" aria-label="Назад">‹</button>
+          <button id="btn-ad-next" class="ad-nav-arrow right" aria-label="Вперёд">›</button>
+          <button id="btn-ad-cta" class="ad-cta-zone" aria-label="Перейти"></button>
+          <div id="ad-counter" class="ad-counter">1 / 10</div>
+        </div>
+      </div>
+
+      <!-- Каталог Talking Friends Classics -->
+      <div id="modal-catalog" class="modal-screen blue-menu hidden">
+        <div class="catalog-header">
+          <button class="back-btn" data-close="modal-catalog">‹ Назад</button>
+          <h2>Talking Friends</h2>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
