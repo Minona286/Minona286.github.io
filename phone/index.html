@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>iBreeder 3D — DOOM-симулятор перекупа и разведения iPhone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="hud-top">
+  <div class="hud-left">
+    <span class="hud-title">📱 iBreeder 3D</span>
+    <span class="hud-loc" id="hud-location">📍 Моя комната</span>
+  </div>
+  <div class="hud-stats">
+    <div class="hud-pill money">💰 <span id="hud-money">20 000</span> ₽</div>
+    <div class="hud-pill">🎒 <span id="hud-inv">0</span> шт.</div>
+    <div class="hud-pill">🔘 <span id="hud-pop">0</span></div>
+    <div class="hud-pill" id="hud-magsafe" style="display:none; border-color:#38bdf8; color:#7dd3fc;">🧲 MagSafe</div>
+    <div class="hud-pill warn">🔋 Алименты: -<span id="hud-alimony">0</span>%</div>
+  </div>
+</div>
+
+<!-- 3D Raycasting Viewport (DOOM-style) -->
+<div id="game-wrap">
+  <canvas id="doom-canvas"></canvas>
+  <div id="crosshair">+</div>
+  <div id="interact-prompt" class="hidden">[E / Тап] Взаимодействовать</div>
+  <div id="toast-banner" class="hidden"></div>
+
+  <!-- Мобильное управление + подсказки -->
+  <div id="controls-overlay">
+    <div class="dpad">
+      <button class="ctrl-btn" id="btn-up">▲</button>
+      <div class="dpad-mid">
+        <button class="ctrl-btn" id="btn-left">◀</button>
+        <button class="ctrl-btn" id="btn-down">▼</button>
+        <button class="ctrl-btn" id="btn-right">▶</button>
+      </div>
+    </div>
+    <div class="action-pad">
+      <button class="ctrl-btn act-use" id="btn-use">E / Действие</button>
+      <button class="ctrl-btn act-inv" onclick="openOverlay('inventory')">🎒 Инвентарь</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно для ПК (Авито), Стола зарядки, Стола починки, Карты города, Магазинов и Домов -->
+<div id="ui-overlay" class="hidden">
+  <div class="overlay-window" id="overlay-box">
+    <div class="overlay-header">
+      <div id="overlay-title">Окно</div>
+      <button class="close-btn" onclick="closeOverlay()">✕ Закрыть [ESC]</button>
+    </div>
+    <div class="overlay-body" id="overlay-content"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine3d.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
