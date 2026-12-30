@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YaOS Web Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="tv-app" class="tv-screen">
+    <div id="hero-bg" class="hero-bg"></div>
+    <div id="snow-layer" class="snow-layer hidden"></div>
+    <div id="hero-vignette" class="hero-vignette"></div>
+
+    <!-- Левая боковая панель -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top" id="sidebar-nav">
+        <button class="nav-item" data-tab="search">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="21" y2="21" /></svg>
+          </span>
+          <span class="nav-label">Поиск</span>
+        </button>
+
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" /></svg>
+          </span>
+          <span class="nav-label">Главная</span>
+        </button>
+
+        <button class="nav-item newyear-btn" data-tab="newyear">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" class="tree-svg">
+              <path d="M12 2.5L6.5 10h3L5.5 15.5h4L7 20h10l-2.5-4.5h4L14.5 10h3L12 2.5z" />
+              <circle cx="11" cy="9" r="1" fill="#ffffff" stroke="none" />
+              <circle cx="13.5" cy="13.5" r="1" fill="#ff7eb3" stroke="none" />
+              <circle cx="9.5" cy="17.5" r="1" fill="#ffe66d" stroke="none" />
+            </svg>
+          </span>
+          <span class="nav-label">Новогоднее</span>
+        </button>
+
+        <button class="nav-item" data-tab="tv">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5" /><polyline points="8 2.5 12 6 16 2.5" /></svg>
+          </span>
+          <span class="nav-label">ТВ</span>
+        </button>
+
+        <button class="nav-item" data-tab="catalog">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><polygon points="10 9 15.5 12 10 15 10 9" /></svg>
+          </span>
+          <span class="nav-label">Каталог</span>
+        </button>
+
+        <button class="nav-item" data-tab="sport">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8" /></svg>
+          </span>
+          <span class="nav-label">Спорт</span>
+        </button>
+
+        <button class="nav-item" data-tab="kids">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 20.5l-1.45-1.32C5.4 14.5 2 11.4 2 7.8 2 5 4.2 3 7 3c1.6 0 3.1.75 4 1.95C11.9 3.75 13.4 3 15 3c2.8 0 5 2 5 4.8 0 3.6-3.4 6.7-8.55 11.38L12 20.5z" /></svg>
+          </span>
+          <span class="nav-label">Детям</span>
+        </button>
+
+        <button class="nav-item" data-tab="apps">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.4" /><circle cx="16" cy="8" r="2.4" /><circle cx="8" cy="16" r="2.4" /><circle cx="16" cy="16" r="2.4" /></svg>
+          </span>
+          <span class="nav-label">Приложения</span>
+        </button>
+      </div>
+
+      <div class="sidebar-bottom" id="sidebar-bottom">
+        <button class="bottom-icon-btn alice-ring" id="alice-btn" title="Алиса">
+          <span class="alice-circle"></span>
+        </button>
+        <button class="bottom-icon-btn" id="profile-btn" title="Профиль">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg>
+        </button>
+        <button class="bottom-icon-btn" id="settings-btn" title="Настройки">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Правый верхний статус -->
+    <div class="top-right-status">
+      <div class="clock-pill" id="clock">11:28</div>
+      <div class="age-badge" id="hero-age">18+</div>
+    </div>
+
+    <!-- 1. ГЛАВНАЯ -->
+    <main class="main-content" id="view-home">
+      <section class="hero-section">
+        <div class="hero-provider" id="hero-provider">ИВИ</div>
+        <h1 class="hero-title" id="hero-title">ЧУДО-ЮДО</h1>
+        <p class="hero-desc" id="hero-desc">
+          Волшебница отправляется искать суженого, а с ней — загадочное существо с тысячей обличий
+        </p>
+        <button class="watch-btn" id="watch-btn">Смотреть</button>
+      </section>
+      <section class="shelf-section">
+        <div class="horizontal-shelf" id="quick-shelf"></div>
+      </section>
+      <section class="shelf-section secondary-shelf">
+        <div class="horizontal-shelf" id="promo-shelf"></div>
+      </section>
+    </main>
+
+    <!-- 2. ПОИСК -->
+    <main class="main-content section-view hidden" id="view-search">
+      <div class="search-hint">Зажмите кнопку микрофона на пульте или введите запрос</div>
+      <div class="search-bar-box">
+        <span class="search-bar-icon">🔍</span>
+        <input type="text" id="search-input" class="search-input" placeholder="Алиса, найди лучшие зарубежные сериалы" />
+        <button id="search-clear" class="search-clear">Очистить</button>
+      </div>
+      <div class="section-subtitle">Результаты поиска по видео в Яндексе</div>
+      <div class="search-results-row" id="search-results-row"></div>
+      <div class="promo-banner-card" id="search-banner">
+        <div class="promo-brand">Домклик <span>СБЕР</span></div>
+        <div class="promo-info">
+          <div class="promo-heading">Выбирайте проверенную квартиру</div>
+          <div class="promo-sub">На Домклик • Подбор и проверка недвижимости</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. НОВОГОДНЕЕ -->
+    <main class="main-content newyear-view hidden" id="view-newyear">
+      <div class="ny-shelves-container" id="ny-shelves-container"></div>
+    </main>
+
+    <!-- 4. ТВ -->
+    <main class="main-content section-view hidden" id="view-tv">
+      <div class="tv-categories" id="tv-categories"></div>
+      <div class="tv-channels-grid" id="tv-channels-grid"></div>
+    </main>
+
+    <!-- 5. КАТАЛОГ -->
+    <main class="main-content catalog-view hidden" id="view-catalog">
+      <div class="catalog-sidebar">
+        <h2 class="catalog-heading">Каталог</h2>
+        <div class="catalog-genres" id="catalog-genres"></div>
+      </div>
+      <div class="catalog-grid-wrap">
+        <div class="catalog-grid" id="catalog-grid"></div>
+      </div>
+    </main>
+
+    <!-- 6. СПОРТ -->
+    <main class="main-content sport-view hidden" id="view-sport">
+      <div class="sport-hero">
+        <div class="sport-league">Хоккей, FONBET КХЛ • Сегодня в 11:45</div>
+        <div class="sport-teams">
+          <div class="team-line"><span class="team-badge">А</span> Амур</div>
+          <div class="team-line"><span class="team-badge">С</span> Сочи</div>
+        </div>
+        <p class="sport-desc">
+          В ноябре «Амур» выиграл в Сочи всухую. Получится ли у южан взять реванш в Хабаровске?
+        </p>
+        <button class="remind-btn" id="remind-btn">🔔 Напомнить</button>
+      </div>
+      <div class="sport-matches-row" id="sport-matches-row"></div>
+    </main>
+
+    <!-- 7. ДЕТЯМ -->
+    <main class="main-content section-view hidden" id="view-kids">
+      <div class="kids-section-title">VK Видео детям</div>
+      <div class="kids-activities-row" id="kids-activities-row"></div>
+      <div class="kids-section-title">Для детей</div>
+      <div class="kids-cartoons-row" id="kids-cartoons-row"></div>
+    </main>
+
+    <!-- 8. ПРИЛОЖЕНИЯ И СЕРВИСЫ -->
+    <main class="main-content section-view hidden" id="view-apps">
+      <h2 class="apps-page-title">Приложения и сервисы</h2>
+      <div class="apps-grid" id="apps-grid"></div>
+    </main>
+
+    <!-- Модальное окно -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+      <div class="modal-window">
+        <div class="modal-header">
+          <span id="modal-title">Приложение</span>
+          <button class="modal-close" id="modal-close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Панель Алисы -->
+    <div class="alice-bar hidden" id="alice-bar">
+      <div class="alice-wave"></div>
+      <div class="alice-text">Слушаю... Нажмите, чтобы закрыть</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
