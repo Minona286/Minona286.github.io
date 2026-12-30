@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Блобополис — Прототип</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-container">
+  <canvas id="gameCanvas" width="1000" height="580"></canvas>
+  <div id="toast">Уведомление</div>
+
+  <!-- Главное меню -->
+  <div id="main-menu-ui" class="ui-layer">
+    <div class="top-bar">
+      <div class="level-box pointer">
+        <div class="avatar-mini">🐸</div>
+        <div class="level-info">
+          <div class="level-text">Уровень <span id="ui-level">1</span></div>
+          <div class="xp-bar"><div id="ui-xp" class="xp-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="currencies">
+        <div class="currency-pill pointer">
+          <span>🪙</span>
+          <span id="ui-coins">0</span>
+          <div class="plus-btn" onclick="addFreeCurrency('coins')">+</div>
+        </div>
+        <div class="currency-pill pointer">
+          <span>💎</span>
+          <span id="ui-gems">0</span>
+          <div class="plus-btn" onclick="addFreeCurrency('gems')">+</div>
+        </div>
+      </div>
+
+      <div class="settings-btn pointer" onclick="openModal('settings')">⚙️</div>
+    </div>
+
+    <div class="middle-area">
+      <div class="left-buttons">
+        <div class="side-btn pointer" onclick="openModal('shop')">
+          <div class="icon">🏪</div>
+          <div class="label">Магазин</div>
+        </div>
+        <div class="side-btn pointer" onclick="claimGift()">
+          <div id="gift-badge" class="badge">1</div>
+          <div class="icon">🎁</div>
+          <div class="label">Подарки</div>
+        </div>
+        <div class="side-btn pointer" onclick="openModal('achievements')">
+          <div class="icon">🏆</div>
+          <div class="label">Достижения</div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="daily-bonus pointer" onclick="claimDailyBonus()">
+          <div style="font-size: 28px;">📅</div>
+          <div>
+            <div class="daily-title">Ежедневный бонус!</div>
+            <div id="daily-status" class="daily-timer">Доступно сейчас!</div>
+          </div>
+        </div>
+
+        <button class="play-btn pointer" onclick="startRoofGame()">
+          <span>▶</span>
+          <span>Играть</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-group">
+        <div class="bottom-btn pointer" onclick="startMiniGame()">
+          <div class="icon">🎮</div>
+          <div class="label">Мини-игры</div>
+        </div>
+        <div class="bottom-btn pointer" onclick="openModal('wardrobe')">
+          <div class="icon">👕</div>
+          <div class="label">Гардероб</div>
+        </div>
+      </div>
+
+      <div class="bottom-group">
+        <div class="bottom-btn pointer" onclick="openModal('gallery')">
+          <div class="icon">🖼️</div>
+          <div class="label">Галерея</div>
+        </div>
+        <div class="bottom-btn pointer" onclick="showToast('Другие игры скоро появятся!')">
+          <div class="icon">⭐</div>
+          <div class="label">Больше игр</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Игровой HUD -->
+  <div id="gameplay-hud">
+    <div class="hud-top">
+      <button class="back-btn" onclick="returnToMenu()">⬅ В город</button>
+      <div id="hud-title" class="level-banner">Крыши Блобополиса — Уровень 1</div>
+      <div class="currency-pill">
+        <span>💎</span>
+        <span id="hud-gems">0</span>
+      </div>
+    </div>
+
+    <div id="platformer-controls" class="mobile-controls">
+      <div class="ctrl-group">
+        <div id="btn-left" class="ctrl-btn">◀</div>
+        <div id="btn-right" class="ctrl-btn">▶</div>
+      </div>
+      <div class="ctrl-group">
+        <div id="btn-jump" class="ctrl-btn">▲</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно -->
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modal-title">Заголовок</span>
+        <button class="close-modal" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
