@@ -150,3 +150,290 @@ canvas {
   cursor: pointer;
   box-shadow: 0 4px 0 rgba(0,0,0,0.3);
 }
+/* Средняя зона (боковые меню и кнопка Играть) */
+.middle-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  padding: 6px 0;
+}
+.left-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.side-btn {
+  width: 76px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6ecf2 100%);
+  border: 3px solid #fff;
+  border-radius: 16px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+  position: relative;
+  transition: transform 0.1s;
+}
+.side-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.side-btn .icon { font-size: 26px; line-height: 1.1; }
+.side-btn .label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2c3e50;
+  margin-top: 2px;
+  text-align: center;
+}
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 24px;
+}
+.daily-bonus {
+  background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
+  border: 3px solid #fff;
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+.daily-bonus:active { transform: translateY(3px); }
+.daily-title { font-weight: 900; font-size: 13px; color: #1e293b; }
+.daily-timer { font-size: 11px; font-weight: 700; color: #16a34a; }
+
+.play-btn {
+  background: linear-gradient(180deg, #ffce38 0%, #f59e0b 100%);
+  border: 4px solid #fff;
+  border-radius: 26px;
+  padding: 14px 34px;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 900;
+  text-shadow: 0 3px 0 #b45309;
+  box-shadow: 0 7px 0 #b45309, 0 12px 20px rgba(0,0,0,0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.1s;
+}
+.play-btn:hover { filter: brightness(1.05); }
+.play-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 #b45309;
+}
+
+/* Нижняя панель */
+.bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.bottom-group {
+  display: flex;
+  gap: 10px;
+}
+.bottom-btn {
+  width: 82px;
+  background: linear-gradient(180deg, #ffffff 0%, #dce6f1 100%);
+  border: 3px solid #fff;
+  border-radius: 16px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+}
+.bottom-btn:active { transform: translateY(3px); }
+.bottom-btn .icon { font-size: 24px; }
+.bottom-btn .label { font-size: 11px; font-weight: 800; color: #1e293b; margin-top: 2px; }
+
+/* Игровой HUD (для платформера и мини-игры) */
+#gameplay-hud {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 14px 18px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.back-btn {
+  background: #ef4444;
+  border: 3px solid #fff;
+  color: #fff;
+  font-weight: 900;
+  font-size: 15px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #991b1b;
+  pointer-events: auto;
+}
+.level-banner {
+  background: rgba(15, 23, 42, 0.75);
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.mobile-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 6px;
+}
+.ctrl-group {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+.ctrl-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  border: 3px solid #fff;
+  font-size: 26px;
+  font-weight: 900;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+}
+.ctrl-btn:active { background: #fde047; transform: scale(0.94); }
+
+/* Модальные окна */
+.modal-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(3px);
+  z-index: 20;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-card {
+  background: #fff;
+  border: 4px solid #38bdf8;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  animation: popIn 0.18s ease-out;
+}
+@keyframes popIn {
+  from { transform: scale(0.88); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-header {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  color: #fff;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 900;
+}
+.close-modal {
+  background: #ef4444;
+  border: 2px solid #fff;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 900;
+  cursor: pointer;
+}
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.item-card {
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #f8fafc;
+}
+.item-icon { font-size: 36px; margin-bottom: 6px; }
+.item-name { font-weight: 800; font-size: 14px; color: #1e293b; }
+.item-desc { font-size: 11px; color: #64748b; margin: 4px 0 8px; }
+.action-btn {
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+}
+.action-btn.equipped { background: #3b82f6; }
+.action-btn.gem { background: #ec4899; }
+
+/* Всплывающее уведомление */
+#toast {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 2px solid #facc15;
+  font-weight: 800;
+  font-size: 14px;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
