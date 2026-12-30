@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Retro KitKat Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="phone-viewport">
+    <!-- Обои -->
+    <div id="wallpaper-layer"></div>
+    <div class="gradient-top"></div>
+    <div class="gradient-bottom"></div>
+
+    <!-- Статус-бар Android 4.4 KitKat -->
+    <header id="status-bar">
+      <div class="sb-left">
+        <span class="carrier">RetroNet</span>
+      </div>
+      <div class="sb-right">
+        <!-- Wi-Fi SVG -->
+        <svg class="sb-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z"/></svg>
+        <!-- Сеть SVG -->
+        <svg class="sb-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M2,22H22V2L2,22Z"/></svg>
+        <!-- Батарея SVG -->
+        <svg class="sb-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M16,4H14V2H10V4H8A2,2 0 0,0 6,6V20A2,2 0 0,0 8,22H16A2,2 0 0,0 18,20V6A2,2 0 0,0 16,4Z"/></svg>
+        <span id="sb-clock">16:00</span>
+      </div>
+    </header>
+
+    <!-- Рабочий стол -->
+    <main id="home-screen">
+      <!-- Виджет поиска Google KitKat -->
+      <div id="google-search-widget" onclick="openAppByPkg('com.retro.browser')">
+        <span class="google-logo">Google</span>
+        <svg class="mic-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"/></svg>
+      </div>
+
+      <!-- Сетка иконок рабочего стола -->
+      <div id="desktop-grid"></div>
+
+      <!-- Индикатор страниц и тонкая линия KitKat -->
+      <div id="page-indicator-wrap">
+        <div class="page-dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="kitkat-divider"></div>
+      </div>
+
+      <!-- Док -->
+      <div id="dock-bar">
+        <div id="dock-left" class="dock-side"></div>
+        <button id="app-drawer-btn" title="Приложения" onclick="toggleAppDrawer(true)">
+          <svg viewBox="0 0 24 24" class="drawer-dots-svg">
+            <rect x="4" y="6" width="3.5" height="3.5" fill="#FFFFFF"/>
+            <rect x="10.25" y="6" width="3.5" height="3.5" fill="#FFFFFF"/>
+            <rect x="16.5" y="6" width="3.5" height="3.5" fill="#FFFFFF"/>
+            <rect x="4" y="14.5" width="3.5" height="3.5" fill="#FFFFFF"/>
+            <rect x="10.25" y="14.5" width="3.5" height="3.5" fill="#FFFFFF"/>
+            <rect x="16.5" y="14.5" width="3.5" height="3.5" fill="#FFFFFF"/>
+          </svg>
+        </button>
+        <div id="dock-right" class="dock-side"></div>
+      </div>
+    </main>
+
+    <!-- Меню всех приложений (App Drawer) -->
+    <section id="app-drawer" class="hidden">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="apps" onclick="switchDrawerTab('apps')">ПРИЛОЖЕНИЯ</button>
+        <button class="drawer-tab" data-tab="sideload" onclick="switchDrawerTab('sideload')">УСТАНОВЩИК</button>
+      </div>
+      <div id="drawer-apps-view" class="drawer-content">
+        <div id="drawer-grid"></div>
+      </div>
+      <div id="drawer-sideload-view" class="drawer-content hidden">
+        <div class="holo-card">
+          <h3>Ручной Sideload пакета</h3>
+          <p class="holo-hint">Вставьте JSON-манифест пакета или выберите пресет дев-тула / приложения сайта:</p>
+          <div class="preset-buttons">
+            <button class="holo-btn" onclick="triggerDevToolDemo()">+ AngryBirdsDevTool (Apptivity 0.2)</button>
+            <button class="holo-btn" onclick="triggerCustomAppDemo()">+ Добавить приложение по URL</button>
+          </div>
+          <textarea id="sideload-json-input" rows="5" placeholder='{"packageName":"com.example.tool","name":"My Tool","versionName":"1.0","versionCode":1,"url":"https://..."}'></textarea>
+          <button class="holo-btn primary" onclick="installFromJsonInput()">Установить пакет</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контейнер запущенных приложений (Окна / Iframe / Встроенные утилиты) -->
+    <section id="app-window-layer" class="hidden">
+      <div id="active-app-container"></div>
+    </section>
+
+    <!-- Экран недавних приложений (Recents KitKat) -->
+    <section id="recents-layer" class="hidden" onclick="closeRecents(event)">
+      <div class="recents-header">Недавние приложения</div>
+      <div id="recents-list"></div>
+      <button class="holo-btn clear-recents-btn" onclick="clearAllRecents()">Закрыть все</button>
+    </section>
+
+    <!-- Системный диалог установки пакета (KitKat Package Installer) -->
+    <div id="package-installer-modal" class="modal-overlay hidden">
+      <div class="kitkat-dialog">
+        <div class="dialog-header">
+          <img id="pi-icon" src="" alt="" class="dialog-app-icon">
+          <div class="dialog-title-wrap">
+            <div id="pi-app-name" class="dialog-title">Имя приложения</div>
+            <div id="pi-pkg-name" class="dialog-subtitle">com.example.app</div>
+          </div>
+        </div>
+        <div class="holo-divider-blue"></div>
+        <div class="dialog-body">
+          <p id="pi-status-text">Установить это приложение? Оно получит доступ к следующим функциям:</p>
+          <ul id="pi-permissions" class="perm-list"></ul>
+          <div id="pi-version-badge" class="version-info">Версия: 1.0 (build 1)</div>
+        </div>
+        <div class="dialog-actions">
+          <button class="dialog-btn" onclick="cancelPackageInstall()">Отмена</button>
+          <div class="dialog-btn-sep"></div>
+          <button id="pi-confirm-btn" class="dialog-btn confirm" onclick="confirmPackageInstall()">Установить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Системное диалоговое окно (Настройки / О приложении / Обои) -->
+    <div id="system-modal" class="modal-overlay hidden">
+      <div class="kitkat-dialog">
+        <div class="dialog-header">
+          <div class="dialog-title-wrap">
+            <div id="sys-modal-title" class="dialog-title">Настройки</div>
+          </div>
+        </div>
+        <div class="holo-divider-blue"></div>
+        <div id="sys-modal-body" class="dialog-body"></div>
+        <div class="dialog-actions">
+          <button class="dialog-btn confirm" onclick="closeSystemModal()">Готово</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Панель навигации Android 4.4 KitKat (аутентичные кнопки) -->
+    <nav id="nav-bar">
+      <!-- Кнопка Назад (изогнутый разворот Holo/KitKat) -->
+      <button class="nav-btn" id="nav-back" title="Назад" onclick="handleNavBack()">
+        <svg viewBox="0 0 24 24" class="nav-svg">
+          <path d="M9 10H15.5C17.43 10 19 11.57 19 13.5C19 15.43 17.43 17 15.5 17H7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.5 6.5L8 10L11.5 13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Кнопка Домой (контурный домик Holo/KitKat) -->
+      <button class="nav-btn" id="nav-home" title="Домой" onclick="handleNavHome()">
+        <svg viewBox="0 0 24 24" class="nav-svg">
+          <path d="M4.5 11.5L12 5L19.5 11.5V18.5H4.5V11.5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Кнопка Недавние (два перекрывающихся окна Holo/KitKat) -->
+      <button class="nav-btn" id="nav-recents" title="Недавние приложения" onclick="handleNavRecents()">
+        <svg viewBox="0 0 24 24" class="nav-svg">
+          <path d="M8.5 7.5V5.5H19.5V14.5H17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="4.5" y="9.5" width="11" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
