@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a0d06;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #fff;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 8, 4, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: linear-gradient(180deg, #4b2b18 0%, #2c160b 100%);
+  border: 3px solid #d4a373;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.modal-card h2 {
+  color: #ffbe0b;
+  font-size: 26px;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.modal-card p {
+  font-size: 15px;
+  color: #f3e5d8;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.shop-item {
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid #8c5a32;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-item.owned {
+  border-color: #8ac926;
+}
+
+.shop-item h4 {
+  font-size: 15px;
+  color: #ffbe0b;
+}
+
+.shop-item span {
+  font-size: 13px;
+  color: #ddd;
+}
+
+.btn {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.btn:hover {
+  background: #ff4d5a;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-buy {
+  background: #2b9348;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.btn-buy:hover {
+  background: #38b000;
+}
+
+.btn-buy:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
