@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Doodle Archive (Retro Edition)</title>
+<style>
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  a { color: #0000cc; }
+  a:visited { color: #551a8b; }
+  a:active { color: #ff0000; }
+
+  /* Верхняя панель в стиле старого Google */
+  .top-bar {
+    text-align: right;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .top-bar a { margin-left: 12px; }
+
+  /* Главный контейнер */
+  .main-container {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Карусель логотипа */
+  .doodle-carousel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    max-width: 95vw;
+  }
+  .nav-arrow {
+    background: #f0f0f0;
+    border: 2px outset #cccccc;
+    font-family: "Courier New", monospace;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .nav-arrow:active {
+    border-style: inset;
+  }
+  .doodle-frame {
+    width: 340px;
+    max-width: 70vw;
+    height: 140px;
+    border: 1px dashed #cccccc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: #fafafa;
+    position: relative;
+  }
+  .doodle-frame img {
+    max-width: 100%;
+    max-height: 110px;
+    object-fit: contain;
+  }
+  .doodle-date {
+    font-size: 11px;
+    color: #666666;
+    margin-top: 4px;
+  }
+
+  /* Вкладки над строкой поиска (как в 2002 году) */
+  .tabs {
+    margin: 12px 0 6px;
+    font-size: 13px;
+  }
+  .tabs span, .tabs a {
+    margin: 0 8px;
+  }
+  .tabs .active-tab {
+    font-weight: bold;
+    color: #000000;
+    text-decoration: none;
+  }
+
+  /* Поисковая форма */
+  .search-box {
+    width: 460px;
+    max-width: 90vw;
+    padding: 5px 8px;
+    font-size: 16px;
+    border: 2px inset #cccccc;
+    font-family: Arial, sans-serif;
+  }
+  .btn-row {
+    margin-top: 10px;
+  }
+  .retro-btn {
+    background-color: #efefef;
+    border: 2px outset #dcdcdc;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    padding: 4px 12px;
+    margin: 0 4px;
+    cursor: pointer;
+  }
+  .retro-btn:active {
+    border-style: inset;
+  }
+
+  /* Футер */
+  .footer {
+    margin-top: 50px;
+    font-size: 12px;
+    color: #666666;
+  }
+  .footer-links {
+    margin-bottom: 12px;
+  }
+  .footer-links a {
+    margin: 0 8px;
+  }
+
+  /* Окно просмотра слепка (Песочница) */
+  .viewer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer-toolbar {
+    background: #e0e0e0;
+    border-bottom: 2px outset #ffffff;
+    width: 100%;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .viewer-body {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  iframe#snapshotFrame {
+    background: #ffffff;
+    border: 3px ridge #999999;
+    width: 360px; /* Родная ширина мобильного слепка */
+    height: 100%;
+    transition: width 0.2s;
+  }
+  iframe#snapshotFrame.desktop-mode {
+    width: 95vw;
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="robot.html">Робот-сборщик</a>
+    <a href="#" onclick="openRandom(); return false;">Случайный дудл</a>
+  </div>
+
+  <div class="main-container">
+    <!-- Карусель выбора дудла -->
+    <div class="doodle-carousel">
+      <button class="nav-arrow" onclick="prevDoodle()" title="Предыдущий дудл">&lt;</button>
+      <div class="doodle-frame" id="doodleFrame">
+        <img id="doodleImg" src="" alt="Дудл">
+        <div class="doodle-date" id="doodleMeta">Загрузка...</div>
+      </div>
+      <button class="nav-arrow" onclick="nextDoodle()" title="Следующий дудл">&gt;</button>
+    </div>
+
+    <!-- Классические вкладки Google -->
+    <div class="tabs">
+      <span class="active-tab">Поиск в Интернете</span>
+      <a href="#" onclick="alert('В 2000 году здесь был поиск по картинкам :)'); return false;">Картинки</a>
+      <a href="#" onclick="alert('Архив групп Usenet'); return false;">Группы</a>
+      <a href="#" onclick="alert('Каталог сайтов Google'); return false;">Каталог</a>
+    </div>
+
+    <!-- Строка поиска -->
+    <form onsubmit="launchSnapshot(); return false;">
+      <input type="text" id="queryInput" class="search-box" readonly>
+      <div class="btn-row">
+        <button type="submit" class="retro-btn">Поиск в Google</button>
+        <button type="button" class="retro-btn" onclick="openRandom()">Мне повезёт!</button>
+      </div>
+    </form>
+
+    <div class="footer">
+      <div class="footer-links">
+        <a href="robot.html">Добавить новый дудл через Робота</a> -
+        <a href="https://doodles.google" target="_blank">Официальный архив</a>
+      </div>
+      <div>&copy;2026 Google Doodle Time Machine — Коллекция слепков поиска</div>
+    </div>
+  </div>
+
+  <!-- Модальное окно со слепком страницы -->
+  <div class="viewer-overlay" id="viewerOverlay">
+    <div class="viewer-toolbar">
+      <div>
+        <strong id="viewerTitle">Слепок страницы</strong>
+      </div>
+      <div>
+        <button class="retro-btn" onclick="setMode('mobile')">Телефон (360px)</button>
+        <button class="retro-btn" onclick="setMode('desktop')">ПК (Широкий)</button>
+        <button class="retro-btn" onclick="closeViewer()"><b>[ X ] Закрыть</b></button>
+      </div>
+    </div>
+    <div class="viewer-body">
+      <iframe id="snapshotFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+
+<script>
+  /**
+   * БАЗА ДАННЫХ ДУДЛОВ
+   * Сюда добавляются записи, которые генерирует robot.html
+   * file: имя готового html-файла в той же папке на GitHub Pages
+   */
+  const DOODLES = [
+    {
+      title: "Рождество — 2026",
+      query: "Рождество",
+      date: "23 декабря 2026",
+      file: "christmas-2026.html",
+      // Встроенное превью (можно заменить на путь к картинке, например 'img/xmas.png')
+      preview: "https://google.com"
+    },
+    {
+      title: "Канун Нового года — 2026",
+      query: "Новый год",
+      date: "31 декабря 2026",
+      file: "new-year-2026.html",
+      preview: "https://google.com"
+    }
+  ];
+
+  let currentIndex = 0;
+
+  function renderDoodle() {
+    const item = DOODLES[currentIndex];
+    document.getElementById('doodleImg').src = item.preview;
+    document.getElementById('doodleImg').alt = item.title;
+    document.getElementById('doodleMeta').textContent = `${item.title} (${item.date}) — [${currentIndex + 1} из ${DOODLES.length}]`;
+    document.getElementById('queryInput').value = item.query;
+  }
+
+  function prevDoodle() {
+    currentIndex = (currentIndex - 1 + DOODLES.length) % DOODLES.length;
+    renderDoodle();
+  }
+
+  function nextDoodle() {
+    currentIndex = (currentIndex + 1) % DOODLES.length;
+    renderDoodle();
+  }
+
+  function openRandom() {
+    currentIndex = Math.floor(Math.random() * DOODLES.length);
+    renderDoodle();
+    launchSnapshot();
+  }
+
+  function launchSnapshot() {
+    const item = DOODLES[currentIndex];
+    document.getElementById('viewerTitle').textContent = `${item.title} — ${item.date}`;
+    document.getElementById('snapshotFrame').src = item.file;
+    document.getElementById('viewerOverlay').style.display = 'flex';
+  }
+
+  function closeViewer() {
+    document.getElementById('viewerOverlay').style.display = 'none';
+    document.getElementById('snapshotFrame').src = 'about:blank';
+  }
+
+  function setMode(mode) {
+    const frame = document.getElementById('snapshotFrame');
+    if (mode === 'desktop') {
+      frame.classList.add('desktop-mode');
+    } else {
+      frame.classList.remove('desktop-mode');
+    }
+  }
+
+  // Листание стрелками с клавиатуры
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('viewerOverlay').style.display === 'flex') {
+      if (e.key === 'Escape') closeViewer();
+      return;
+    }
+    if (e.key === 'ArrowLeft') prevDoodle();
+    if (e.key === 'ArrowRight') nextDoodle();
+  });
+
+  renderDoodle();
+</script>
+</body>
+</html>
