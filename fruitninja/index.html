@@ -3,18 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Fruit Ninja — Web Edition</title>
+  <title>Fruit Ninja HD</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div id="modal-overlay" class="hidden"></div>
 
-  <!-- Модальные окна для соцсетей, магазина Гатсу и Баттлпасса -->
-  <div id="uiOverlay" class="overlay hidden">
-    <div class="modal-card" id="modalContent"></div>
-  </div>
-
-  <!-- Модули игры (порядок важен) -->
   <script src="js/assets.js"></script>
   <script src="js/state.js"></script>
   <script src="js/effects.js"></script>
