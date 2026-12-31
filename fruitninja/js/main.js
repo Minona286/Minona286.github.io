@@ -1,4 +1,4 @@
-// --- ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ, СПЛЕШ-ЭКРАН И ОБРАБОТКА СВАЙПОВ ---
+// --- ГЛАВНЫЙ ЦИКЛ ИГРЫ И ОБРАБОТКА ВВОДА (ПОДДЕРЖКА МУЛЬТИТАЧ ДЛЯ VERSUS) ---
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -8,124 +8,135 @@ let height = canvas.height = window.innerHeight;
 window.addEventListener('resize', () => {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
-  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT') {
+  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT' || GameState.screen === 'DOJO') {
     Menu.setupButtons(width, height);
-  } else if (GameState.screen === 'GAMEOVER') {
-    UI.setupGameOverButtons(width, height);
   }
 });
 
-UI.init();
-
-// Поддержка мультитача (важно для дуэли Versus 1 на 1) и мыши
+let splashTimer = 2.0;
 const activePointers = new Map();
 
-function getPlayerForX(x) {
-  if (GameState.mode === 'VERSUS' && GameState.screen === 'PLAYING') {
-    return x < width / 2 ? 1 : 2;
-  }
-  return 1;
+function lineCircleIntersect(x1, y1, x2, y2, cx, cy, r) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+  let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
 }
 
-function handleSwipeSegment(x1, y1, x2, y2, player) {
-  const sliceAngle = Math.atan2(y2 - y1, x2 - x1);
-
+function handlePointerStart(id, x, y) {
   if (GameState.screen === 'SPLASH') {
     GameState.screen = 'MENU';
     Menu.setupButtons(width, height);
     return;
   }
 
-  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT') {
+  let player = 1;
+  if (GameState.screen === 'PLAYING' && GameState.mode === 'VERSUS') {
+    player = x < width / 2 ? 1 : 2;
+  }
+
+  activePointers.set(id, { lastX: x, lastY: y, player });
+  Effects.addBladePoint(id, x, y, player);
+
+  // Мгновенное срабатывание по тапу в меню (работает и тап, и свайп)
+  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT' || GameState.screen === 'DOJO') {
+    Menu.checkSlice(x - 1, y - 1, x + 1, y + 1, 0, width, height);
+  } else if (GameState.screen === 'GAMEOVER') {
+    UI.checkGameOverSlice(x - 1, y - 1, x + 1, y + 1, width, height);
+  }
+}
+
+function handlePointerMove(id, x, y) {
+  const ptr = activePointers.get(id);
+  if (!ptr) return;
+
+  const x1 = ptr.lastX;
+  const y1 = ptr.lastY;
+  const x2 = x;
+  const y2 = y;
+
+  ptr.lastX = x2;
+  ptr.lastY = y2;
+
+  Effects.addBladePoint(id, x2, y2, ptr.player);
+
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const sliceAngle = Math.atan2(y2 - y1, x2 - x1);
+
+  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT' || GameState.screen === 'DOJO') {
     Menu.checkSlice(x1, y1, x2, y2, sliceAngle, width, height);
-    return;
-  }
-
-  if (GameState.screen === 'GAMEOVER') {
+  } else if (GameState.screen === 'GAMEOVER') {
     UI.checkGameOverSlice(x1, y1, x2, y2, width, height);
-    return;
-  }
-
-  if (GameState.screen === 'PLAYING') {
+  } else if (GameState.screen === 'PLAYING') {
     for (const ent of Entities.list) {
-      if (!ent.sliced && Menu.lineCircleIntersect(x1, y1, x2, y2, ent.x, ent.y, ent.radius + 6)) {
-        Entities.sliceEntity(ent, sliceAngle, player, false);
+      if (!ent.sliced && lineCircleIntersect(x1, y1, x2, y2, ent.x, ent.y, ent.radius + 8)) {
+        const activePlayer = GameState.mode === 'VERSUS' ? (ent.x < width / 2 ? 1 : 2) : 1;
+        Entities.sliceEntity(ent, sliceAngle, activePlayer);
       }
     }
   }
 }
 
+function handlePointerEnd(id) {
+  activePointers.delete(id);
+}
+
 canvas.addEventListener('pointerdown', e => {
-  if (UI.overlay && !UI.overlay.classList.contains('hidden')) return;
-
-  if (GameState.screen === 'SPLASH') {
-    GameState.screen = 'MENU';
-    Menu.setupButtons(width, height);
-    return;
-  }
-
-  const player = getPlayerForX(e.clientX);
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, player });
-  Effects.bladeTrails[player] = [{ x: e.clientX, y: e.clientY, time: performance.now() }];
+  handlePointerStart(e.pointerId, e.clientX, e.clientY);
 });
 
 canvas.addEventListener('pointermove', e => {
-  const prev = activePointers.get(e.pointerId);
-  if (!prev) return;
-
-  const nx = e.clientX;
-  const ny = e.clientY;
-  const player = GameState.mode === 'VERSUS' ? getPlayerForX(nx) : prev.player;
-
-  Effects.addBladePoint(nx, ny, player);
-  handleSwipeSegment(prev.x, prev.y, nx, ny, player);
-
-  activePointers.set(e.pointerId, { x: nx, y: ny, player });
+  if (!activePointers.has(e.pointerId)) return;
+  handlePointerMove(e.pointerId, e.clientX, e.clientY);
 });
 
-function releasePointer(e) {
-  activePointers.delete(e.pointerId);
-}
+window.addEventListener('pointerup', e => {
+  handlePointerEnd(e.pointerId);
+});
 
-window.addEventListener('pointerup', releasePointer);
-window.addEventListener('pointercancel', releasePointer);
+window.addEventListener('pointercancel', e => {
+  handlePointerEnd(e.pointerId);
+});
 
-// --- ОТРИСОВКА ФОНА И СПЛЕШ-ЭКРАНА ---
+// --- ОТРИСОВКА ФОНА (ОБРЕЗКА НИЖНЕЙ ЧАСТИ 226564.png) ---
 function drawBackground() {
   const bg = textures.bg;
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    // 226564.png с TSR содержит верхнюю иконку и нижний деревянный фон додзе:
-    // берем нижнюю половину текстуры как чистую деревянную доску
-    const srcY = bg.naturalHeight > bg.naturalWidth ? Math.floor(bg.naturalHeight * 0.48) : 0;
+    const srcX = 0;
+    const srcY = Math.floor(bg.naturalHeight * 0.42);
+    const srcW = bg.naturalWidth;
     const srcH = bg.naturalHeight - srcY;
-    const scale = Math.max(width / bg.naturalWidth, height / srcH);
-    const drawW = bg.naturalWidth * scale;
+
+    const scale = Math.max(width / srcW, height / srcH);
+    const drawW = srcW * scale;
     const drawH = srcH * scale;
-    ctx.drawImage(
-      bg,
-      0, srcY, bg.naturalWidth, srcH,
-      (width - drawW) / 2, (height - drawH) / 2, drawW, drawH
-    );
+    ctx.drawImage(bg, srcX, srcY, srcW, srcH, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
   } else {
     ctx.fillStyle = '#2b1810';
     ctx.fillRect(0, 0, width, height);
   }
 }
 
-function drawSplashScreen() {
-  ctx.fillStyle = '#000000';
+// --- ОТРИСОВКА СПЛЕШ-ЭКРАНА HALFBRICK ---
+function drawSplash(dt) {
+  splashTimer -= dt;
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
 
-  const splash = textures.splash;
-  if (splash && splash.complete && splash.naturalWidth > 0) {
-    const scale = Math.min(width / splash.naturalWidth, height / splash.naturalHeight);
-    const drawW = splash.naturalWidth * scale;
-    const drawH = splash.naturalHeight * scale;
-    const alpha = GameState.splashTimer < 0.4 ? Math.max(0, GameState.splashTimer / 0.4) : 1;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(splash, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
-    ctx.restore();
+  const sp = textures.splash;
+  if (sp && sp.complete && sp.naturalWidth > 0) {
+    const scale = Math.min(width / sp.naturalWidth, height / sp.naturalHeight);
+    const drawW = sp.naturalWidth * scale;
+    const drawH = sp.naturalHeight * scale;
+    ctx.drawImage(sp, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+  }
+
+  if (splashTimer <= 0) {
+    GameState.screen = 'MENU';
+    Menu.setupButtons(width, height);
   }
 }
 
@@ -136,42 +147,39 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  ctx.save();
+
   if (GameState.screen === 'SPLASH') {
-    GameState.splashTimer -= dt;
-    drawSplashScreen();
-    if (GameState.splashTimer <= 0) {
-      GameState.screen = 'MENU';
-      Menu.setupButtons(width, height);
-    }
+    drawSplash(dt);
+    ctx.restore();
     requestAnimationFrame(loop);
     return;
   }
 
-  ctx.save();
   if (Effects.shakeTime > 0) {
+    Effects.shakeTime -= dt;
     ctx.translate((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
   }
 
   drawBackground();
-  Effects.update(dt);
-  Effects.drawBackgroundEffects(ctx);
+  Effects.updateAndDrawStains(ctx, dt);
 
-  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT') {
+  if (GameState.screen === 'MENU' || GameState.screen === 'MODE_SELECT' || GameState.screen === 'DOJO') {
     Menu.update(dt, width, height);
     Menu.draw(ctx, width, height);
-    UI.drawCurrencyBar(ctx, width);
+    UI.drawTopCurrencies(ctx, width);
   } else if (GameState.screen === 'PLAYING') {
     Modes.update(dt, width, height);
     Entities.update(dt, width, height);
     Entities.draw(ctx);
-    UI.drawHUD(ctx, width, height);
+    UI.drawPlayingHUD(ctx, width, height);
   } else if (GameState.screen === 'GAMEOVER') {
     Entities.update(dt, width, height);
     Entities.draw(ctx);
     UI.drawGameOver(ctx, width, height);
   }
 
-  Effects.drawForegroundEffects(ctx, width, height);
+  Effects.updateAndDrawForeground(ctx, dt, now, width, height);
 
   ctx.restore();
   requestAnimationFrame(loop);
