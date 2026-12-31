@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мем-Шахматы Песочница</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title">♟️ Мем-Шахматы</div>
+      <div class="top-actions">
+        <button id="btnHideUI" class="btn-icon" title="Режим съёмки (скрыть кнопки)">👁️</button>
+        <button id="btnReset" class="btn-small">Сброс</button>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" data-mode="sandbox">🖐️ Хаос</button>
+      <button class="mode-btn" data-mode="rules">📏 По правилам</button>
+      <button class="mode-btn" data-mode="mutate">🧬 Мутация</button>
+      <button class="mode-btn" data-mode="spawn">➕ Спавн</button>
+    </div>
+
+    <div id="spawnPalette" class="palette hidden"></div>
+
+    <div class="board-controls">
+      <button id="btnRowMinus" class="btn-tiny">- Ряд</button>
+      <button id="btnRowPlus" class="btn-tiny">+ Ряд</button>
+      <span id="boardSizeLabel">8 × 8</span>
+      <button id="btnColMinus" class="btn-tiny">- Кол</button>
+      <button id="btnColPlus" class="btn-tiny">+ Кол</button>
+    </div>
+
+    <main class="board-wrap">
+      <div id="board" class="board"></div>
+    </main>
+
+    <footer class="bottombar">
+      <button id="btnOpenCreator" class="btn-primary">🎨 Создать фигуру</button>
+      <button id="btnOpenTextures" class="btn-secondary">🖼️ Скины</button>
+    </footer>
+
+    <button id="btnShowUI" class="floating-eye hidden">👁️</button>
+  </div>
+
+  <!-- Модалка: Мутация фигуры -->
+  <div id="mutateModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Превратить фигуру</h3>
+        <button class="close-modal" data-close="mutateModal">✕</button>
+      </div>
+      <div id="mutateGrid" class="piece-grid"></div>
+      <button id="btnDeletePiece" class="btn-danger full-width">🗑️ Удалить с доски</button>
+    </div>
+  </div>
+
+  <!-- Модалка: Скины стандартных фигур -->
+  <div id="texturesModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Загрузить свои текстуры</h3>
+        <button class="close-modal" data-close="texturesModal">✕</button>
+      </div>
+      <p class="hint">Нажми на фигуру, чтобы загрузить для неё свою картинку (PNG/JPG):</p>
+      <div id="texturesList" class="textures-list"></div>
+      <button id="btnClearTextures" class="btn-danger full-width">Сбросить все скины</button>
+    </div>
+  </div>
+
+  <!-- Модалка: Визуальный конструктор новой фигуры -->
+  <div id="creatorModal" class="modal hidden">
+    <div class="modal-card creator-card">
+      <div class="modal-header">
+        <h3>Конструктор фигуры</h3>
+        <button class="close-modal" data-close="creatorModal">✕</button>
+      </div>
+
+      <p class="hint">Нажми на любую клетку вокруг фигуры в центре, чтобы выбрать цвет и тип хода:</p>
+      <div id="creatorGrid" class="creator-grid"></div>
+
+      <div class="creator-params">
+        <div class="param-row">
+          <label>Имя:</label>
+          <input type="text" id="customName" placeholder="Например: Супер-Конь" maxlength="20" />
+        </div>
+
+        <div class="param-row">
+          <label>Картинка:</label>
+          <label class="file-btn">
+            📁 Выбрать файл
+            <input type="file" id="customImageInput" accept="image/*" hidden />
+          </label>
+          <img id="customImagePreview" class="preview-thumb hidden" alt="Превью" />
+        </div>
+
+        <div class="param-row">
+          <label>Параметр 2 (Движение):</label>
+          <select id="paramPhysics">
+            <option value="jump">Прыжок (перелетает фигуры)</option>
+            <option value="slide">Луч (едет до препятствия)</option>
+          </select>
+        </div>
+
+        <div class="param-row">
+          <label>Параметр 3 (После хода):</label>
+          <select id="paramTrigger">
+            <option value="none">Ничего</option>
+            <option value="explode">Взрыв 3×3 при взятии</option>
+            <option value="clone">Клонировать себя при ходе</option>
+            <option value="queen">Превратиться в Ферзя при взятии</option>
+          </select>
+        </div>
+
+        <div class="param-row">
+          <label>Параметр 4 (Особое):</label>
+          <select id="paramSpecial">
+            <option value="normal">Обычные правила цели</option>
+            <option value="friendly_fire">Можно бить свои фигуры</option>
+            <option value="invincible">Неуязвимая (нельзя срубить)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="creator-actions">
+        <button id="btnClearGrid" class="btn-secondary">Очистить сетку</button>
+        <button id="btnSaveCustomPiece" class="btn-primary">💾 Сохранить фигуру</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Меню выбора цвета клетки с описанием -->
+  <div id="cellMenuModal" class="modal hidden">
+    <div class="modal-card cell-menu-card">
+      <div class="modal-header">
+        <h3 id="cellMenuTitle">Настройка клетки</h3>
+        <button class="close-modal" data-close="cellMenuModal">✕</button>
+      </div>
+
+      <div class="color-options">
+        <button class="color-opt" data-type="none">
+          <span class="dot dot-none"></span>
+          <div class="opt-text">
+            <strong>Нет хода (Очистить)</strong>
+            <span>Фигура не может пойти на эту клетку.</span>
+          </div>
+        </button>
+
+        <button class="color-opt" data-type="green">
+          <span class="dot dot-green"></span>
+          <div class="opt-text">
+            <strong>🟩 Зелёный — Обычный ход и атака</strong>
+            <span>Встаёт на пустую клетку или срубает врага прямо на ней.</span>
+          </div>
+        </button>
+
+        <button class="color-opt" data-type="blue">
+          <span class="dot dot-blue"></span>
+          <div class="opt-text">
+            <strong>🟦 Синий — Только тихий ход</strong>
+            <span>Идёт на клетку, только если она пуста (как шаг пешки вперёд).</span>
+          </div>
+        </button>
+
+        <button class="color-opt" data-type="red">
+          <span class="dot dot-red"></span>
+          <div class="opt-text">
+            <strong>🟥 Красный — Только атака</strong>
+            <span>Прыгает сюда, только если на клетке стоит цель для удара.</span>
+          </div>
+        </button>
+
+        <button class="color-opt" data-type="orange">
+          <span class="dot dot-orange"></span>
+          <div class="opt-text">
+            <strong>🟧 Оранжевый — Удар со смещением (взятие на проходе)</strong>
+            <span>Приземляется на эту пустую клетку, а убивает фигуру, стоящую сбоку или сзади!</span>
+          </div>
+        </button>
+
+        <button class="color-opt" data-type="yellow">
+          <span class="dot dot-yellow"></span>
+          <div class="opt-text">
+            <strong>🟨 Жёлтый — Десант со взрывом</strong>
+            <span>Прыгает на клетку и уничтожает всех вокруг в радиусе 3×3.</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Подменю выбора жертвы для оранжевого хода -->
+      <div id="enPassantPicker" class="en-passant-box hidden">
+        <p><strong>Куда бить относительно точки приземления?</strong></p>
+        <div class="offset-buttons">
+          <button class="offset-btn" data-dr="1" data-dc="0">⬇️ Позади (снизу)</button>
+          <button class="offset-btn" data-dr="-1" data-dc="0">⬆️ Спереди (сверху)</button>
+          <button class="offset-btn" data-dr="0" data-dc="-1">⬅️ Слева сбоку</button>
+          <button class="offset-btn" data-dr="0" data-dc="1">➡️ Справа сбоку</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="creator.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
