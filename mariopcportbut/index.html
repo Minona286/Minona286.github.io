@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MARIO PC-PORT // OVERFLOW ESCAPE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="tv-frame">
+    <canvas id="game" width="256" height="224"></canvas>
+    <div id="crt-overlay"></div>
+  </div>
+
+  <div id="pc-hint">ПК: ← → / A D (ходьба) | Z / Пробел (прыжок) | X / Enter (действие / свист)</div>
+
+  <div id="mobile-controls">
+    <div class="dpad">
+      <button type="button" class="btn" data-key="ArrowLeft">◀</button>
+      <button type="button" class="btn" data-key="ArrowRight">▶</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-act" data-key="KeyX">B</button>
+      <button type="button" class="btn btn-act" data-key="KeyZ">A</button>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
