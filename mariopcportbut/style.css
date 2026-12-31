@@ -1,0 +1,107 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #050505;
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#tv-frame {
+  position: relative;
+  width: min(96vw, 768px);
+  aspect-ratio: 4 / 3;
+  background: #000;
+  border: 4px solid #222;
+  box-shadow: 0 0 35px rgba(0, 0, 0, 0.95), inset 0 0 20px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#crt-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+    radial-gradient(circle, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.65) 100%);
+  background-size: 100% 4px, 100% 100%;
+}
+
+#pc-hint {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #777;
+  text-align: center;
+}
+
+#mobile-controls {
+  display: none;
+  width: min(96vw, 768px);
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 10px;
+  margin-top: 6px;
+}
+
+@media (pointer: coarse), (hover: none) {
+  #mobile-controls {
+    display: flex;
+  }
+  #pc-hint {
+    display: none;
+  }
+}
+
+.dpad,
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn {
+  width: 62px;
+  height: 62px;
+  background: #1a1a1a;
+  border: 2px solid #555;
+  border-radius: 12px;
+  color: #eee;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.btn:active,
+.btn.pressed {
+  background: #8b0000;
+  border-color: #ff4444;
+  transform: scale(0.95);
+}
+
+.btn-act {
+  border-radius: 50%;
+  width: 66px;
+  height: 66px;
+}
