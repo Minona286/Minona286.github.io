@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GameStop Shift: 60 Customers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-wrap">
+  <!-- Верхняя панель статуса -->
+  <div id="hud">
+    <div class="hud-tag">Клиент<span id="hud-count" class="hud-val hud-red">0 / 60</span></div>
+    <div class="hud-tag">Касса<span id="hud-cash" class="hud-val hud-green">$0</span></div>
+    <div class="hud-tag">Чаевые<span id="hud-tips" class="hud-val hud-gold">$0</span></div>
+    <div class="hud-tag">Рейтинг<span id="hud-rep" class="hud-val">100%</span></div>
+  </div>
+
+  <!-- Всплывающий баннер достижения -->
+  <div id="achievement-banner">
+    <div id="ach-icon">🦖</div>
+    <div class="ach-info">
+      <div class="ach-title">🏆 ДОСТИЖЕНИЕ ПОЛУЧЕНО!</div>
+      <div id="ach-name" class="ach-name">Талисман смены: Плюшевый Йоши</div>
+      <div id="ach-desc" class="ach-desc">Поставлен на кассу. Жмякай его на удачу!</div>
+    </div>
+  </div>
+
+  <!-- Основная сцена от первого лица -->
+  <div id="canvas-area">
+    <canvas id="scene" width="480" height="680"></canvas>
+
+    <div id="dialogue-box" style="display:none;">
+      <div id="customer-header">
+        <span id="cust-name">Покупатель</span>
+        <span id="cust-tag" class="badge-normal">Обычный</span>
+      </div>
+      <div id="dialogue-text">...</div>
+      <div id="patience-bar-wrap"><div id="patience-bar"></div></div>
+    </div>
+
+    <div id="toast">Уведомление</div>
+  </div>
+
+  <!-- Кнопки прилавка -->
+  <div id="controls" style="display:none;">
+    <button onclick="giveShelfItem('switch2_mario')">🍄 Switch 2:<br>Mario Kart 9</button>
+    <button onclick="giveShelfItem('switch2_zelda')">🗡️ Switch 2:<br>Zelda Echoes+</button>
+    <button onclick="giveShelfItem('ps5_astro')">🤖 PS5:<br>Astro Bot</button>
+    <button onclick="giveShelfItem('xbox_halo')">🔫 Xbox:<br>Halo Infinite</button>
+    <button class="btn-storage" onclick="openStorage()">📦 Пойти на склад (<span id="stock-badge">ост. 6</span>)</button>
+    <button class="btn-pro" id="btn-upsell" onclick="pitchPro()">💳 Впарить Pro-подписку</button>
+    <button class="btn-karen" id="btn-karen" onclick="calmKaren()">🙇 «Я и есть менеджер»</button>
+  </div>
+
+  <!-- Модалка пыльного склада -->
+  <div id="storage-modal">
+    <div id="storage-header">
+      <div>
+        <strong>📦 ПЫЛЬНЫЙ СКЛАД</strong>
+        <div id="storage-sub" style="font-size:11px; color:#ccc;">Разгреби хлам и коробки!</div>
+      </div>
+      <button class="btn-primary" style="padding:7px 12px;" onclick="closeStorage()">⬅️ К кассе</button>
+    </div>
+
+    <!-- Зона раскопок -->
+    <div id="storage-area"></div>
+
+    <!-- Панель звонка в Nintendo, когда склад опустел -->
+    <div id="nintendo-call-panel" style="display:none;">
+      <div class="call-card">
+        <div style="font-size:28px;">☎️📞</div>
+        <h3>РЕТРО-ЗАПАСЫ НА СКЛАДЕ ЗАКОНЧИЛИСЬ!</h3>
+        <p id="call-status">
+          На складе остался только мусор и провода. Придётся звонить в офис <b>Nintendo</b> и умолять прислать консоли 20-летней давности!
+        </p>
+        <div id="beg-progress-wrap">
+          <div id="beg-progress-bar"></div>
+        </div>
+        <button id="btn-beg-nintendo" class="btn-primary" onclick="begNintendoStep()">
+          📞 Позвонить в Nintendo и умолять
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Стартовый / Финальный экран -->
+  <div id="overlay-screen">
+    <h1>GAMESTOP: СМЕНА 60</h1>
+    <p>
+      Вертикальный симулятор продавца <b>GameStop</b> от первого лица! Обслужи <b>60 покупателей Mii</b>.<br><br>
+      • <b>Switch 2</b>, PS5 и Xbox — сразу на витрине.<br>
+      • На <b>складе</b> куча хлама и ограниченный запас ретро-консолей (включая синий DSi вместо зелёного). Когда они кончатся — <b>звони в Nintendo и умоляй</b> прислать старьё 20-летней давности!<br>
+      • Остерегайся <b>Карен</b> и не давай <b>челу в пляжной футболке</b> ничего от Nintendo.
+    </p>
+    <button class="btn-primary" style="font-size:16px; padding:14px 28px;" onclick="startGame()">▶️ НАЧАТЬ СМЕНУ</button>
+  </div>
+</div>
+
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
