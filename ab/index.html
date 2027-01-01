@@ -5,27 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Angry Birds Classic</title>
   <link rel="stylesheet" href="abunchacode/style.css">
+  <style>
+    #rovio-splash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      transition: opacity 0.4s ease;
+    }
+    #rovio-splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rovio-logo-text {
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #d91c1c;
+      text-shadow: 0 3px 0 #7a0909;
+      font-family: 'Arial Black', sans-serif;
+    }
+    .rovio-copyright {
+      position: absolute;
+      bottom: 18px;
+      font-size: 11px;
+      color: #555555;
+      text-align: center;
+      padding: 0 12px;
+      font-family: Arial, sans-serif;
+    }
+    #boot-error {
+      margin-top: 12px;
+      color: #ff6b57;
+      font-size: 12px;
+      font-family: monospace;
+      max-width: 90vw;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body class="pc-mode">
   <div id="game-root">
     <canvas id="game-canvas"></canvas>
-
-    <!-- Слой для HTML-модалок (Rovio Account, Intel Adventure, DevTool, Promo) -->
     <div id="modal-layer" class="hidden"></div>
 
-    <!-- Индикатор загрузки ассетов -->
+    <!-- Этап 1: Логотип ROVIO и копирайт -->
+    <div id="rovio-splash">
+      <div class="rovio-logo-text">ROVIO</div>
+      <div class="rovio-copyright">© 2009–2012 Rovio Entertainment Ltd. All Rights Reserved.</div>
+    </div>
+
+    <!-- Этап 2: Экран загрузки -->
     <div id="loading-overlay">
       <div class="loading-box">
         <div class="loading-title">ANGRY BIRDS</div>
         <div class="loading-bar-wrap">
           <div id="loading-bar-fill"></div>
         </div>
-        <div id="loading-status">Загрузка ассетов...</div>
+        <div id="loading-status">ЗАГРУЗКА...</div>
+        <div id="boot-error"></div>
       </div>
     </div>
   </div>
 
-  <!-- Подключаем модули строго по порядку -->
+  <script>
+    // Показываем любую ошибку склейки прямо на экране загрузки
+    window.addEventListener('error', function (e) {
+      var errEl = document.getElementById('boot-error');
+      var file = (e.filename || '').split('/').pop();
+      if (errEl) {
+        errEl.innerHTML += 'Ошибка в ' + file + ' (строка ' + e.lineno + '): ' + e.message + '<br>';
+      }
+      var splash = document.getElementById('rovio-splash');
+      if (splash) splash.classList.add('hide');
+    });
+
+    // Переключение с ROVIO на экран загрузки через 2 секунды
+    setTimeout(function () {
+      var splash = document.getElementById('rovio-splash');
+      if (splash) splash.classList.add('hide');
+    }, 2000);
+  </script>
+
   <script src="abunchacode/sprites.js"></script>
   <script src="abunchacode/levels.js"></script>
   <script src="abunchacode/core.js"></script>
