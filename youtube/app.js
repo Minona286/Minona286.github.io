@@ -159,13 +159,29 @@ async function fetchFeedData(query = '', onlyShorts = false) {
 
 async function fetchVideoDetails(videoId) {
   const endpoints = getAllEndpoints();
+  let fallbackMeta = null;
+
   for (const api of endpoints) {
     if (api.type === 'invidious') {
-      const data = await fetchWithTimeout(`${api.url}/api/v1/videos/${videoId}`, 4000);
+      // Добавляем ?local=true, чтобы инстанс проксировал поток через себя
+      const data = await fetchWithTimeout(`${api.url}/api/v1/videos/${videoId}?local=true`, 4500);
       if (data && data.title) {
         const formats = (data.formatStreams || []).filter(f => f.url && f.container === 'mp4');
         formats.sort((a, b) => (parseInt(b.qualityLabel) || 0) - (parseInt(a.qualityLabel) || 0));
-        return {
+
+        let streamUrl = '';
+        if (formats[0]) {
+          streamUrl = formats[0].url;
+          // Если ссылка относительная или без local=true, привязываем к прокси инстанса
+          if (streamUrl.startsWith('/')) {
+            streamUrl = api.url + streamUrl;
+          } else if (streamUrl.includes('googlevideo.com') && data.adaptiveFormats) {
+            // Запасной вариант через /latest_version самого инстанса
+            streamUrl = `${api.url}/latest_version?id=${videoId}&itag=${formats[0].itag || 18}&local=true`;
+          }
+        }
+
+        const result = {
           title: data.title,
           author: data.author || 'Канал',
           authorAvatar: (data.authorThumbnails && data.authorThumbnails[0] && data.authorThumbnails[0].url) || `https://i.ytimg.com/vi/${videoId}/default.jpg`,
@@ -175,7 +191,7 @@ async function fetchVideoDetails(videoId) {
           likes: data.likeCount || 0,
           dislikes: data.dislikeCount || Math.max(1, Math.round((data.likeCount || 100) * 0.04)),
           description: data.description || 'Описание отсутствует.',
-          streamUrl: formats[0] ? formats[0].url : '',
+          streamUrl,
           quality: formats[0] ? (formats[0].qualityLabel || 'HD') : '',
           related: (data.recommendedVideos || [])
             .filter(r => r.videoId && !r.liveNow && r.lengthSeconds > 0)
@@ -191,12 +207,21 @@ async function fetchVideoDetails(videoId) {
               avatar: `https://i.ytimg.com/vi/${r.videoId}/default.jpg`
             }))
         };
+
+        if (streamUrl) return result;
+        if (!fallbackMeta) fallbackMeta = result;
       }
     } else if (api.type === 'piped') {
-      const data = await fetchWithTimeout(`${api.url}/streams/${videoId}`, 4000);
+      const data = await fetchWithTimeout(`${api.url}/streams/${videoId}`, 4500);
       if (data && data.title) {
-        const streams = (data.videoStreams || []).filter(s => !s.videoOnly && s.url);
-        return {
+        // Ищем совмещённый поток (видео + аудио) с приоритетом proxyUrl
+        const streams = (data.videoStreams || []).filter(s => !s.videoOnly && (s.proxyUrl || s.url));
+        streams.sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0));
+
+        const chosen = streams[0];
+        const streamUrl = chosen ? (chosen.proxyUrl || chosen.url) : '';
+
+        const result = {
           title: data.title,
           author: data.uploader || 'Канал',
           authorAvatar: data.uploaderAvatar || `https://i.ytimg.com/vi/${videoId}/default.jpg`,
@@ -206,8 +231,8 @@ async function fetchVideoDetails(videoId) {
           likes: data.likes || 0,
           dislikes: data.dislikes || Math.max(1, Math.round((data.likes || 100) * 0.04)),
           description: data.description || 'Описание отсутствует.',
-          streamUrl: streams[0] ? streams[0].url : '',
-          quality: streams[0] ? (streams[0].quality || 'HD') : '',
+          streamUrl,
+          quality: chosen ? (chosen.quality || 'HD') : '',
           related: (data.relatedStreams || [])
             .filter(r => r.url && r.url.includes('v=') && r.duration > 0)
             .slice(0, 8)
@@ -225,10 +250,13 @@ async function fetchVideoDetails(videoId) {
               };
             })
         };
+
+        if (streamUrl) return result;
+        if (!fallbackMeta) fallbackMeta = result;
       }
     }
   }
-  return null;
+  return fallbackMeta;
 }
 
 async function fetchComments(videoId) {
