@@ -1,13 +1,18 @@
 const STATIC_ENDPOINTS = [
-  { type: 'invidious', url: 'https://inv.nadeko.net' },
-  { type: 'invidious', url: 'https://yewtu.be' },
-  { type: 'invidious', url: 'https://invidious.nerdvpn.de' },
-  { type: 'invidious', url: 'https://yt.artemislena.eu' },
-  { type: 'invidious', url: 'https://invidious.privacyredirect.com' },
-  { type: 'invidious', url: 'https://invidious.private.coffee' },
-  { type: 'invidious', url: 'https://invidious.fdn.fr' },
   { type: 'piped', url: 'https://pipedapi.kavin.rocks' },
-  { type: 'piped', url: 'https://api.piped.yt' }
+  { type: 'piped', url: 'https://pipedapi.leptons.xyz' },
+  { type: 'piped', url: 'https://pipedapi.nosebs.ru' },
+  { type: 'piped', url: 'https://pipedapi-libre.kavin.rocks' },
+  { type: 'piped', url: 'https://api.piped.yt' },
+  { type: 'piped', url: 'https://pipedapi.adminforge.de' },
+  { type: 'piped', url: 'https://api.piped.private.coffee' },
+  { type: 'invidious', url: 'https://nadeko.net' },
+  { type: 'invidious', url: 'https://inv.thepixora.com' },
+  { type: 'invidious', url: 'https://yewtu.be' },
+  { type: 'invidious', url: 'https://nerdvpn.de' },
+  { type: 'invidious', url: 'https://artemislena.eu' },
+  { type: 'invidious', url: 'https://private.coffee' },
+  { type: 'invidious', url: 'https://fdn.fr' }
 ];
 
 let dynamicEndpoints = [];
