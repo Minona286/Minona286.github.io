@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>definitely_not_google play — Money-Eating Hole.io</title>
+  <!-- Скрытая пасхалка в мета-тегах с именем пакета -->
+  <meta name="application-name" content="whatthehellareyoudoingheregoplayslitherio">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    body { background-color: #ffffff; color: #202124; padding-bottom: 50px; }
+
+    /* Шапка сайта */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px; border-bottom: 1px solid #e8eaed;
+      position: sticky; top: 0; background: #fff; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 8px; }
+    .brand-title { font-size: 20px; font-weight: 700; color: #5f6368; letter-spacing: -0.5px; }
+    .search-fake {
+      background: #f1f3f4; padding: 8px 16px; border-radius: 8px;
+      color: #5f6368; font-size: 14px; display: none;
+    }
+    @media (min-width: 600px) { .search-fake { display: block; } }
+
+    /* Основной контейнер */
+    .container { max-width: 900px; margin: 24px auto; padding: 0 20px; }
+
+    /* Карточка игры */
+    .app-header { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 24px; }
+    .app-icon {
+      width: 96px; height: 96px; border-radius: 20px; background: #111;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: bold; text-align: center; font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); flex-shrink: 0; overflow: hidden;
+    }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .app-info h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+    .dev-name { color: #01875f; font-weight: 500; font-size: 15px; margin-bottom: 4px; }
+    .ads-badge { font-size: 12px; color: #5f6368; }
+
+    /* Статистика в стиле стора */
+    .stats {
+      display: flex; justify-content: space-around; align-items: center;
+      border-top: 1px solid #e8eaed; border-bottom: 1px solid #e8eaed;
+      padding: 14px 0; margin-bottom: 24px; text-align: center;
+    }
+    .stat-box { flex: 1; border-right: 1px solid #e8eaed; }
+    .stat-box:last-child { border-right: none; }
+    .stat-val { font-weight: 700; font-size: 15px; }
+    .stat-lbl { font-size: 12px; color: #5f6368; margin-top: 2px; }
+
+    /* Кнопки действия */
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .btn {
+      padding: 12px 28px; border-radius: 8px; font-size: 15px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: none; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-primary { background-color: #01875f; color: #ffffff; flex: 1; min-width: 200px; }
+    .btn-primary:hover { background-color: #01704f; }
+    .btn-secondary { background-color: #e6f3ef; color: #01875f; flex: 1; min-width: 200px; }
+    .btn-secondary:hover { background-color: #d4ece5; }
+
+    /* Скриншоты */
+    .screenshots {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 28px;
+    }
+    .shot {
+      min-width: 260px; height: 150px; background: #202124; color: #fff;
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; font-size: 14px; border: 2px dashed #5f6368;
+    }
+
+    /* Описание */
+    .section-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .description {
+      line-height: 1.6; color: #3c4043; font-size: 15px; white-space: pre-line;
+      background: #f8f9fa; padding: 18px; border-radius: 12px; margin-bottom: 28px;
+    }
+
+    /* Фейковые отзывы */
+    .review { border-top: 1px solid #e8eaed; padding: 16px 0; }
+    .review-author { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .stars { color: #01875f; font-size: 13px; margin-bottom: 6px; }
+    .review-text { font-size: 14px; color: #3c4043; }
+
+    footer {
+      text-align: center; font-size: 12px; color: #80868b; margin-top: 40px; padding: 0 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- Сюда подтянется ваш кривой треугольник -->
+      <img src="logo.png" alt="definitely not google play">
+      <div class="brand-title">definitely_not_google play</div>
+    </div>
+    <div class="search-fake">🔍 Поиск игр без рекламы (спойлер: она тут одна)</div>
+  </header>
+
+  <div class="container">
+    <div class="app-header">
+      <div class="app-icon">
+        <!-- Замените на картинку иконки игры, если есть -->
+        <img src="game-icon.png" alt="HOLE" onerror="this.style.display='none'; this.parentNode.innerText='HOLE\n(NO ADS)';">
+      </div>
+      <div class="app-info">
+        <h1>Money-Eating Hole.io</h1>
+        <div class="dev-name">byminona286 (Not V██D██)</div>
+        <div class="ads-badge">Содержит 0% рекламы • 100% совести</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val">5.0 ★</div>
+        <div class="stat-lbl">Мамой клянусь</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">0 МБ</div>
+        <div class="stat-lbl">Рекламных трекеров</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">18+</div>
+        <div class="stat-lbl">Для юристов V██D██</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <!-- Ссылка на веб-билд игры -->
+      <a href="./play/" class="btn btn-primary">▶ Играть в браузере (Без СМС)</a>
+      <!-- Ссылка на ваш APK файл в репозитории -->
+      <a href="./MoneyEatingHole.apk" download class="btn btn-secondary">⬇ Скачать APK (Бесплатно)</a>
+    </div>
+
+    <div class="screenshots">
+      <div class="shot">[Скриншот 1: Кирпич превращает логотип в блинчик]</div>
+      <div class="shot">[Скриншот 2: Настройка «Мне надоело смотреть как убивают грешника»]</div>
+      <div class="shot">[Скриншот 3: Честный геймплей без баннеров на пол-экрана]</div>
+    </div>
+
+    <div class="section-title">About this game (Об игре)</div>
+    <div class="description">Arrr! Listen up, ye scallywags!
+
+I got sick to me stomach of that cursed game from the greedy sea-devils at V██D██ — the one whose true name I dare not speak, lest the Admiral’s lawyers come to hang me from the yardarm! They lock all the fun behind endless cursed ads and try to plunder every last doubloon from yer pockets!
+
+So I said "blimey!", built me own version from scratch, and threw all the garbage overboard! Zero ads, zero pay-to-win nonsense, and not a single copper coin stolen from yer treasure chest. Just pure, untamed plunderin’ for free! Enjoy the loot!
+
+And if ye record yer voyage or stream it to the seven seas, hoist the flag with #byminona286 — it’ll warm this old captain’s heart!</div>
+
+    <div class="section-title">Отзывы пользователей</div>
+    <div class="review">
+      <div class="review-author">Честный Пират</div>
+      <div class="stars">★★★★★</div>
+      <div class="review-text">Наконец-то сыграл в саму игру, а не в симулятор закрытия микроскопического крестика в углу экрана!</div>
+    </div>
+    <div class="review">
+      <div class="review-author">Юрист из Парижа</div>
+      <div class="stars">★☆☆☆☆</div>
+      <div class="review-text">Удалите немедленно, мы на этом 50 миллионов долларов на рекламе зарабатывали!</div>
+    </div>
+  </div>
+
+  <footer>
+    Package ID: whatthehellareyoudoingheregoplayslitherio <br>
+    Пародийная витрина somecrappyshop. Не связана с Google или V██D██.
+  </footer>
+
+  <script>
+    // Регистрация Service Worker для работы PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
