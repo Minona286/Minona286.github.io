@@ -39,7 +39,7 @@ const BUILTIN_APPS = [
     versionCode: 163,
     placement: 'desktop',
     type: 'iframe',
-    url: 'https://funhtml5games.com?embed=angrybirds',
+    url: 'https://minona286.github.io/ab',
     icon: DEFAULT_ICONS.angryBirds,
     system: false,
     permissions: ['Доступ к хранилищу сохранений', 'Обмен данными с Apptivity DevTool']
