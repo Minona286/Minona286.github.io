@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fruit Ninja HD Port</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1a0f08; font-family: 'Trebuchet MS', Impact, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    if (state && state.screen === 'MENU') {
+      layoutMenuButtons();
+    }
+  }
+  window.addEventListener('resize', resize);
+
+  const ASSET_FILES = {
+    splash: 'Screenshot_2015-02-04-21-16-16.webp',
+    logo: 'FruitNinja.webp',
+    board: '226564.png',
+
+    watermelon: 'Fruit_watermelon.webp',
+    mango: 'Fruit_mango.webp',
+    pineapple: 'Fruit_pineapple.webp',
+    coconut: 'Fruit_coconut.webp',
+    strawberry: 'Fruit_strawberry.webp',
+    apple_green: 'Fruit_apple_green.webp',
+    apple_red: 'Fruit_apple_red.webp',
+    banana: 'Fruit_banana.webp',
+    kiwi: 'Fruit_kiwi.webp',
+    lemon: 'Fruit_lemon.webp',
+    lime: 'Fruit_lime.webp',
+    orange: 'Fruit_orange.webp',
+    plum: 'Fruit_plum.webp',
+    pear: 'Fruit_pear.webp',
+    passionfruit: 'Fruit_passionfruit.webp',
+    peach: 'Fruit_peach.webp',
+
+    dragonfruit: 'Fruit_dragon.webp',
+    pomegranate: 'Fruit_pomegranate.webp',
+    starfruit: 'Starfruit.webp',
+    golden_dragon: 'Golden_Dragonfruit.webp',
+    berries: 'Bonus_Berries.webp',
+
+    frenzy_banana: 'Frenzy_Banana.webp',
+    score2x_banana: 'Score_2x_Banana.webp',
+    freeze_banana: 'Freeze_Banana.webp',
+    peachy_times: 'Peachy_Times.webp',
+    becoin: 'BeCoin.webp',
+    plus1_lemon: '%2B1_Second_Lemon.webp',
+
+    berry_blast: 'Berry_Blast.webp',
+    tiger_melon: 'Tiger_Melon.webp',
+    cherry: 'Cherry.webp',
+    fortune_jars: 'Fortune_Jars.webp',
+    papaya: 'Papaya.webp',
+    golden_egg: 'Golden_Egg.webp',
+    spin_tokens: 'Spin_Tokens.webp',
+    present_box: 'Present_Box.webp',
+    red_present: 'Red_Present.webp',
+    holly_bells: 'Holly_Bells.webp',
+    coin: 'Image.webp',
+    ghost_trap: 'Ghost_Trap.webp',
+
+    bomb: 'Bomb.webp',
+    bomb_m10: '-10_Bomb.webp',
+    bomb_red: 'Red_Bomb_Image.webp',
+    bomb_blue: 'Skynet.webp',
+    bomb_pixel: 'Pixel_bomb.webp',
+
+    ninja_watermelon: 'Cnmnxcvmnmvxcnv.webp',
+    game_center: 'Game_Center_Apple_1.9.5.webp',
+    openfeint: 'Nmnmnmnmnmnmnmnmnmnmnn.webp',
+    locked_pineapple: 'Bnnmnb.webp',
+    star_pear: 'Foto_%281%29_copy.webp',
+    vs_strawberry: 'Jfvjdjfvv.webp',
+    locked_bean: 'Hvdhvdhvdj.webp',
+    gree_apple: 'Skynet.webp',
+    mystery_banana: 'Ifufhuffhhj.webp',
+    halfbrick_logo: 'Vfjdfjjdfjdfjffjfjfj.webp',
+    coming_soon_dragon: 'Coming_Soon_Dragonfruit.webp',
+    gutsu_crate: 'Gutsu%27s_Crate_%28Fruit%29.webp',
+
+    tomato: 'Tomato.webp',
+    balloon: 'Balloons_%28Fruit%29.webp',
+    magic_bean: 'Magic_Bean.webp',
+
+    dec_lantern: 'Chinese_Lantern.webp',
+    dec_heart: 'Strawberry_Heart.webp',
+    dec_chest: 'Treasure_Chest.webp',
+    dec_clover: 'Clover_%28Fruit%29.webp',
+    dec_saturn: 'Saturn_Lime.webp',
+    dec_soccer: 'Soccer_Ball.webp',
+    dec_goldball: 'Football_%28Football_Finale_Event%29.webp',
+    dec_coconut: 'Coconut_Drink.webp',
+    dec_disco: 'Disco_Ball_%28Disco_Event%29.webp',
+    dec_jetpack: 'Jetpack_%28Fruit%29.webp',
+    dec_popper: 'Party_Popper.webp',
+    dec_thunder: 'Thunderstorm_%28Fruit%29.webp',
+    dec_soap: 'Soap_%28Fruit%29.webp',
+    dec_royal: 'Royalty_Pineapple.webp',
+    dec_lotus: 'Diya_Lotus.webp',
+    dec_pie: 'Thanksgiving_Pie.webp',
+    dec_house: 'Gingerbread_House.webp',
+    dec_cube: 'Free_Powerup_Mystery_Box.webp'
+  };
+
+  const IMAGES = {};
+  for (const [key, file] of Object.entries(ASSET_FILES)) {
+    const img = new Image();
+    img.src = file;
+    IMAGES[key] = img;
+  }
+
+  const NORMAL_FRUITS = [
+    { id: 'watermelon', color: '#ff3b3b' },
+    { id: 'mango', color: '#ffae19' },
+    { id: 'pineapple', color: '#ffe135' },
+    { id: 'coconut', color: '#f5f5f5' },
+    { id: 'strawberry', color: '#ff2a55' },
+    { id: 'apple_green', color: '#76e02c' },
+    { id: 'apple_red', color: '#e62e2e' },
+    { id: 'banana', color: '#fff04d' },
+    { id: 'kiwi', color: '#8ce02c' },
+    { id: 'lemon', color: '#fff700' },
+    { id: 'lime', color: '#5ce619' },
+    { id: 'orange', color: '#ff8800' },
+    { id: 'plum', color: '#b8297a' },
+    { id: 'pear', color: '#d4e635' },
+    { id: 'passionfruit', color: '#9c2754' },
+    { id: 'peach', color: '#ff9966' }
+  ];
+
+  const MENU_DECORS = [
+    'dec_lantern', 'dec_heart', 'dec_chest', 'dec_clover', 'dec_saturn', 'dec_soccer',
+    'dec_goldball', 'dec_coconut', 'dec_disco', 'dec_jetpack', 'dec_popper', 'dec_thunder',
+    'dec_soap', 'dec_royal', 'dec_lotus', 'dec_pie', 'dec_house', 'dec_cube'
+  ];
+
+  const state = {
+    screen: 'SPLASH',
+    splashTimer: 2.2,
+    mode: 'CLASSIC',
+    score: 0,
+    bestClassic: Number(localStorage.getItem('fn_best_classic') || 0),
+    bestArcade: Number(localStorage.getItem('fn_best_arcade') || 0),
+    bestZen: Number(localStorage.getItem('fn_best_zen') || 0),
+    coins: Number(localStorage.getItem('fn_coins') || 10),
+    bp: Number(localStorage.getItem('fn_bp') || 0),
+    eventPoints: Number(localStorage.getItem('fn_event') || 0),
+    lives: 3,
+    timer: 60,
+    spawnCount: 0,
+    waveTimer: 1.0,
+    frenzyTimer: 0,
+    score2xTimer: 0,
+    freezeTimer: 0,
+    menuDecorsTimer: 1.5,
+    subModalText: '',
+
+    lockNewGame: Math.random() < 0.18,
+    arcadeVariant: Math.random() < 0.25 ? 'MYSTERY' : (Math.random() < 0.25 ? 'LOCKED' : 'NORMAL'),
+    lockZen: Math.random() < 0.20,
+    comingSoonReplace: Math.random() < 0.15,
+    dojoNinjaWatermelon: Math.random() < 0.25,
+    dojoWatermelonSliced: false
+  };
+
+  function saveProgress() {
+    localStorage.setItem('fn_best_classic', state.bestClassic);
+    localStorage.setItem('fn_best_arcade', state.bestArcade);
+    localStorage.setItem('fn_best_zen', state.bestZen);
+    localStorage.setItem('fn_coins', state.coins);
+    localStorage.setItem('fn_bp', state.bp);
+    localStorage.setItem('fn_event', state.eventPoints);
+  }
+
+  let entities = [];
+  let halves = [];
+  let particles = [];
+  let floatingTexts = [];
+  let bladeTrail = [];
+  let isPointerDown = false;
+  let lastPointer = { x: 0, y: 0 };
+  let swipeCombo = { count: 0, timer: 0, x: 0, y: 0 };
+
+  resize();
+
+  function addFloatingText(text, x, y, color = '#fff', size = 28) {
+    floatingTexts.push({ text, x, y, vy: -70, alpha: 1, color, size });
+  }
+
+  function spawnSplatter(x, y, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 260;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 3 + Math.random() * 6,
+        color,
+        alpha: 1,
+        life: 0.5 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function spawnHalves(ent, angle) {
+    const img = IMAGES[ent.imgKey];
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+    const speed = 130;
+    const perp = angle + Math.PI / 2;
+    [-1, 1].forEach((side) => {
+      halves.push({
+        img,
+        sx: ent.sx || 0,
+        sy: ent.sy || 0,
+        sw: ent.sw || img.naturalWidth,
+        sh: ent.sh || img.naturalHeight,
+        side,
+        x: ent.x + Math.cos(perp) * side * 10,
+        y: ent.y + Math.sin(perp) * side * 10,
+        vx: ent.vx * 0.6 + Math.cos(perp) * side * speed,
+        vy: ent.vy * 0.6 + Math.sin(perp) * side * speed - 60,
+        rot: ent.rot,
+        vRot: side * (3 + Math.random() * 3),
+        radius: ent.radius,
+        alpha: 1
+      });
+    });
+  }
+
+  function createEntity(type, imgKey, opts = {}) {
+    const fromSide = opts.fromSide || false;
+    let x, y, vx, vy;
+    if (fromSide) {
+      const left = Math.random() < 0.5;
+      x = left ? -40 : W + 40;
+      y = H * (0.35 + Math.random() * 0.35);
+      vx = (left ? 1 : -1) * (W * (0.32 + Math.random() * 0.18));
+      vy = -H * (0.45 + Math.random() * 0.25);
+    } else {
+      x = W * (0.15 + Math.random() * 0.7);
+      y = H + 50;
+      const targetX = W * (0.25 + Math.random() * 0.5);
+      vx = (targetX - x) * (0.6 + Math.random() * 0.4);
+      vy = -Math.sqrt(2 * 680 * (H * (0.58 + Math.random() * 0.24)));
+    }
+
+    const ent = {
+      type,
+      imgKey,
+      x, y, vx, vy,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 5,
+      radius: opts.radius || Math.max(36, Math.min(W, H) * 0.055),
+      color: opts.color || '#ffaa00',
+      hp: opts.hp || 1,
+      maxHp: opts.hp || 1,
+      hitCooldown: 0,
+      bounces: opts.bounces || 0,
+      isMenuDecor: opts.isMenuDecor || false,
+      isMenuBtn: opts.isMenuBtn || false,
+      menuAction: opts.menuAction || null,
+      unsliceable: opts.unsliceable || false,
+      papayaActive: false,
+      papayaTimer: 0,
+      sx: 0, sy: 0, sw: 0, sh: 0
+    };
+
+    if (imgKey === 'berries') {
+      ent.frameIndex = Math.floor(Math.random() * 3);
+    }
+
+    entities.push(ent);
+    return ent;
+  }
+
+  function spawnWave() {
+    if (state.mode === 'PUSS') {
+      const pool = ['tomato', 'balloon', 'magic_bean', 'locked_bean'];
+      const count = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < count; i++) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        createEntity(pick, pick, {
+          unsliceable: pick === 'locked_bean',
+          color: pick === 'tomato' ? '#ff2a2a' : (pick === 'balloon' ? '#33bbff' : '#33cc66')
+        });
+      }
+      return;
+    }
+
+    state.spawnCount++;
+    let count = 1;
+    if (state.spawnCount > 10) {
+      const maxWave = Math.min(6, 2 + Math.floor((state.spawnCount - 10) / 8));
+      count = 1 + Math.floor(Math.random() * maxWave);
+    }
+    const slowFactor = state.spawnCount <= 10 ? 0.85 : 1.0;
+
+    for (let i = 0; i < count; i++) {
+      const r = Math.random();
+      let ent;
+
+      if (state.mode !== 'ZEN' && state.frenzyTimer <= 0 && r < 0.14) {
+        const br = Math.random();
+        if (br < 0.03) {
+          ent = createEntity('bomb_pixel', 'bomb_pixel', { color: '#55ccff' });
+        } else if (state.mode === 'VERSUS' && br < 0.5) {
+          const isRed = Math.random() < 0.5;
+          ent = createEntity(isRed ? 'bomb_red' : 'bomb_blue', isRed ? 'bomb_red' : 'bomb_blue', { color: isRed ? '#ff2222' : '#2266ff' });
+        } else if (state.mode === 'ARCADE' && br < 0.55) {
+          ent = createEntity('bomb_m10', 'bomb_m10', { color: '#cc33ff' });
+        } else {
+          ent = createEntity('bomb', 'bomb', { color: '#ff3333' });
+        }
+      } else if (r < 0.146) {
+        ent = createEntity('dragonfruit', 'dragonfruit', { color: '#ff3377', radius: 46 });
+      } else if (r < 0.162) {
+        ent = createEntity('starfruit', 'starfruit', { fromSide: true, color: '#ccff33' });
+      } else if (r < 0.19) {
+        ent = createEntity('pomegranate', 'pomegranate', { fromSide: true, hp: 30, color: '#cc1133', radius: 52 });
+      } else if (r < 0.205) {
+        ent = createEntity('golden_dragon', 'golden_dragon', { hp: 10, bounces: 4, color: '#ffd700', radius: 48 });
+      } else if (r < 0.215) {
+        ent = createEntity('berries', 'berries', { color: '#cc1144' });
+      } else if (state.mode === 'ARCADE' && r < 0.28) {
+        const bPick = Math.random();
+        if (bPick < 0.34) ent = createEntity('frenzy_banana', 'frenzy_banana', { fromSide: true, color: '#ffaa00' });
+        else if (bPick < 0.67) ent = createEntity('score2x_banana', 'score2x_banana', { fromSide: true, color: '#3399ff' });
+        else ent = createEntity('freeze_banana', 'freeze_banana', { fromSide: true, color: '#99eeff' });
+      } else if ((state.mode === 'ARCADE' || state.mode === 'ZEN') && r < 0.31) {
+        const tPick = Math.random();
+        if (tPick < 0.4) ent = createEntity('peachy_times', 'peachy_times', { color: '#ff9944' });
+        else if (tPick < 0.7) ent = createEntity('becoin', 'becoin', { color: '#ffdd33' });
+        else ent = createEntity('plus1_lemon', 'plus1_lemon', { color: '#ffff44' });
+      } else if (r < 0.42) {
+        const specials = [
+          'berry_blast', 'tiger_melon', 'cherry', 'fortune_jars', 'papaya',
+          'golden_egg', 'present_box', 'red_present', 'holly_bells', 'coin', 'ghost_trap'
+        ];
+        const sp = specials[Math.floor(Math.random() * specials.length)];
+        ent = createEntity(sp, sp, {
+          fromSide: sp === 'papaya',
+          color: sp === 'coin' ? '#ffd700' : '#ff66aa'
+        });
+      } else {
+        const nf = NORMAL_FRUITS[Math.floor(Math.random() * NORMAL_FRUITS.length)];
+        ent = createEntity('normal', nf.id, { color: nf.color });
+      }
+
+      if (ent && slowFactor < 1) {
+        ent.vx *= slowFactor;
+        ent.vy *= 0.92;
+      }
+    }
+  }
+
+  function addPoints(base, x, y, labelOverride = null) {
+    const mult = state.score2xTimer > 0 ? 2 : 1;
+    const pts = base * mult;
+    state.score += pts;
+    addFloatingText(labelOverride || ('+' + pts), x, y, mult > 1 ? '#44ccff' : '#ffe64d', 30);
+
+    if (state.mode === 'CLASSIC' && state.score > state.bestClassic) state.bestClassic = state.score;
+    if (state.mode === 'ARCADE' && state.score > state.bestArcade) state.bestArcade = state.score;
+    if (state.mode === 'ZEN' && state.score > state.bestZen) state.bestZen = state.score;
+    saveProgress();
+  }
+
+  function sliceNearbyFruits(cx, cy, range = 240) {
+    entities.forEach((other) => {
+      if (other.hp <= 0 || other.unsliceable || other.type.startsWith('bomb')) return;
+      const d = Math.hypot(other.x - cx, other.y - cy);
+      if (d <= range) {
+        handleSlice(other, 0, true);
+      }
+    });
+  }
+
+  function handleSlice(ent, angle, fromChain = false) {
+    if (ent.unsliceable) {
+      addFloatingText('ЗАБЛОКИРОВАНО', ent.x, ent.y - 20, '#cccccc', 20);
+      return;
+    }
+
+    if (ent.isMenuBtn) {
+      spawnSplatter(ent.x, ent.y, ent.color, 20);
+      spawnHalves(ent, angle);
+      ent.hp = 0;
+      triggerMenuAction(ent.menuAction);
+      return;
+    }
+
+    if (ent.isMenuDecor) {
+      spawnSplatter(ent.x, ent.y, '#ffcc66', 14);
+      spawnHalves(ent, angle);
+      ent.hp = 0;
+      return;
+    }
+
+    if (ent.type === 'pomegranate' || ent.type === 'golden_dragon') {
+      if (ent.hitCooldown > 0) return;
+      ent.hp--;
+      ent.hitCooldown = 0.06;
+      spawnSplatter(ent.x, ent.y, ent.color, 8);
+      addFloatingText(ent.hp > 0 ? `${ent.hp}` : 'BOOM!', ent.x, ent.y - 25, '#ffd700', 26);
+      if (ent.hp <= 0) {
+        spawnSplatter(ent.x, ent.y, ent.color, 35);
+        spawnHalves(ent, angle);
+        addPoints(ent.type === 'pomegranate' ? 30 : 50, ent.x, ent.y);
+      }
+      return;
+    }
+
+    if (ent.type === 'papaya' && !ent.papayaActive) {
+      ent.papayaActive = true;
+      ent.papayaTimer = 3.2;
+      state.bp += 25;
+      saveProgress();
+      addFloatingText('+25 BP ПАПАЙЯ!', ent.x, ent.y - 20, '#66ff66', 26);
+      return;
+    }
+
+    ent.hp = 0;
+    spawnSplatter(ent.x, ent.y, ent.color, 18);
+    spawnHalves(ent, angle);
+
+    if (!fromChain && !ent.type.startsWith('bomb')) {
+      swipeCombo.count++;
+      swipeCombo.timer = 0.16;
+      swipeCombo.x = ent.x;
+      swipeCombo.y = ent.y;
+    }
+
+    switch (ent.type) {
+      case 'normal':
+      case 'berries':
+      case 'tomato':
+      case 'balloon':
+      case 'magic_bean':
+        addPoints(1, ent.x, ent.y);
+        break;
+      case 'dragonfruit':
+        addPoints(50, ent.x, ent.y, '+50 ДРАКОН!');
+        break;
+      case 'starfruit':
+        state.bp += 200;
+        saveProgress();
+        addFloatingText('+200 BP!', ent.x, ent.y, '#ccff33', 32);
+        break;
+      case 'frenzy_banana':
+        state.frenzyTimer = 5.0;
+        addFloatingText('FRENZY!', ent.x, ent.y, '#ffaa00', 34);
+        break;
+      case 'score2x_banana':
+        state.score2xTimer = 8.0;
+        addFloatingText('2X ОЧКИ!', ent.x, ent.y, '#33bbff', 34);
+        break;
+      case 'freeze_banana':
+        state.freezeTimer = 5.5;
+        addFloatingText('ЗАМОРОЗКА!', ent.x, ent.y, '#aaeeff', 34);
+        break;
+      case 'peachy_times':
+      case 'becoin':
+        state.timer += 2;
+        addFloatingText('+2 СЕК', ent.x, ent.y, '#ffbb44', 30);
+        break;
+      case 'plus1_lemon':
+        state.timer += 1;
+        addFloatingText('+1 СЕК', ent.x, ent.y, '#ffff55', 30);
+        break;
+      case 'berry_blast':
+      case 'tiger_melon':
+        addPoints(5, ent.x, ent.y);
+        sliceNearbyFruits(ent.x, ent.y, 260);
+        break;
+      case 'cherry':
+        addPoints(5, ent.x, ent.y);
+        break;
+      case 'fortune_jars':
+        addFloatingText('ВАЗА!', ent.x, ent.y, '#dd77ff', 28);
+        for (let i = 0; i < 3; i++) {
+          const nf = NORMAL_FRUITS[Math.floor(Math.random() * NORMAL_FRUITS.length)];
+          const f = createEntity('normal', nf.id, { color: nf.color });
+          f.x = ent.x; f.y = ent.y;
+          f.vx = (i - 1) * 180;
+          f.vy = -420 - Math.random() * 120;
+        }
+        break;
+      case 'golden_egg':
+        addFloatingText('ЯЙЦО!', ent.x, ent.y, '#ffd700', 28);
+        if (Math.random() < 0.5) {
+          const toy = createEntity('spin_tokens', 'spin_tokens', { color: '#ffaa00' });
+          toy.x = ent.x; toy.y = ent.y;
+          toy.vx = (Math.random() - 0.5) * 160;
+          toy.vy = -450;
+        }
+        break;
+      case 'spin_tokens': {
+        const rndPts = 2 + Math.floor(Math.random() * 6);
+        addPoints(rndPts, ent.x, ent.y);
+        break;
+      }
+      case 'present_box':
+      case 'red_present': {
+        const mood = Math.random() < 0.5 ? '😊' : '😠';
+        addFloatingText(mood, ent.x, ent.y, '#ffffff', 46);
+        break;
+      }
+      case 'holly_bells':
+        state.eventPoints += 10;
+        saveProgress();
+        addFloatingText('+10 СОБЫТИЕ', ent.x, ent.y, '#55ff88', 28);
+        break;
+      case 'coin':
+        state.coins += 1;
+        saveProgress();
+        addFloatingText('+1 МОНЕТА', ent.x, ent.y, '#ffd700', 28);
+        break;
+      case 'ghost_trap':
+        addFloatingText('👻 👻 👻', ent.x, ent.y, '#88ddff', 36);
+        for (let i = 0; i < 5; i++) {
+          floatingTexts.push({
+            text: '👻',
+            x: ent.x + (Math.random() - 0.5) * 80,
+            y: ent.y,
+            vy: -120 - Math.random() * 80,
+            alpha: 1,
+            color: '#aaddff',
+            size: 32
+          });
+        }
+        break;
+      case 'bomb':
+        if (state.mode === 'CLASSIC' || state.mode === 'PUSS') {
+          state.screen = 'GAMEOVER';
+        } else {
+          state.score = Math.max(0, state.score - 10);
+          addFloatingText('-10!', ent.x, ent.y, '#ff3333', 36);
+        }
+        break;
+      case 'bomb_m10':
+        state.timer = Math.max(0, state.timer - 10);
+        state.score = Math.max(0, state.score - 10);
+        addFloatingText('-10 СЕК!', ent.x, ent.y, '#dd44ff', 36);
+        break;
+      case 'bomb_red':
+      case 'bomb_blue':
+        state.score = Math.max(0, state.score - 15);
+        addFloatingText('-15 VS!', ent.x, ent.y, '#ff5555', 34);
+        break;
+      case 'bomb_pixel':
+        addFloatingText('...', ent.x, ent.y, '#88eeff', 28);
+        break;
+    }
+  }
+
+  function startGame(mode) {
+    state.mode = mode;
+    state.screen = 'GAME';
+    state.score = 0;
+    state.lives = 3;
+    state.timer = mode === 'ARCADE' ? 60 : 90;
+    state.spawnCount = 0;
+    state.waveTimer = 0.7;
+    state.frenzyTimer = 0;
+    state.score2xTimer = 0;
+    state.freezeTimer = 0;
+    entities = [];
+    halves = [];
+    particles = [];
+    floatingTexts = [];
+  }
+
+  function layoutMenuButtons() {
+    const btns = entities.filter((e) => e.isMenuBtn);
+    if (btns.length === 0) return;
+
+    const btnRadius = Math.max(24, Math.min(W * 0.045, H * 0.08));
+    const ringOuter = btnRadius * 1.48;
+    const minCenterDist = ringOuter * 2 + 16;
+
+    const topBound = Math.min(115, H * 0.25) + ringOuter + 8;
+    const bottomBound = H - 88 - ringOuter;
+    const availH = Math.max(120, bottomBound - topBound);
+
+    const isWide = W > H * 1.25;
+
+    if (isWide) {
+      const positions = [
+        { x: W * 0.14, y: topBound + availH * 0.62 },
+        { x: W * 0.34, y: topBound + availH * 0.34 },
+        { x: W * 0.54, y: topBound + availH * 0.66 },
+        { x: W * 0.73, y: topBound + availH * 0.32 },
+        { x: W * 0.90, y: topBound + availH * 0.62 }
+      ];
+      btns.forEach((b, idx) => {
+        const p = positions[idx] || positions[0];
+        b.x = p.x;
+        b.y = p.y;
+        b.radius = btnRadius;
+      });
+    } else {
+      const cx = W * 0.5;
+      const cy = (topBound + bottomBound) * 0.5;
+      const rx = Math.max(minCenterDist * 0.95, Math.min(W * 0.32, availH * 0.58));
+      const ry = Math.max(minCenterDist * 0.72, availH * 0.36);
+
+      btns.forEach((b) => {
+        b.x = cx + Math.cos(b.menuAngle) * rx;
+        b.y = cy + Math.sin(b.menuAngle) * ry;
+        b.radius = btnRadius;
+      });
+    }
+  }
+
+  function setupMainMenu() {
+    state.screen = 'MENU';
+    state.subModalText = '';
+    entities = [];
+    halves = [];
+
+    const buttons = [
+      { angle: Math.PI * 0.85, action: 'DOJO', img: 'mango', label: 'DOJO', ring: '#5c8a24', color: '#ffae19' },
+      { angle: -Math.PI * 0.72, action: 'CLASSIC', img: state.lockNewGame ? 'halfbrick_logo' : 'watermelon', label: 'NEW GAME', ring: '#2b5d8c', color: '#ff3b3b', unsliceable: state.lockNewGame },
+      { angle: Math.PI * 0.35, action: 'VERSUS', img: 'vs_strawberry', label: 'MULTIPLAYER', ring: '#8c2b2b', color: '#ff2a55' },
+      { angle: -Math.PI * 0.22, action: 'ARCADE', img: state.arcadeVariant === 'MYSTERY' ? 'mystery_banana' : (state.arcadeVariant === 'LOCKED' ? 'locked_pineapple' : 'banana'), label: 'ARCADE', ring: '#8c6d1f', color: '#ffe135', unsliceable: state.arcadeVariant === 'LOCKED' },
+      { angle: Math.PI * 0.08, action: 'ZEN', img: state.comingSoonReplace ? 'coming_soon_dragon' : (state.lockZen ? 'locked_pineapple' : 'pineapple'), label: 'ZEN', ring: '#5a3a7a', color: '#ffe135', unsliceable: state.lockZen || state.comingSoonReplace }
+    ];
+
+    buttons.forEach((b) => {
+      const ent = createEntity('menu_btn', b.img, {
+        isMenuBtn: true,
+        menuAction: b.action,
+        color: b.color,
+        radius: 34,
+        unsliceable: !!b.unsliceable
+      });
+      ent.menuAngle = b.angle;
+      ent.ringColor = b.ring;
+      ent.ringLabel = b.label;
+    });
+
+    layoutMenuButtons();
+  }
+
+  function triggerMenuAction(action) {
+    setTimeout(() => {
+      if (action === 'CLASSIC' || action === 'ARCADE' || action === 'ZEN' || action === 'VERSUS' || action === 'PUSS') {
+        startGame(action);
+      } else if (action === 'DOJO') {
+        state.screen = 'DOJO';
+        state.dojoWatermelonSliced = false;
+      }
+    }, 220);
+  }
+
+  function checkLineCircle(x1, y1, x2, y2, cx, cy, r) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+    let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const px = x1 + t * dx;
+    const py = y1 + t * dy;
+    return Math.hypot(cx - px, cy - py) <= r;
+  }
+
+  function handleSwipeSegment(x1, y1, x2, y2) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    if (dist < 4) return;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+
+    if (state.screen === 'DOJO') {
+      if (state.dojoNinjaWatermelon && !state.dojoWatermelonSliced) {
+        const wx = W * 0.78, wy = H * 0.45;
+        if (checkLineCircle(x1, y1, x2, y2, wx, wy, 55)) {
+          state.dojoWatermelonSliced = true;
+          state.eventPoints += 5;
+          saveProgress();
+          spawnSplatter(wx, wy, '#ff3333', 24);
+          addFloatingText('+5 ОЧКОВ СЕЗОНА!', wx, wy - 30, '#55ff88', 28);
+        }
+      }
+      return;
+    }
+
+    if (state.screen !== 'MENU' && state.screen !== 'GAME') return;
+
+    entities.forEach((ent) => {
+      if (ent.hp <= 0) return;
+      if (checkLineCircle(x1, y1, x2, y2, ent.x, ent.y, ent.radius * 1.15)) {
+        handleSlice(ent, angle, false);
+      }
+    });
+  }
+
+  function getPos(e) {
+    if (e.touches && e.touches.length > 0) {
+      return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isPointerDown = true;
+    const p = getPos(e);
+    lastPointer = p;
+    bladeTrail = [{ x: p.x, y: p.y, life: 0.18 }];
+
+    if (state.screen === 'SPLASH') {
+      setupMainMenu();
+      return;
+    }
+
+    if (state.screen === 'GAMEOVER') {
+      setupMainMenu();
+      return;
+    }
+
+    if (state.screen === 'MENU') {
+      const iconY = H - 46;
+      if (Math.hypot(p.x - 50, p.y - iconY) < 32) state.subModalText = 'OpenFeint: Таблица лидеров и достижения';
+      else if (Math.hypot(p.x - 115, p.y - iconY) < 32) state.subModalText = 'Game Center: Рекорды подключены';
+      else if (Math.hypot(p.x - 180, p.y - iconY) < 32) state.subModalText = 'Звёздная груша: Награды и испытания';
+      else if (Math.hypot(p.x - 245, p.y - iconY) < 32) state.subModalText = 'GREE: Социальный профиль ниндзя';
+      else if (Math.hypot(p.x - (W - 65), p.y - iconY) < 38) startGame('PUSS');
+      else if (state.subModalText) state.subModalText = '';
+    } else if (state.screen === 'DOJO') {
+      if (p.x < 130 && p.y < 70) {
+        setupMainMenu();
+        return;
+      }
+      if (Math.hypot(p.x - W * 0.28, p.y - H * 0.52) < 90) {
+        if (state.coins >= 5) {
+          state.coins -= 5;
+          state.bp += 50;
+          saveProgress();
+          addFloatingText('ЯЩИК ГАТСУ: +50 BP!', W * 0.28, H * 0.38, '#ffd700', 26);
+        } else {
+          addFloatingText('НУЖНО 5 МОНЕТ!', W * 0.28, H * 0.38, '#ff5555', 24);
+        }
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isPointerDown) return;
+    const p = getPos(e);
+    bladeTrail.push({ x: p.x, y: p.y, life: 0.18 });
+    handleSwipeSegment(lastPointer.x, lastPointer.y, p.x, p.y);
+    lastPointer = p;
+  });
+
+  window.addEventListener('pointerup', () => {
+    isPointerDown = false;
+  });
+
+  function drawWoodenBackground() {
+    const board = IMAGES.board;
+    if (board && board.complete && board.naturalWidth > 0) {
+      const sy = Math.floor(board.naturalHeight * 0.42);
+      const sh = board.naturalHeight - sy;
+      ctx.drawImage(board, 0, sy, board.naturalWidth, sh, 0, 0, W, H);
+    } else {
+      ctx.fillStyle = '#4a2511';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawInlineLogo() {
+    const logo = IMAGES.logo;
+    if (!logo || !logo.complete || logo.naturalWidth === 0) return;
+
+    const lw = logo.naturalWidth;
+    const lh = logo.naturalHeight;
+
+    const fruitCrop = { sx: 0, sy: 0, sw: lw, sh: Math.floor(lh * 0.56) };
+    const ninjaCrop = { sx: Math.floor(lw * 0.36), sy: Math.floor(lh * 0.54), sw: Math.floor(lw * 0.64), sh: Math.floor(lh * 0.46) };
+
+    const targetH = Math.min(72, H * 0.16);
+    const fScale = targetH / fruitCrop.sh;
+    const nScale = (targetH * 0.88) / ninjaCrop.sh;
+
+    const fW = fruitCrop.sw * fScale;
+    const fH = fruitCrop.sh * fScale;
+    const nW = ninjaCrop.sw * nScale;
+    const nH = ninjaCrop.sh * nScale;
+
+    const totalW = fW + nW + 8;
+    const startX = Math.max(16, (W - totalW) * 0.5);
+    const startY = 10;
+
+    ctx.drawImage(logo, fruitCrop.sx, fruitCrop.sy, fruitCrop.sw, fruitCrop.sh, startX, startY, fW, fH);
+    ctx.drawImage(logo, ninjaCrop.sx, ninjaCrop.sy, ninjaCrop.sw, ninjaCrop.sh, startX + fW + 8, startY + (fH - nH) * 0.65, nW, nH);
+  }
+
+  function drawEntity(ent) {
+    const img = IMAGES[ent.imgKey];
+    ctx.save();
+    ctx.translate(ent.x, ent.y);
+
+    if (ent.isMenuBtn && ent.ringColor) {
+      const ringR = ent.radius * 1.42;
+      const ringW = Math.max(12, ent.radius * 0.42);
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+      ctx.lineWidth = ringW;
+      ctx.strokeStyle = ent.ringColor;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(10, Math.floor(ent.radius * 0.32))}px Trebuchet MS`;
+      ctx.textAlign = 'center';
+      ctx.fillText(ent.ringLabel, 0, -ringR + 4);
+      ctx.fillText(ent.ringLabel, 0, ringR + 4);
+    }
+
+    ctx.rotate(ent.rot);
+    const size = ent.radius * 2;
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      if (ent.imgKey === 'berries') {
+        const fw = Math.floor(img.naturalWidth / 3);
+        const fh = img.naturalHeight;
+        ctx.drawImage(img, ent.frameIndex * fw, 0, fw, fh, -size * 0.5, -size * 0.5, size, size);
+      } else {
+        ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
+      }
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, ent.radius, 0, Math.PI * 2);
+      ctx.fillStyle = ent.color;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function update(dt) {
+    if (state.screen === 'SPLASH') {
+      state.splashTimer -= dt;
+      if (state.splashTimer <= 0) setupMainMenu();
+      return;
+    }
+
+    if (swipeCombo.timer > 0) {
+      swipeCombo.timer -= dt;
+      if (swipeCombo.timer <= 0) {
+        if (swipeCombo.count >= 3) {
+          addPoints(swipeCombo.count, swipeCombo.x, swipeCombo.y - 45, `${swipeCombo.count} ФРУКТОВ КОМБО! +${swipeCombo.count}`);
+        }
+        swipeCombo.count = 0;
+      }
+    }
+
+    if (state.screen === 'MENU') {
+      state.menuDecorsTimer -= dt;
+      if (state.menuDecorsTimer <= 0) {
+        state.menuDecorsTimer = 1.6 + Math.random() * 1.8;
+        const dKey = MENU_DECORS[Math.floor(Math.random() * MENU_DECORS.length)];
+        createEntity('menu_decor', dKey, { isMenuDecor: true, radius: 30 });
+      }
+    }
+
+    if (state.screen === 'GAME') {
+      const timeScale = state.freezeTimer > 0 ? 0.45 : 1.0;
+
+      if (state.frenzyTimer > 0) {
+        state.frenzyTimer -= dt;
+        if (Math.random() < dt * 9) {
+          const nf = NORMAL_FRUITS[Math.floor(Math.random() * NORMAL_FRUITS.length)];
+          createEntity('normal', nf.id, { fromSide: true, color: nf.color });
+        }
+      }
+      if (state.score2xTimer > 0) state.score2xTimer -= dt;
+      if (state.freezeTimer > 0) state.freezeTimer -= dt;
+
+      if ((state.mode === 'ARCADE' || state.mode === 'ZEN' || state.mode === 'VERSUS') && state.freezeTimer <= 0) {
+        state.timer -= dt;
+        if (state.timer <= 0) {
+          state.timer = 0;
+          state.screen = 'GAMEOVER';
+        }
+      }
+
+      state.waveTimer -= dt * timeScale;
+      if (state.waveTimer <= 0) {
+        spawnWave();
+        state.waveTimer = state.spawnCount <= 10 ? 2.1 : Math.max(0.85, 1.8 - state.spawnCount * 0.012);
+      }
+    }
+
+    const simDt = (state.screen === 'GAME' && state.freezeTimer > 0) ? dt * 0.45 : dt;
+
+    entities.forEach((ent) => {
+      if (ent.hp <= 0) return;
+
+      if (ent.hitCooldown > 0) ent.hitCooldown -= dt;
+
+      if (ent.isMenuBtn) {
+        ent.rot += dt * 0.6;
+        return;
+      }
+
+      if (ent.papayaActive) {
+        ent.papayaTimer -= dt;
+        ent.x += ent.vx * dt * 1.6;
+        ent.y += ent.vy * dt * 1.6;
+        ent.rot += dt * 14;
+        if (ent.x < 40 || ent.x > W - 40) ent.vx *= -1;
+        if (ent.y < 40 || ent.y > H - 40) ent.vy *= -1;
+        sliceNearbyFruits(ent.x, ent.y, 95);
+        if (ent.papayaTimer <= 0) ent.hp = 0;
+        return;
+      }
+
+      ent.x += ent.vx * simDt;
+      ent.y += ent.vy * simDt;
+      ent.vy += 680 * simDt;
+      ent.rot += ent.vRot * simDt;
+
+      if (ent.bounces > 0 && ent.y > H - 60 && ent.vy > 0) {
+        ent.y = H - 60;
+        ent.vy = -Math.abs(ent.vy) * 0.88;
+        ent.bounces--;
+      }
+
+      if (ent.y > H + 110 && ent.vy > 0) {
+        ent.hp = 0;
+        if (state.screen === 'GAME' && (state.mode === 'CLASSIC' || state.mode === 'PUSS') && !ent.type.startsWith('bomb') && !ent.unsliceable) {
+          state.lives--;
+          addFloatingText('X', Math.max(40, Math.min(W - 40, ent.x)), H - 40, '#ff3333', 38);
+          if (state.lives <= 0) state.screen = 'GAMEOVER';
+        }
+      }
+    });
+
+    entities = entities.filter((e) => e.hp > 0);
+
+    halves.forEach((h) => {
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.vy += 760 * dt;
+      h.rot += h.vRot * dt;
+      h.alpha -= dt * 0.9;
+    });
+    halves = halves.filter((h) => h.alpha > 0 && h.y < H + 120);
+
+    particles.forEach((p) => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      p.alpha -= dt / p.life;
+    });
+    particles = particles.filter((p) => p.alpha > 0);
+
+    floatingTexts.forEach((ft) => {
+      ft.y += ft.vy * dt;
+      ft.alpha -= dt * 0.95;
+    });
+    floatingTexts = floatingTexts.filter((ft) => ft.alpha > 0);
+
+    bladeTrail.forEach((b) => { b.life -= dt; });
+    bladeTrail = bladeTrail.filter((b) => b.life > 0);
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    if (state.screen === 'SPLASH') {
+      const sp = IMAGES.splash;
+      if (sp && sp.complete && sp.naturalWidth > 0) {
+        ctx.drawImage(sp, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(0, 0, W, H);
+      }
+      return;
+    }
+
+    drawWoodenBackground();
+
+    particles.forEach((p) => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    entities.filter((e) => e.isMenuDecor).forEach(drawEntity);
+
+    if (state.screen === 'MENU') {
+      drawInlineLogo();
+
+      ctx.fillStyle = 'rgba(210, 180, 130, 0.92)';
+      ctx.fillRect(16, 14, 145, 42);
+      ctx.strokeStyle = '#5c3a1e';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(16, 14, 145, 42);
+      ctx.fillStyle = '#3a1f0d';
+      ctx.font = 'bold 12px Trebuchet MS';
+      ctx.textAlign = 'center';
+      ctx.fillText('SLICE FRUIT', 88, 32);
+      ctx.fillText('TO BEGIN', 88, 47);
+
+      entities.filter((e) => !e.isMenuDecor).forEach(drawEntity);
+
+      const iconY = H - 46;
+      const bottomIcons = [
+        { img: 'openfeint', x: 50 },
+        { img: 'game_center', x: 115 },
+        { img: 'star_pear', x: 180 },
+        { img: 'gree_apple', x: 245 },
+        { img: 'tomato', x: W - 65 }
+      ];
+      bottomIcons.forEach((bi) => {
+        const im = IMAGES[bi.img];
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.drawImage(im, bi.x - 20, iconY - 20, 40, 40);
+        }
+      });
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px Trebuchet MS';
+      ctx.textAlign = 'center';
+      ctx.fillText('КОТ В САПОГАХ', W - 65, iconY + 30);
+
+      if (state.subModalText) {
+        ctx.fillStyle = 'rgba(20, 12, 6, 0.9)';
+        ctx.fillRect(W * 0.15, H * 0.35, W * 0.7, 100);
+        ctx.strokeStyle = '#ffd700';
+        ctx.strokeRect(W * 0.15, H * 0.35, W * 0.7, 100);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px Trebuchet MS';
+        ctx.fillText(state.subModalText, W * 0.5, H * 0.35 + 55);
+      }
+    } else if (state.screen === 'DOJO') {
+      ctx.fillStyle = '#ffe64d';
+      ctx.font = 'bold 28px Trebuchet MS';
+      ctx.textAlign = 'left';
+      ctx.fillText('← НАЗАД', 24, 46);
+
+      ctx.textAlign = 'center';
+      ctx.fillText(`DOJO  |  Монеты: ${state.coins}  |  BP: ${state.bp}  |  Сезон: ${state.eventPoints}`, W * 0.5, 46);
+
+      const crate = IMAGES.gutsu_crate;
+      if (crate && crate.complete && crate.naturalWidth > 0) {
+        ctx.drawImage(crate, W * 0.28 - 70, H * 0.52 - 70, 140, 140);
+      }
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 18px Trebuchet MS';
+      ctx.fillText('Ящик Гатсу (Нажми: 5 монет -> +50 BP)', W * 0.28, H * 0.52 + 95);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(W * 0.48, H * 0.38, W * 0.22, 130);
+      ctx.strokeStyle = '#ffd700';
+      ctx.strokeRect(W * 0.48, H * 0.38, W * 0.22, 130);
+      ctx.fillStyle = '#ffd700';
+      ctx.fillText('БАТТЛПАСС', W * 0.59, H * 0.38 + 42);
+      ctx.fillStyle = '#fff';
+      ctx.font = '15px Trebuchet MS';
+      ctx.fillText(`Уровень: ${Math.floor(state.bp / 100) + 1}`, W * 0.59, H * 0.38 + 75);
+      ctx.fillText(`Прогресс: ${state.bp % 100}/100 BP`, W * 0.59, H * 0.38 + 102);
+
+      if (state.dojoNinjaWatermelon && !state.dojoWatermelonSliced) {
+        const nw = IMAGES.ninja_watermelon;
+        if (nw && nw.complete && nw.naturalWidth > 0) {
+          ctx.drawImage(nw, W * 0.78 - 55, H * 0.45 - 55, 110, 110);
+          ctx.fillStyle = '#55ff88';
+          ctx.fillText('Разрежь (+5 сезона)!', W * 0.78, H * 0.45 + 75);
+        }
+      }
+    } else if (state.screen === 'GAME' || state.screen === 'GAMEOVER') {
+      entities.forEach(drawEntity);
+
+      halves.forEach((h) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, h.alpha);
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot);
+        const s = h.radius * 2;
+        if (h.side < 0) {
+          ctx.drawImage(h.img, 0, 0, h.sw * 0.5, h.sh, -s * 0.5, -s * 0.5, s * 0.5, s);
+        } else {
+          ctx.drawImage(h.img, h.sw * 0.5, 0, h.sw * 0.5, h.sh, 0, -s * 0.5, s * 0.5, s);
+        }
+        ctx.restore();
+      });
+
+      ctx.fillStyle = '#ffe64d';
+      ctx.font = 'bold 38px Trebuchet MS';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${state.score}`, 26, 48);
+
+      ctx.font = 'bold 16px Trebuchet MS';
+      ctx.fillStyle = '#ffbb55';
+      const best = state.mode === 'ARCADE' ? state.bestArcade : (state.mode === 'ZEN' ? state.bestZen : state.bestClassic);
+      ctx.fillText(`BEST: ${best}  |  BP: ${state.bp}  |  COINS: ${state.coins}`, 26, 74);
+
+      ctx.textAlign = 'right';
+      if (state.mode === 'CLASSIC' || state.mode === 'PUSS') {
+        ctx.font = 'bold 30px Trebuchet MS';
+        ctx.fillStyle = '#ff3b3b';
+        ctx.fillText('X '.repeat(Math.max(0, 3 - state.lives)), W - 26, 48);
+      } else {
+        ctx.font = 'bold 34px Trebuchet MS';
+        ctx.fillStyle = state.freezeTimer > 0 ? '#88eeff' : '#ffffff';
+        ctx.fillText(`${Math.ceil(state.timer)}s`, W - 26, 48);
+      }
+
+      if (state.screen === 'GAMEOVER') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#ff4444';
+        ctx.font = 'bold 52px Trebuchet MS';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER', W * 0.5, H * 0.42);
+        ctx.fillStyle = '#ffe64d';
+        ctx.font = 'bold 30px Trebuchet MS';
+        ctx.fillText(`СЧЁТ: ${state.score}`, W * 0.5, H * 0.50);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '20px Trebuchet MS';
+        ctx.fillText('Нажми на экран, чтобы вернуться в меню', W * 0.5, H * 0.58);
+      }
+    }
+
+    floatingTexts.forEach((ft) => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.alpha);
+      ctx.fillStyle = ft.color;
+      ctx.font = `bold ${ft.size}px Trebuchet MS`;
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    if (bladeTrail.length > 1) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 1; i < bladeTrail.length; i++) {
+        const p0 = bladeTrail[i - 1];
+        const p1 = bladeTrail[i];
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, p1.life * 6)})`;
+        ctx.lineWidth = Math.max(2, p1.life * 48);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
